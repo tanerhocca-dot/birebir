@@ -1,0 +1,59 @@
+// BireBir Koç — Android uygulaması (Trusted Web Activity)
+// Uygulama, www.birebironline.com.tr sitesini Chrome altyapısıyla tam ekran açar.
+// Sitede yapılan her değişiklik uygulamaya da anında yansır; yeni sürüm gerekmez.
+plugins { id 'com.android.application' }
+
+def host = 'www.birebironline.com.tr'
+
+android {
+    namespace 'tr.com.birebironline.koc'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'tr.com.birebironline.koc'   // Play Store'a ilk yüklemeden sonra değiştirilemez
+        minSdk 24
+        targetSdk 36
+        // Her Play yüklemesinde artmalı. GitHub Actions çalışma numarasını verir.
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName System.getenv('VERSION_NAME') ?: '1.0.0'
+
+        manifestPlaceholders = [hostName: host]
+        resValue 'string', 'launch_url', "https://${host}/"
+        resValue 'string', 'provider_authority', 'tr.com.birebironline.koc.fileprovider'
+        resValue 'string', 'asset_statements',
+            "[{\\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": {\\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://${host}\\\"}}]"
+    }
+
+    signingConfigs {
+        release {
+            // İmza bilgileri koda yazılmaz: GitHub gizli değişkenlerinden ya da keystore.properties dosyasından gelir.
+            def p = new Properties()
+            def f = rootProject.file('keystore.properties')
+            if (f.exists()) f.withInputStream { p.load(it) }
+            def ks = System.getenv('BB_KEYSTORE') ?: p.getProperty('storeFile')
+            if (ks) {
+                storeFile rootProject.file(ks)
+                storePassword System.getenv('BB_KEYSTORE_PASSWORD') ?: p.getProperty('storePassword')
+                keyAlias System.getenv('BB_KEY_ALIAS') ?: p.getProperty('keyAlias')
+                keyPassword System.getenv('BB_KEY_PASSWORD') ?: p.getProperty('keyPassword')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.release.storeFile) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
