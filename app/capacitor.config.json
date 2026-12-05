@@ -1,0 +1,8 @@
+{
+  "appId": "com.sinifpusulasi.birebir",
+  "appName": "BireBir Koç",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F6F2E8"
+  }
+}
