@@ -1,7 +1,7 @@
 // BireBir · çevrimdışı önbellek
 // Sayfa ve uygulama dosyaları her açılışta önce internetten taze alınır; internet yoksa önbellekten açılır.
-const V = 'bb-v1';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/birebir-192.png', 'icons/birebir-512.png', 'icons/birebir-apple.png'];
+const V = 'bb-v2';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/birebir-192.png', 'icons/birebir-512.png', 'icons/birebir-apple.png', 'icons/birebir-maskable.png'];
 const CDN = /^(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -28,7 +28,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Sınıf Pusulası', body: e.data ? e.data.text() : '' }; }
   const t = d.title || 'Sınıf Pusulası';
   e.waitUntil(self.registration.showNotification(t, {
-    body: d.body || '', icon: d.icon || 'icons/icon-192.png', badge: 'icons/icon-192.png',
+    body: d.body || '', icon: d.icon || 'icons/birebir-192.png', badge: 'icons/birebir-192.png',
     tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || './' }
   }));
 });
