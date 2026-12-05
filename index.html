@@ -1395,6 +1395,32 @@ var t0=Date.now(),done=false;window.SPIntroDone=function(){if(done)return;done=t
 <script>window.BB_ONLY=1</script>
 <script src="config.js?v=20261129a"></script>
 <script src="push.js?v=20261204z"></script>
+<script>
+/* BireBir: Sınıf Pusulası giriş ekranını (cloud.js) BireBir koç girişine çevirir */
+(function(){if(!window.BB_ONLY)return;
+var css='#spL{color:#1F2430}#spL .spbg i:nth-child(1){background:#F3D77A}#spL .spbg i:nth-child(2){background:#F8E7A6}#spL .spbg i:nth-child(3){background:#E9D9B0}#spL .spbg svg{display:none}'+
+'#spL .spart,#spL .spartm,#spL .sptabs{display:none!important}'+
+'#spL .sphero h1 span{background:linear-gradient(90deg,#8A6D12,#C9A227 60%,#E4C35A);-webkit-background-clip:text;background-clip:text;color:transparent}'+
+'#spL .spsl{color:#8A6D12;font-family:Nunito,system-ui,sans-serif;transform:none;font-size:19px}'+
+'#spL .splogo img{background:#fff;box-shadow:0 14px 30px -10px rgba(58,48,32,.45),0 0 0 4px rgba(255,255,255,.9)}'+
+'#spL .sphero .splogo{width:110px;height:110px}#spL .spbx .sphd .splogo{width:56px;height:56px}'+
+'.bbstu{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:11px 14px;border-radius:14px;border:1.5px solid #E4C35A;background:linear-gradient(135deg,#FFF6D6,#F8E7A6);color:#3A2E0A;font-weight:800;font-size:14px;text-decoration:none}'+
+'.bbstu b{flex:1}.bbstu small{display:block;font-weight:700;font-size:12px;color:#8A6D12}.bbstu em{font-style:normal;font-size:20px}';
+function fix(d){if(d._bb)return;d._bb=1;
+ if(!document.getElementById('bbLcss')){var st=document.createElement('style');st.id='bbLcss';st.textContent=css;document.head.appendChild(st)}
+ var q=function(x){return d.querySelector(x)};
+ var h1=q('.sphero h1');if(h1)h1.innerHTML='BireBir<br><span>Koçluk</span>';
+ var sl=q('.spsl');if(sl)sl.textContent='Haftalık program, deneme ve kitap takibi tek yerde';
+ var ft=d.querySelectorAll('.spft div'),T=['Haftalık program ve görevler','Kitap okuma ve rozetler','Deneme ve konu analizi','Öğrenci ve veli girişi'];
+ for(var i=0;i<ft.length&&i<T.length;i++){var b=ft[i].querySelector('b');ft[i].textContent='';if(b)ft[i].appendChild(b);ft[i].appendChild(document.createTextNode(T[i]))}
+ var rs=q('#spRS');if(rs)rs.textContent='Koç hesabınızla giriş yapın';
+ var tb=q('.sptabs');if(tb&&!q('.bbstu')){var a=document.createElement('a');a.className='bbstu';a.href='birebir.html';a.innerHTML='<b>Öğrenci ya da veli misin?<small>Koçunun verdiği bilgilerle buradan gir</small></b><em>›</em>';tb.parentNode.insertBefore(a,tb)}
+ var dm=q('#spSk small');if(dm)dm.textContent='Hazır tanıtım öğrencileriyle keşfedin';
+ var fo=q('.spfoot');if(fo)fo.textContent='birebironline.com.tr · Sınıf Pusulası ailesinden';
+}
+new MutationObserver(function(){var d=document.getElementById('spL');if(d)fix(d)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 <script src="cloud.js?v=20261205b"></script>
 <script>
 /* ================= SINIF PUSULASI · AVATAR ÇİZİCİ (fotoğraf kullanmaz) ================= */
