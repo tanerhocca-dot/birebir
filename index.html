@@ -4245,7 +4245,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a]
 },true);
 
 /* --- Veli / öğrenci giriş bilgileri: PDF liste ve PNG kart --- */
-function ptUrl(){return (location.protocol==='https:'&&!window.SP_NATIVE&&!/^(localhost|127\.)/.test(location.hostname))?location.origin+location.pathname:'https://www.sinifpusulasi.com.tr/'}
+function ptUrl(){return (location.protocol==='https:'&&!window.SP_NATIVE&&!/^(localhost|127\.)/.test(location.hostname))?location.origin+location.pathname:'https://www.birebironline.com.tr/'}
 function ptUrlShow(){return ptUrl().replace(/^https?:\/\//,'').replace(/\/$/,'')}
 function qrDraw(x,txt,X,Y,S,col){if(!window.qrcode)return false;try{var q=qrcode(0,'M');q.addData(txt);q.make();var n=q.getModuleCount(),m=S/(n+2);x.fillStyle='#fff';x.fillRect(X,Y,S,S);x.fillStyle=col||'#000';for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(Math.floor(X+m*(c+1)),Math.floor(Y+m*(r+1)),Math.ceil(m),Math.ceil(m));return true}catch(e){return false}}
 async function ptCardCanvas(c,st,role){await fontsReady();var e=(ptS()[st.id]||{})[role];if(!e)return null;
