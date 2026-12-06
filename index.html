@@ -5246,6 +5246,18 @@ function bbTaskRow(t,l){var d=bbDers(t.ds),tp=bbTp(t.tp),s=l?l.s:'',q=l?(+l.D||0
    (l&&(s!=='y'||q)?'<small class="bbres">'+(s==='y'?'':({e:'½ Yarım',n:'✗ Yapmadı'}[s]||'')+(q?' · ':''))+(q?'D'+(+l.D||0)+' Y'+(+l.Y||0)+' · %'+bbPct(l.D,l.Y,l.B):'')+'</small>':'')+'</button>'+
    '<button class="bbtkc bbtkd" data-bb="taskDone" data-id="'+t.id+'" aria-label="'+(s==='y'?'Yapıldı · işareti kaldır':'Yapıldı olarak işaretle')+'" title="'+(s==='y'?'Yapıldı · kaldırmak için dokun':'Yapıldı olarak işaretle')+'">'+(s==='y'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':s==='e'?'½':s==='n'?'✕':'')+'</button>'+(t.rm?bbTkRmH(t):'')+'</div>'}
 
+/* görev tamamlanınca kartın içinde büyüyen başparmak + konfeti */
+function bbThumb(id){setTimeout(function(){var el=document.querySelector('#view .bbtk[data-tid="'+id+'"]');if(!el)return;var o=el.querySelector('.bbthx');if(o)o.remove();
+  o=document.createElement('div');o.className='bbthx';o.setAttribute('aria-hidden','true');var C=['#F5B301','#E0574F','#3B7DDD','#2E9E6A','#8B5CF6','#F08A24','#EC4899'],h='';
+  for(var i=0;i<18;i++){var a=Math.random()*Math.PI*2,r=34+Math.random()*46;h+='<i style="--x:'+Math.round(Math.cos(a)*r)+'px;--y:'+Math.round(Math.sin(a)*r*.7)+'px;--r:'+Math.round(Math.random()*540-270)+'deg;--d:'+(Math.random()*.12).toFixed(2)+'s;background:'+C[i%C.length]+(i%3===0?';border-radius:50%;width:6px;height:6px':'')+'"></i>'}
+  o.innerHTML=h+'<b>👍</b>';el.appendChild(o);setTimeout(function(){o.classList.add('out')},1300);setTimeout(function(){o.remove()},1800)},30)}
+(function(){var c=document.createElement('style');c.textContent=
+ '.bbtk{position:relative}.bbthx{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;border-radius:inherit;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,rgba(255,246,214,.92),rgba(255,246,214,.55) 60%,rgba(255,246,214,0));animation:bbthBg .25s ease both;transition:opacity .45s ease}'+
+ '.bbthx.out{opacity:0}.bbthx b{grid-area:1/1;font-size:34px;line-height:1;filter:drop-shadow(0 4px 6px rgba(120,80,10,.35));animation:bbthPop .7s cubic-bezier(.2,1.6,.35,1) both}'+
+ '.bbthx i{grid-area:1/1;width:7px;height:4px;border-radius:1px;opacity:0;animation:bbthCf .95s cubic-bezier(.15,.7,.3,1) var(--d,0s) forwards}'+
+ '@keyframes bbthPop{0%{transform:scale(0) rotate(-35deg)}55%{transform:scale(1.35) rotate(10deg)}75%{transform:scale(.92) rotate(-4deg)}100%{transform:scale(1.1) rotate(0)}}'+
+ '@keyframes bbthCf{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.6)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 14px)) rotate(var(--r)) scale(1)}}'+
+ '@keyframes bbthBg{from{opacity:0}}@media(prefers-reduced-motion:reduce){.bbthx i{display:none}.bbthx b{animation:none}}';document.head.appendChild(c)})();
 /* ---------- program PDF (yatay A4, renkli + siyah-beyaz) ---------- */
 function bbWrap(x,t,w){var W=String(t||'').split(/\s+/),L=[],c='';W.forEach(function(wd){var n=c?c+' '+wd:wd;if(x.measureText(n).width>w&&c){L.push(c);c=wd}else c=n});if(c)L.push(c);return L}
 /* BB-PDF: bütün BireBir PDF'leri için ortak görünüm (uygulamanın yazı tipi ve renkleri, koç logosu) */
@@ -5622,7 +5634,7 @@ document.addEventListener('click',function(ev){if(!ev.target.closest('.bbmw'))do
   if(a==='taskDel'){var f3=findT(id);if(f3){B.wk[sid2][f3.w]=B.wk[sid2][f3.w].filter(function(t){return t.id!==id});save();closeM();bbRender();toast('Görev silindi')}return}
   if(a==='taskDone'){var f7=findT(id);if(!f7)return;var L7=B.log[sid2]=B.log[sid2]||[],ex7=bbTaskLog(bbLogs(sid2),id);
     if(ex7&&ex7.s==='y'){ex7.x=1;ex7.at=Date.now();save();bbRender();toast('İşaret kaldırıldı');return}
-    if(ex7){ex7.s='y';ex7.at=Date.now()}else L7.push({id:uid(),by:'t',t:id,w:f7.w,d:bbAdd(f7.w,f7.t.g),ds:f7.t.ds,kn:f7.t.kn||'',tp:f7.t.tp,s:'y',D:'',Y:'',B:'',dk:f7.t.dk||'',nt:'',at:Date.now()});save();bbRender();return}
+    if(ex7){ex7.s='y';ex7.at=Date.now()}else L7.push({id:uid(),by:'t',t:id,w:f7.w,d:bbAdd(f7.w,f7.t.g),ds:f7.t.ds,kn:f7.t.kn||'',tp:f7.t.tp,s:'y',D:'',Y:'',B:'',dk:f7.t.dk||'',nt:'',at:Date.now()});save();bbRender();bbThumb(id);return}
   if(a==='taskLog'){var f4=findT(id);if(!f4)return;var ex=bbTaskLog(bbLogs(sid2),id);bbLogForm(ex?Object.assign({},ex):{d:bbAdd(f4.w,f4.t.g)},f4.t);return}
   if(a==='logNew'){bbLogForm({});return}
   if(a==='logEdit'){var l0=(B.log[sid2]||[]).find(function(x){return x.id===id});if(!l0)return;var f5=l0.t&&findT(l0.t);bbLogForm(Object.assign({},l0),f5?f5.t:null);return}
