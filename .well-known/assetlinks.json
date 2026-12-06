@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "tr.com.birebironline.koc",
+      "sha256_cert_fingerprints": [
+        "8A:18:89:BD:14:A3:89:BB:2B:0D:77:18:97:40:DD:8C:7F:28:5E:76:A0:78:3B:A3:89:80:08:CD:51:36:D9:E4"
+      ]
+    }
+  }
+]
