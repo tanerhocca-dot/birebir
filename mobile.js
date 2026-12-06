@@ -104,7 +104,7 @@
     var row = document.createElement('div'); row.className = 'bbmrow';
     row.appendChild(side);
     var stc = main.querySelector('.bbstc');
-    if (stc && !stc.closest('.bbmsg,.bbch')) {
+    if (stc && !stc.closest('.bbmsg,.bbch,.bbwchip')) {
       var par = stc.parentElement; row.appendChild(stc);
       if (par && par.classList.contains('bbstb') && !par.children.length) par.remove();
     } else row.classList.add('solo');
