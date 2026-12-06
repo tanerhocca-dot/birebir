@@ -258,7 +258,94 @@ var BBD={base:187.81,yr:2026,
  gun:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],
  gunL:['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar']
 };
-function bbDers(k){for(var i=0;i<BBD.d.length;i++)if(BBD.d[i].k===k)return BBD.d[i];if(k==='__kitap')return {k:k,n:'Kitap okuma',s:'Kitap',q:0,c:0,col:'#8A5CC9',konu:[]};return {k:k,n:k||'Diğer',s:k||'Diğer',q:0,c:0,col:'#8A97AD',konu:[]}}
+function bbDers(k){for(var i=0;i<BBD.d.length;i++)if(BBD.d[i].k===k)return BBD.d[i];var Z=bbAllD();for(var j=0;j<Z.length;j++)if(Z[j].k===k)return Z[j];if(k==='__kitap')return {k:k,n:'Kitap okuma',s:'Kitap',q:0,c:0,col:'#8A5CC9',konu:[]};return {k:k,n:k||'Diğer',s:k||'Diğer',q:0,c:0,col:'#8A97AD',konu:[]}}
+/* BB-SINIF: sınıfa göre ders ve konu listeleri (5-7 ve 9-11: Türkiye Yüzyılı Maarif Modeli temaları, 2026-2027;
+   8: LGS listesi (yukarıda); 12 ve mezun: YKS (TYT + AYT) konuları). Etkin öğrencinin sınıfı bbSetGr ile seçilir. */
+var BB_D8=BBD.d;BBD.gr='8';
+var BB_ENG=['School Life & Education','Classroom Life & Learning','Personal Life & Well-Being','Family Life & Home','Life in the Neighbourhood & City','Life in the World & Culture','Life in Nature','Life in the Universe & Future'];
+var BB_SOS=['Birlikte Yaşamak','Evimiz Dünya','Ortak Mirasımız','Yaşayan Demokrasimiz','Hayatımızdaki Ekonomi','Teknoloji ve Sosyal Bilimler'];
+var BB_COG=['Coğrafyanın Doğası','Mekânsal Bilgi Teknolojileri','Doğal Sistemler ve Süreçler','Beşerî Sistemler ve Süreçler','Ekonomik Faaliyetler ve Etkileri','Afetler ve Sürdürülebilir Çevre'];
+var BB_FEL=['Felsefeyi Tanıma','Felsefe ile Düşünme','Varlık Felsefesi','Bilgi Felsefesi','Bilim Felsefesi','Ahlak Felsefesi','Din Felsefesi','Siyaset Felsefesi','Sanat Felsefesi'];
+function bbOrt(tr,mat,fen,din){return [
+ {k:'tr',n:'Türkçe',s:'Türkçe',q:20,c:0,col:'#E0574F',konu:tr},
+ {k:'mat',n:'Matematik',s:'Mat.',q:20,c:0,col:'#3B7DDD',konu:mat},
+ {k:'fen',n:'Fen Bilimleri',s:'Fen',q:20,c:0,col:'#2E9E6A',konu:fen},
+ {k:'sos',n:'Sosyal Bilgiler',s:'Sosyal',q:10,c:0,col:'#C98A1B',konu:BB_SOS},
+ {k:'din',n:'Din Kültürü',s:'Din',q:10,c:0,col:'#8A5CC9',konu:din},
+ {k:'ing',n:'İngilizce',s:'İng.',q:10,c:0,col:'#D4569B',konu:BB_ENG}]}
+function bbLise(o){var L=[
+ {k:'edb',n:'Türk Dili ve Edebiyatı',s:'Edebiyat',q:40,col:'#E0574F'},
+ {k:'mat',n:'Matematik',s:'Mat.',q:40,col:'#3B7DDD'},
+ {k:'fiz',n:'Fizik',s:'Fizik',q:7,col:'#2E9E6A'},
+ {k:'kim',n:'Kimya',s:'Kimya',q:7,col:'#1E8C9E'},
+ {k:'biy',n:'Biyoloji',s:'Biyoloji',q:6,col:'#6E9E2E'},
+ {k:'tar',n:'Tarih',s:'Tarih',q:5,col:'#C98A1B'},
+ {k:'cog',n:'Coğrafya',s:'Coğrafya',q:5,col:'#B9741F'},
+ {k:'fel',n:'Felsefe',s:'Felsefe',q:5,col:'#5C6BC9'},
+ {k:'din',n:'Din Kültürü',s:'Din',q:5,col:'#8A5CC9'},
+ {k:'ing',n:'İngilizce',s:'İng.',q:20,col:'#D4569B'}];
+ return L.filter(function(d){return o[d.k]}).map(function(d){d.c=0;d.konu=o[d.k];return d})}
+var BBG={
+ '5':bbOrt(['Oyun Dünyası','Atatürk’ü Tanımak','Duygularımı Tanıyorum','Geleneklerimiz','İletişim ve Sosyal İlişkiler','Sağlıklı Yaşıyorum'],
+  ['Geometrik Şekiller','Sayılar ve Nicelikler (1)','Geometrik Nicelikler','Sayılar ve Nicelikler (2)','İstatistiksel Araştırma Süreci','İşlemlerle Cebirsel Düşünme','Veriden Olasılığa'],
+  ['Gökyüzündeki Komşularımız ve Biz','Kuvveti Tanıyalım','Canlıların Yapısına Yolculuk','Işığın Dünyası','Maddenin Doğası','Yaşamımızdaki Elektrik','Sürdürülebilir Yaşam ve Geri Dönüşüm'],
+  ['Allah İnancı','Namaz','Kur’an-ı Kerim','Peygamber Kıssaları','Mimarimizdeki Dinî Motifler']),
+ '6':bbOrt(['Dilimizin Zenginliği','Bağımsızlık Yolu','Farklı Dünyalar','İletişim ve Sosyal İlişkiler','Bilim ve Teknoloji','Lider Ruhlar'],
+  ['Sayılar ve Nicelikler (1)','Veriden Olasılığa','Sayılar ve Nicelikler (2)','İstatistiksel Araştırma Süreci','Geometrik Şekiller','İşlemlerle Cebirsel Düşünme ve Değişimler','Geometrik Nicelikler'],
+  ['Güneş Sistemi ve Tutulmalar','Kuvvetin Etkisinde Hareket','Canlılarda Sistemler','Işığın Yansıması ve Renkler','Maddenin Ayırt Edici Özellikleri','Elektriğin İletimi ve Direnç','Sürdürülebilir Yaşam ve Etkileşim'],
+  ['Peygamber ve İlahi Kitap İnancı','Ramazan ve Oruç','Ahlaki Davranışlar','Peygamberliğinden Önce Hz. Muhammed','Kültürümüzdeki Dinî Motifler']),
+ '7':bbOrt(['Hayat Boyu Gelişim','Bir Hilal Uğruna','İletişim ve Sosyal İlişkiler','Türk Sanatı','Okuma Kültürü','Hak ve Sorumluluklar'],
+  ['Sayılar ve Nicelikler (1)','Geometrik Nicelikler (1)','İstatistiksel Araştırma Süreci','Dönüşüm','Geometrik Şekiller','Sayılar ve Nicelikler (2)','Veriden Olasılığa','İşlemlerle Cebirsel Düşünme ve Değişimler','Geometrik Nicelikler (2)'],
+  ['Uzay Çağı','Kuvvet ve Enerjiyi Keşfedelim','Vücudumuzdaki Sistemler','Işığın Kırılması ve Mercekler','Maddenin Doğasına Yolculuk','Elektriklenme','Sürdürülebilir Yaşam ve Enerji'],
+  ['Melek ve Ahiret İnancı','Hac, Umre ve Kurban','İslam Düşüncesinde Yorumlar','Peygamber Olarak Hz. Muhammed','Yaşayan Dünya Dinleri']),
+ '9':bbLise({edb:['Sözün İnceliği','Anlam Arayışı','Anlamın Yapı Taşları','Dilin Zenginliği'],
+  mat:['Sayılar (Üslü ve Köklü Sayılar, Sayı Kümeleri)','Nicelikler ve Değişimler (Doğrusal Fonksiyon, Mutlak Değer, Denklem ve Eşitsizlik)','Geometrik Şekiller (Üçgende Açı ve Kenar)','Eşlik ve Benzerlik','Algoritma ve Bilişim','İstatistiksel Araştırma Süreci','Veriden Olasılığa'],
+  fiz:['Fizik Bilimi ve Kariyer Keşfi','Kuvvet ve Hareket','Akışkanlar','Enerji'],
+  kim:['Etkileşim (Atomdan Periyodik Tabloya)','Çeşitlilik (Bağlar ve Molekül Yapıları)','Sürdürülebilirlik'],
+  biy:['Yaşam Bilimi','Sınıflandırma ve Biyoçeşitlilik','Temel Bileşenler','Hücrenin Organizasyonu'],
+  tar:['Geçmişin İnşa Sürecinde Tarih','Eski Çağ Medeniyetleri','Orta Çağ Medeniyetleri'],
+  cog:BB_COG,
+  din:['Allah-İnsan İlişkisi','İslam’da İnanç Esasları','İslam’da İbadetler','İslam’da Ahlak İlkeleri','Kur’an’a Göre Hz. Muhammed'],
+  ing:BB_ENG}),
+ '10':bbLise({edb:['Sözün Ezgisi','Kelimelerin Ritmi','Dünden Bugüne','Nesillerin Mirası'],
+  mat:['Geometrik Şekiller (Dik Üçgen ve Trigonometri, Sinüs ve Kosinüs Teoremi)','İstatistiksel Araştırma Süreci','Sayılar (Asal Sayılar, EBOB-EKOK, Bölünebilme)','Nicelikler ve Değişimler (İkinci Dereceden, Karekök ve Rasyonel Fonksiyonlar)','Sayma, Algoritma ve Bilişim','Analitik İnceleme','Veriden Olasılığa'],
+  fiz:['Kuvvet ve Hareket','Enerji','Elektrik','Dalgalar'],
+  kim:['Etkileşim (Kimyasal Tepkimeler, Gazlar)','Çeşitlilik (Çözeltiler)','Sürdürülebilirlik'],
+  biy:['Enerji','Ekoloji'],
+  tar:['Türkistan’dan Türkiye’ye (1040-1299)','Beylikten Devlete Osmanlı (1299-1453)'],
+  cog:BB_COG,fel:BB_FEL,
+  din:['İman Esasları ve Allah-İnsan İlişkisi','İbadetler','Ahlak İlkeleri','Hz. Muhammed’in Örnekliği'],
+  ing:BB_ENG}),
+ '11':bbLise({edb:['Bir Diyeceğim Var!','Kültür Yolculuğu','Yaşamın İzinde','Hayatın Aynası'],
+  mat:['İki Nicel Değişkenli Veri','Dörtgenler ve Çokgenler','Trigonometrik Fonksiyonlar','Üstel ve Logaritmik Fonksiyonlar','Bileşke Fonksiyon ve Fonksiyonlarda Dört İşlem'],
+  fiz:['Kuvvet ve Hareket','Elektrik ve Manyetizma','Optik'],
+  kim:['Etkileşim','Çeşitlilik','Sürdürülebilirlik'],
+  biy:['Tepki','Homeostazi'],
+  tar:['Değişen Dünyada Osmanlı (1683-1789)','Dönüşüm Sürecinde Osmanlı (1789-1908)','Savaşlar Sarmalında Osmanlı (1908-1918)'],
+  cog:BB_COG.concat(['Bölgeler, Ülkeler ve Küresel Bağlantılar']),
+  fel:['Çevre Sorunları ve Felsefe','Teknoloji ve Hayat','Akıl ve İnanç','Edebiyat ve Felsefe','Hayatın Anlamı','Hukuk ve Felsefe'],
+  din:['Kader, İrade ve Sorumluluk','Din, Felsefe, Bilim ve Sanat','İslam Medeniyeti ve Gönül Coğrafyamız','İnançla İlgili Meseleler','Yahudilik ve Hristiyanlık'],
+  ing:BB_ENG}),
+ '12':[
+  {k:'tr',n:'Türkçe (TYT)',s:'Türkçe',q:40,c:0,col:'#E0574F',konu:['Sözcükte Anlam','Cümlede Anlam','Paragraf','Ses Bilgisi','Yazım Kuralları','Noktalama İşaretleri','Sözcük Yapısı ve Ekler','Sözcük Türleri','Fiiller ve Fiilimsiler','Cümlenin Ögeleri','Cümle Türleri','Anlatım Bozuklukları']},
+  {k:'mat',n:'Matematik',s:'Mat.',q:40,c:0,col:'#3B7DDD',konu:['Temel Kavramlar','Sayı Basamakları','Bölme ve Bölünebilme','EBOB - EKOK','Rasyonel Sayılar','Basit Eşitsizlikler','Mutlak Değer','Üslü Sayılar','Köklü Sayılar','Çarpanlara Ayırma','Oran - Orantı','Denklem Çözme','Problemler','Kümeler','Mantık','Fonksiyonlar','Permütasyon - Kombinasyon','Olasılık','Veri ve İstatistik','Polinomlar','İkinci Dereceden Denklemler','Karmaşık Sayılar','Parabol','Logaritma','Diziler','Trigonometri','Limit ve Süreklilik','Türev','İntegral']},
+  {k:'geo',n:'Geometri',s:'Geometri',q:10,c:0,col:'#2F6FD0',konu:['Doğruda ve Üçgende Açılar','Özel Üçgenler','Üçgende Alan','Açıortay ve Kenarortay','Üçgende Benzerlik','Çokgenler ve Dörtgenler','Çember ve Daire','Analitik Geometri','Katı Cisimler','Dönüşüm Geometrisi']},
+  {k:'fiz',n:'Fizik',s:'Fizik',q:14,c:0,col:'#2E9E6A',konu:['Fizik Bilimine Giriş','Madde ve Özellikleri','Hareket ve Kuvvet','İş, Güç ve Enerji','Isı ve Sıcaklık','Elektrostatik','Elektrik Akımı ve Devreler','Basınç ve Kaldırma Kuvveti','Dalgalar','Optik','Vektörler','Newton’un Hareket Yasaları','Atışlar','İtme ve Momentum','Tork ve Denge','Çembersel Hareket','Basit Harmonik Hareket','Manyetizma ve İndüksiyon','Modern Fizik']},
+  {k:'kim',n:'Kimya',s:'Kimya',q:13,c:0,col:'#1E8C9E',konu:['Kimya Bilimi','Atom ve Periyodik Sistem','Kimyasal Türler Arası Etkileşimler','Maddenin Halleri','Kimyanın Temel Kanunları ve Hesaplamalar','Karışımlar','Asitler, Bazlar ve Tuzlar','Kimya Her Yerde','Modern Atom Teorisi','Gazlar','Sıvı Çözeltiler','Tepkimelerde Enerji','Tepkime Hızı','Kimyasal Denge','Asit-Baz Dengesi','Kimya ve Elektrik','Organik Kimya']},
+  {k:'biy',n:'Biyoloji',s:'Biyoloji',q:13,c:0,col:'#6E9E2E',konu:['Canlıların Ortak Özellikleri','Temel Bileşenler','Hücre','Canlıların Sınıflandırılması','Hücre Bölünmeleri','Kalıtım','Ekosistem Ekolojisi','Sinir Sistemi','Endokrin Sistem','Duyu Organları','Destek ve Hareket Sistemi','Sindirim Sistemi','Dolaşım Sistemi','Solunum Sistemi','Boşaltım Sistemi','Üreme Sistemi','Komünite ve Popülasyon Ekolojisi','Genetik Şifre ve Protein Sentezi','Canlılarda Enerji Dönüşümleri','Bitki Biyolojisi']},
+  {k:'edb',n:'Edebiyat (AYT)',s:'Edebiyat',q:24,c:0,col:'#C04A7A',konu:['Güzel Sanatlar ve Edebiyat','Şiir Bilgisi','Söz Sanatları','İslamiyet Öncesi Türk Edebiyatı','Geçiş Dönemi Edebiyatı','Divan Edebiyatı','Halk Edebiyatı','Tanzimat Edebiyatı','Servetifünun ve Fecriati','Millî Edebiyat','Cumhuriyet Dönemi Edebiyatı','Edebî Akımlar','Dünya Edebiyatı']},
+  {k:'tar',n:'Tarih',s:'Tarih',q:10,c:0,col:'#C98A1B',konu:['Tarih Bilimi','İlk Çağ Uygarlıkları','İlk Türk Devletleri','İslam Tarihi ve Türk-İslam Devletleri','Türkiye Selçuklu Devleti','Osmanlı Kuruluş ve Yükselme','Osmanlı Duraklama ve Gerileme','Osmanlı Dağılma Dönemi','20. Yüzyıl Başlarında Osmanlı','Millî Mücadele','Atatürk İlke ve İnkılapları','Çağdaş Türk ve Dünya Tarihi']},
+  {k:'cog',n:'Coğrafya',s:'Coğrafya',q:10,c:0,col:'#B9741F',konu:['Doğa ve İnsan','Dünya’nın Şekli ve Hareketleri','Harita Bilgisi','İklim Bilgisi','Yer Şekilleri','Nüfus ve Göç','Yerleşme','Ekonomik Faaliyetler','Türkiye’nin Coğrafi Özellikleri','Bölgeler ve Ülkeler','Doğal Afetler','Çevre ve Toplum']},
+  {k:'fel',n:'Felsefe Grubu',s:'Felsefe',q:5,c:0,col:'#5C6BC9',konu:BB_FEL.concat(['Mantık','Psikoloji','Sosyoloji'])},
+  {k:'din',n:'Din Kültürü',s:'Din',q:5,c:0,col:'#8A5CC9',konu:['Bilgi ve İnanç','Din ve İslam','İslam ve İbadet','Ahlak ve Değerler','Hz. Muhammed','Vahiy ve Akıl','İslam Düşüncesinde Yorumlar','Din, Kültür ve Medeniyet','Yaşayan Dinler']},
+  {k:'ing',n:'İngilizce (YDT)',s:'İng.',q:80,c:0,col:'#D4569B',konu:['Vocabulary','Grammar','Cloze Test','Sentence Completion','Translation','Reading Comprehension','Dialogue Completion','Paragraph Completion','Irrelevant Sentence']}
+ ]};
+function bbGrKey(g){g=String(g==null?'':g).trim();if(/^m/i.test(g))return '12';return g==='8'||BBG[g]?g:'8'}
+function bbGrD(g){var k=bbGrKey(g);return k==='8'?BB_D8:BBG[k]}
+function bbSetGr(g){var k=bbGrKey(g);BBD.gr=k;BBD.d=bbGrD(k);return k}
+/* tüm sınıfların dersleri (kayıt doğrulamak ve eski kayıtların adını bulmak için) */
+function bbAllD(){if(bbAllD.c)return bbAllD.c;var o={},L=[];[BB_D8].concat(Object.keys(BBG).map(function(k){return BBG[k]})).forEach(function(A){A.forEach(function(d){if(!o[d.k]){o[d.k]={k:d.k,n:d.n,s:d.s,q:d.q,c:0,col:d.col,konu:d.konu};L.push(o[d.k])}else if(d.q>o[d.k].q)o[d.k].q=d.q})});return bbAllD.c=L}
+function bbGrSinav(){return BBD.gr==='8'?'LGS':BBD.gr==='12'?'YKS':BBD.gr+'. sınıf'}
 function bbTp(k){for(var i=0;i<BBD.tp.length;i++)if(BBD.tp[i][0]===k)return BBD.tp[i];return BBD.tp[0]}
 function bbIso(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 function bbAdd(d,n){var x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return bbIso(x)}
@@ -270,9 +357,9 @@ function bbDow(d){return (new Date(d+'T12:00').getDay()+6)%7}
 function bbNet(D,Y){return Math.round(((+D||0)-(+Y||0)/3)*100)/100}
 function bbDnNet(dn,k){var r=(dn.r||{})[k];if(!r||(r[0]===''&&r[1]===''))return null;return bbNet(r[0],r[1])}
 function bbDnTot(dn){var t=0,any=false;BBD.d.forEach(function(d){var r=(dn.r||{})[d.k];if(r&&!(r[0]===''&&r[1]==='')){t+=(+r[0]||0)-(+r[1]||0)/3;any=true}});return any?Math.round(t*100)/100:null}
-function bbPuan(dn){var p=BBD.base,any=false;BBD.d.forEach(function(d){var n=bbDnNet(dn,d.k);if(n!=null){any=true;p+=Math.max(0,n)*d.c}});return any?Math.min(500,Math.round(p*100)/100):null}
+function bbPuan(dn){if(BBD.gr&&BBD.gr!=='8')return null;var p=BBD.base,any=false;BBD.d.forEach(function(d){var n=bbDnNet(dn,d.k);if(n!=null){any=true;p+=Math.max(0,n)*d.c}});return any?Math.min(500,Math.round(p*100)/100):null}
 function bbPct(D,Y,B){var t=(+D||0)+(+Y||0)+(+B||0);return t?Math.round((+D||0)/t*100):null}
-function bbYt(ds,kn){return 'https://www.youtube.com/results?search_query='+encodeURIComponent('LGS '+(kn||'')+' '+(bbDers(ds).n)+' konu anlatımı')}
+function bbYt(ds,kn){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(bbGrSinav()+' '+(kn||'')+' '+(bbDers(ds).n)+' konu anlatımı')}
 /* Kayıtlardan ders ve konu toplamları */
 function bbAgg(logs){var A={d:{},k:{},q:0,D:0,Y:0,B:0,dk:0,n:0};logs.forEach(function(l){if(l.x)return;var D=+l.D||0,Y=+l.Y||0,B=+l.B||0,q=D+Y+B;A.n++;A.dk+=+l.dk||0;if(!q)return;A.q+=q;A.D+=D;A.Y+=Y;A.B+=B;
   var a=A.d[l.ds]=A.d[l.ds]||{D:0,Y:0,B:0,q:0};a.D+=D;a.Y+=Y;a.B+=B;a.q+=q;
@@ -324,7 +411,7 @@ function bbKBind(root,pre,items,onCh){var q=function(s){return root.querySelecto
       var ex=items.find(function(z){return z.ds===ds&&z.kn===kn&&z.t===t&&z.r===r});if(ex)ex.n=Math.min(20,ex.n+n);else items.push({ds:ds,kn:kn,t:t,r:r,n:n});q('#'+pre+'kn').value=1;list();return}
     var dl=e.target.closest('[data-kdel]');if(dl){items.splice(+dl.dataset.kdel,1);list()}});
   root.addEventListener('input',function(e){if(e.target.dataset&&e.target.dataset.dnf)list()});root.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.kr;if(k!=null&&items[+k]){items[+k].r=e.target.value;list()}});return list}
-function bbKClean(arr){var o=[];(Array.isArray(arr)?arr:[]).slice(0,120).forEach(function(it){if(!it||!BBD.d.some(function(d){return d.k===it.ds}))return;var n=parseInt(it.n,10);if(!(n>0))return;o.push({ds:it.ds,kn:String(it.kn||'').slice(0,80),t:it.t==='b'?'b':'y',r:['k','d','o'].indexOf(it.r)>=0?it.r:'',n:Math.min(20,n)})});return o}
+function bbKClean(arr){var o=[];(Array.isArray(arr)?arr:[]).slice(0,120).forEach(function(it){if(!it||!bbAllD().some(function(d){return d.k===it.ds}))return;var n=parseInt(it.n,10);if(!(n>0))return;o.push({ds:it.ds,kn:String(it.kn||'').slice(0,80),t:it.t==='b'?'b':'y',r:['k','d','o'].indexOf(it.r)>=0?it.r:'',n:Math.min(20,n)})});return o}
 /* seçili denemeler */
 function bbDnSel(D,sel){sel=sel||{m:'5'};if(sel.m==='range'){return D.filter(function(x){return (!sel.f||x.d>=sel.f)&&(!sel.t||x.d<=sel.t)})}if(sel.m==='all')return D;var n=parseInt(sel.m,10)||5;return D.slice(-n)}
 var BBDAO={};
@@ -860,7 +947,7 @@ function bbPhN(s){var d=String(s||'').replace(/\D/g,'');if(d.length>10)d=d.slice
 function phFmt(s){var d=bbPhN(s);return d.length===10?'0'+d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6,8)+' '+d.slice(8):String(s||'')}
 function money(v){return '₺'+Math.round(+v||0).toLocaleString('tr-TR')}
 function lgShell(h){document.body.style.background='';app.innerHTML='<div id="lg"><div class="bx">'+h+'</div></div>';return app.querySelector('.bx')}
-function setDoc(x){var d=JSON.parse(x.d||'{}');window.BB_SIM=d.simd||null;INV=d.inv||null;if(d.par){PDOC=d;var K=d.kids||[];if(KI>=K.length)KI=0;DOC=Object.assign({},K[KI]||{})}else{PDOC=null;DOC=d}DAT=x.at}
+function setDoc(x){var d=JSON.parse(x.d||'{}');window.BB_SIM=d.simd||null;INV=d.inv||null;if(d.par){PDOC=d;var K=d.kids||[];if(KI>=K.length)KI=0;DOC=Object.assign({},K[KI]||{})}else{PDOC=null;DOC=d}bbSetGr(DOC.gr);DAT=x.at}
 function login(msg){var v=LROLE==='v',bx=lgShell('<img src="icons/birebir-512.png" alt="BireBir logosu"><h1><span class="bbwm"><span class="bbB">B</span>ire<span class="bbg">Bir</span></span></h1><p class="mut">Birebir koçluk sayfan</p>'+
   '<div class="seg" role="tablist" aria-label="Kim giriş yapıyor"><button type="button" role="tab" data-l="o" aria-selected="'+!v+'" class="'+(v?'':'on')+'">Öğrenciyim</button><button type="button" role="tab" data-l="v" aria-selected="'+v+'" class="'+(v?'on':'')+'">Veliyim</button></div>'+
   '<form autocomplete="on"><label class="lb" for="u">'+(v?'Telefon numaranız':'Kullanıcı adın')+'</label><input id="u" '+(v?'inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"':'autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ör. defne.bb"')+' required>'+
@@ -935,7 +1022,7 @@ function drawV(){var P=DOC.p||{},tabs=[['vo','🏠','Ana Sayfa']];if(P.pr)tabs.p
   paintSync();try{iconize(app)}catch(e){}homeFit();if(foc){var m=document.getElementById('mt');if(m){m.focus();m.setSelectionRange(m.value.length,m.value.length)}}}
 document.addEventListener('click',function(e){if(!PDOC)return;var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
   if(['tk','free','dnNew','dnPdf','dnEd','bkAdd','bkLog','bkOpen','send','vplay'].indexOf(a)>=0){e.stopImmediatePropagation();e.preventDefault();return}
-  if(a==='kid'){e.stopImmediatePropagation();var K=PDOC.kids||[];if(K.length<2)return;var o=sheet('<h3>Öğrenci seçin</h3>'+K.map(function(k,i){return '<button class="btn '+(i===KI?'':'g')+'" data-ki="'+i+'" style="width:100%;margin-top:8px">'+esc(k.name)+'</button>'}).join(''));o.addEventListener('click',function(ev){var x=ev.target.closest('[data-ki]');if(x){KI=+x.dataset.ki;DOC=Object.assign({},K[KI]);WK=null;o.remove();draw()}});return}
+  if(a==='kid'){e.stopImmediatePropagation();var K=PDOC.kids||[];if(K.length<2)return;var o=sheet('<h3>Öğrenci seçin</h3>'+K.map(function(k,i){return '<button class="btn '+(i===KI?'':'g')+'" data-ki="'+i+'" style="width:100%;margin-top:8px">'+esc(k.name)+'</button>'}).join(''));o.addEventListener('click',function(ev){var x=ev.target.closest('[data-ki]');if(x){KI=+x.dataset.ki;DOC=Object.assign({},K[KI]);bbSetGr(DOC.gr);WK=null;o.remove();draw()}});return}
   if(a==='vsend'){e.stopImmediatePropagation();var t=document.getElementById('mt'),tx=(t&&t.value||'').trim();if(!tx)return;PEND.vm=PEND.vm||[];PEND.vm.push({id:uid(),sid:DOC.sid,t:tx.slice(0,1000),at:Date.now()});DRAFT='';saveP();draw();var m=document.getElementById('mt');if(m)m.focus();push()}},true);
 document.addEventListener('keydown',function(e){if(PDOC&&e.target&&e.target.id==='mt'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.stopImmediatePropagation();var b=document.querySelector('[data-a="vsend"]');if(b)b.click()}},true);
 
