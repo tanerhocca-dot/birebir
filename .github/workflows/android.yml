@@ -1,5 +1,5 @@
 # BireBir Koç Android uygulamasını (android/ klasörü) derler.
-# Çıktı: Play Store'a yüklenecek imzalı .aab ve telefona kurulabilen .apk (Actions → çalışma → Artifacts).
+# Çıktı: Play Store'a yüklenecek imzalı .aab, imzalı .apk ve hemen denemek için app-debug.apk (Actions → çalışma → Artifacts).
 name: Android uygulaması
 on:
   workflow_dispatch:
@@ -27,10 +27,11 @@ jobs:
           VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease assembleRelease
+          ./gradlew --no-daemon bundleRelease assembleRelease assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: birebir-koc-${{ github.run_number }}
           path: |
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/debug/*.apk
