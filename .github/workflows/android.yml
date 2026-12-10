@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
   push:
     paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,3 +37,17 @@ jobs:
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/release/*.apk
             android/app/build/outputs/apk/debug/*.apk
+      - name: İndirme bağlantısı (GitHub Releases → "android-deneme")
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p dl
+          if [ -n "$BB_KEYSTORE" ] && ls android/app/build/outputs/apk/release/*-release.apk >/dev/null 2>&1; then
+            cp android/app/build/outputs/apk/release/*-release.apk dl/BireBirKoc.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk dl/BireBirKoc.apk
+          fi
+          [ -n "$BB_KEYSTORE" ] && cp android/app/build/outputs/bundle/release/*.aab dl/BireBirKoc.aab || true
+          gh release delete android-deneme --yes --cleanup-tag 2>/dev/null || true
+          gh release create android-deneme dl/* --prerelease --target "$GITHUB_SHA" \
+            --title "BireBir Koç · Android (sürüm ${{ github.run_number }})" \
+            --notes "Telefona kurmak için BireBirKoc.apk dosyasını indirip açın. Play Store'a yüklemek için BireBirKoc.aab kullanılır."
