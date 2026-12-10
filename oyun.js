@@ -1,5 +1,6 @@
-/* Sınıf Pusulası · Oyun Ligi (oyun.js)
-   Veli/öğrenci sayfası (Pusula portalı), BireBir öğrenci/veli sayfası ve öğretmen uygulaması bu dosyayı ortak kullanır.
+/* BireBir · Oyun Ligi (oyun.js) — BireBir'e özel kopya, Sınıf Pusulası'ndan AYRI.
+   ⚠️ Pusula'daki oyun.js ile EŞİTLEME: bu dosya yalnız BireBir öğrencilerini (c === 'BireBir') sıralar; Pusula sınıfları görünmez.
+   Kullanan: birebir.html (öğrenci/veli).
    - 4 zekâ oyunu; her hafta biri aktif (Perşembe 08:00 TSİ'de değişir, sıra G dizisindeki gibi döner)
    - Öğrenci haftanın oyununu 3 kez sıralamaya sayılacak şekilde oynar; sonrası (ve velinin oyunu) antrenmandır
    - Öğrenci denemeleri → Firestore oyunreq/{portal id} {j, at}; sıralama → oyunlig/{öğretmen uid} {j, at}
@@ -51,7 +52,7 @@
     return o;
   }
   function prune(L) { var ks = Object.keys(L.w || {}).sort(); while (ks.length > KEEP) delete L.w[ks.shift()]; return L; }
-  function rank(L, k) { var g = gameOf(keyIdx(k)), W = L && L.w && L.w[k], E = W && W.e || {}; return Object.keys(E).map(function (h) { return Object.assign({ h: h }, E[h]); }).sort(cmp(g)); }
+  function rank(L, k) { var g = gameOf(keyIdx(k)), W = L && L.w && L.w[k], E = W && W.e || {}; return Object.keys(E).map(function (h) { return Object.assign({ h: h }, E[h]); }).filter(function (e) { return e.c === 'BireBir'; }).sort(cmp(g)); }
 
   /* ---------- Firestore (REST, API anahtarıyla) ---------- */
   function base() { var c = window.SP_FIREBASE || {}; return { u: 'https://firestore.googleapis.com/v1/projects/' + c.projectId + '/databases/(default)/documents/', k: c.apiKey }; }
@@ -173,7 +174,7 @@
     h += '<div class="oy-c oy-chp"><h3>👑 Geçen haftanın şampiyonları' + (i >= 1 ? ' <small>' + gp.em + ' ' + gp.ad + ' · ' + wLab(i - 1) + '</small>' : '') + '</h3>' + (RP.length ? podH(gp, RP) + (RP.length > 3 ? '<div class="oy-more">' + RP.slice(3, 10).map(function (e, x) { return rowH(gp, e, x + 3, e.h === myH); }).join('') + '</div>' : '') : '<p class="oy-none">İlk şampiyonlar ' + dLab(wStart(i + 1)) + ' Perşembe sabahı açıklanacak.</p>') + '</div></div>';
     h += '<div class="oy-c"><h3>🗓 Oyun takvimi <small>her Perşembe 08:00\'de yeni oyun</small></h3><div class="oy-cal">';
     for (var x = 0; x < 4; x++) { var gg = gameOf(i + x); h += '<div class="oy-cl' + (x === 0 ? ' on' : '') + '" style="--gc:' + gg.col + ';--gb:' + gg.bg + '"><span>' + gg.em + '</span><b>' + gg.ad + '</b><small>' + (x === 0 ? 'Bu hafta · aktif' : wLab(i + x)) + '</small></div>'; }
-    h += '</div><p class="oy-fine">Lig tek sıralama: öğretmenine bağlı bütün öğrenciler (bütün sınıflar ve BireBir) aynı ligde. Her öğrencinin haftada 3 hakkı var; en iyi sonucu sayılır. Şampiyonlar her Perşembe sabahı ana sayfada.</p></div>';
+    h += '</div><p class="oy-fine">BireBir Oyun Ligi: yalnız koçuna bağlı BireBir öğrencileri aynı ligde. Her öğrencinin haftada 3 hakkı var; en iyi sonucu sayılır. Şampiyonlar her Perşembe sabahı ana sayfada.</p></div>';
     h += '</div>';
     if (el._oyh !== h) { el._oyh = h; el.innerHTML = h; }
   }
