@@ -16,6 +16,7 @@ function init() {
 function code(e) {
   const m = String((e && (e.message || e.code)) || e || '');
   if (/API has not been used|SERVICE_DISABLED|not enabled|PERMISSION_DENIED|403/i.test(m)) return 'disabled';
+  if (/prepayment|credits are depleted|billing|402/i.test(m)) return 'credit';
   if (/quota|RESOURCE_EXHAUSTED|429/i.test(m)) return 'quota';
   if (/Failed to fetch|NetworkError|network/i.test(m)) return 'network';
   if (/not found|404|unsupported/i.test(m)) return 'model';
