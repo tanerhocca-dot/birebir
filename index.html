@@ -6642,7 +6642,7 @@ document.addEventListener('input',function(e){var r=e.target;if(r&&r.dataset&&r.
 function bbAiLoad(){if(window.BBAI)return Promise.resolve();return new Promise(function(res,rej){var s=document.createElement('script');s.src='bbai.js?v=20261210b';s.onload=function(){window.BBAI?res():rej({code:'network'})};s.onerror=function(){rej({code:'network'})};document.head.appendChild(s)})}
 function bbAiExam(st){var g=String(st.gr||'8');return g==='8'?'LGS':(g==='12'||g==='M')?'YKS'+(st.al?' ('+({say:'Sayısal',ea:'Eşit ağırlık',soz:'Sözel'}[st.al]||st.al)+')':''):'Okul dersleri (Maarif Modeli)'}
 function bbAiCtx(st,wk,note,mode){var p=bbPA(st),sid=st.id,kt=(bbS().kt||{})[sid]||{},PR=bbPrio(st),D=bbDns(sid).slice(-3),L=bbLogs(sid);
-  var days=[],td=bbTd();for(var g=0;g<7;g++){var day=bbAdd(wk,g);days.push(day<td?{g:g,gun:bbGunL(wk,g),tarih:day,dk:0,gecti:true}:{g:g,gun:bbGunL(wk,g),tarih:day,dk:bbCap(st,day)})}
+  var days=[],td=bbTd();for(var g=0;g<7;g++){var day=bbAdd(wk,g);var used=mode==='rep'?0:bbTasks(sid,wk).filter(function(t){return t.g===g}).reduce(function(a,t){return a+bbTkDk(t)},0);days.push(day<td?{g:g,gun:bbGunL(wk,g),tarih:day,dk:0,gecti:true}:{g:g,gun:bbGunL(wk,g),tarih:day,dk:Math.max(0,bbCap(st,day)-used)})}
   var ders=bbDsAll().filter(function(d){return d.k&&(p.w[d.k]==null||+p.w[d.k]>0)}).map(function(d){var all=d.konu||[],open=all.filter(function(kn){return kt[d.k+'|'+kn]!==2});
     var o={k:d.k,ad:d.n,agirlik:p.w[d.k]==null?1:+p.w[d.k],bitmemis_konular:open.slice(0,18),biten_konu_sayisi:all.length-open.length};
     var pr=(PR[d.k]||[]).slice(0,5).map(function(z){return z.kn+' ('+Object.keys(z.why).map(function(w){return {dn:'denemede yanlış/boş',zy:'düşük başarı',mf:'sıradaki müfredat'}[w]}).join(', ')+')'});if(pr.length)o.oncelikli=pr;
@@ -6652,7 +6652,7 @@ function bbAiCtx(st,wk,note,mode){var p=bbPA(st),sid=st.id,kt=(bbS().kt||{})[sid
   return {ogrenci:{ad:st.name,sinif:bbGrLab(st.gr||'8'),sinav:bbAiExam(st),hedef:st.hl||''},hafta:bbWkLab(wk),gunler:days,gorev_blogu_dk:p.blk,
     brans_denemesi_gunu:p.dn>=0?BBD.gunL[p.dn]:'yok',gecen_hafta:pt.length?{gorev:pt.length,tamamlanan:done}:null,bu_haftada_zaten_olan_gorevler:cur,dersler:ders,koc_notu:note||''}}
 var BBAI_SYS='Sen Türkiye\'de ortaokul ve lise öğrencilerine birebir koçluk yapan deneyimli bir eğitim koçusun. Görevin, koçun verdiği öğrenci verisine bakarak tek bir haftalık çalışma programı hazırlamak. Kurallar:\n'+
- '- Her günün toplam süresi o günün "dk" kapasitesini aşmasın; dk=0 olan güne (dinlenme ya da geçmiş gün) görev koyma. "bu_haftada_zaten_olan_gorevler" süresini de kapasiteden düş.\n'+
+ '- Her gün için verdiğin görevlerin toplam süresi o günün "dk" değerini aşmasın ("dk" o gün kalan boş süredir, mevcut görevler zaten düşüldü); dk=0 olan güne görev koyma. Mevcut görevlerin konularını tekrarlama.\n'+
  '- Yalnızca verilen derslerin "k" anahtarlarını ve o dersin "bitmemis_konular" ya da "oncelikli" listesindeki konu adlarını AYNEN kullan (parantez içindeki açıklamayı yazma). Uygun konu yoksa "Karma / Genel tekrar" yaz.\n'+
  '- Öncelik: denemede yanlış/boş çıkan ve düşük başarılı konular, sonra müfredat sırasındaki ilk bitmemiş konular. Ağırlığı yüksek ve netleri düşük derslere daha çok yer ver. Yeni konu için önce "konu", sonraki günlerde aynı konudan "soru" ya da "tekrar" ver.\n'+
  '- Aynı gün aynı dersi en fazla iki kez koy, günleri dengeli dağıt. Branş denemesi günü belirtilmişse o gün en zayıf dersten bir "deneme" görevi koy.\n'+
