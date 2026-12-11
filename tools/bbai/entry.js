@@ -8,7 +8,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-ch
 const APPCHECK_KEY = '6LdNbEQuAAAAAFLieDAn4aWb3ZY-C8MUnQHriMjF';
 const APPCHECK_HOSTS = /(^|\.)(birebironline\.com\.tr|sinifpusulasi\.com\.tr)$/;
 
-const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 let ai = null;
 function init() {
   if (ai) return ai;

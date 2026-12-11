@@ -6639,7 +6639,7 @@ document.addEventListener('input',function(e){var r=e.target;if(r&&r.dataset&&r.
 /* ================= Birebir · Yapay zekâ ile program (BB-YZ, 10 Aralık 2026) =================
    Firebase AI Logic (Gemini) · bbai.js tembel yüklenir. Öğrencinin sınıfı, sınavı, bitmemiş konuları, deneme netleri,
    öncelikli konuları, günlük süreleri ve koçun notu gönderilir; dönen JSON doğrulanıp mevcut önizleme → uygula akışına girer. */
-function bbAiLoad(){if(window.BBAI)return Promise.resolve();return new Promise(function(res,rej){var s=document.createElement('script');s.src='bbai.js?v=20261211a';s.onload=function(){window.BBAI?res():rej({code:'network'})};s.onerror=function(){rej({code:'network'})};document.head.appendChild(s)})}
+function bbAiLoad(){if(window.BBAI)return Promise.resolve();return new Promise(function(res,rej){var s=document.createElement('script');s.src='bbai.js?v=20261211b';s.onload=function(){window.BBAI?res():rej({code:'network'})};s.onerror=function(){rej({code:'network'})};document.head.appendChild(s)})}
 function bbAiExam(st){var g=String(st.gr||'8');return g==='8'?'LGS':(g==='12'||g==='M')?'YKS'+(st.al?' ('+({say:'Sayısal',ea:'Eşit ağırlık',soz:'Sözel'}[st.al]||st.al)+')':''):'Okul dersleri (Maarif Modeli)'}
 function bbAiCtx(st,wk,note,mode){var p=bbPA(st),sid=st.id,kt=(bbS().kt||{})[sid]||{},PR=bbPrio(st),D=bbDns(sid).slice(-3),L=bbLogs(sid);
   var days=[],td=bbTd();for(var g=0;g<7;g++){var day=bbAdd(wk,g);var used=mode==='rep'?0:bbTasks(sid,wk).filter(function(t){return t.g===g}).reduce(function(a,t){return a+bbTkDk(t)},0);days.push(day<td?{g:g,gun:bbGunL(wk,g),tarih:day,dk:0,gecti:true}:{g:g,gun:bbGunL(wk,g),tarih:day,dk:Math.max(0,bbCap(st,day)-used)})}
