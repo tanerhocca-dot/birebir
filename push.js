@@ -18,10 +18,10 @@
     omesaj: ['💬', 'Öğrenci mesajları', 'Birebir öğrencin yazdığında'],
     okayit: ['✅', 'Öğrenci görev ve deneme kayıtları', 'Öğrenci görevini ya da denemesini girdiğinde'],
     okitap: ['📚', 'Öğrenci kitap eklemeleri', 'Öğrenci kitaplığına kitap eklediğinde'],
-    zsabah: ['☀️', 'Sabah hatırlatması', 'Her sabah 08:30’da bugünkü görevler'],
+    zsabah: ['📋', 'Günün görevleri', 'Her gün 15:30’da bugünkü görevler'],
     zprogram: ['⏰', 'Program saati', '17:30’da kalan görevler'],
-    zkitap: ['📖', 'Kitap okuma hatırlatması', '20:00’de, o gün okuma girilmediyse'],
-    zozet: ['🌙', 'Günün özeti', '21:00’de görevi kalan BireBir öğrencileri'],
+    zkitap: ['📖', 'Kitap okuma hatırlatması', '19:30’da, o gün okuma girilmediyse'],
+    zozet: ['🌙', 'Günün özeti', '19:45’te görevi kalan BireBir öğrencileri'],
     zpasif: ['😴', 'Giriş yapmayan öğrenciler', '2 gündür uygulamayı açmayanlar (21:00 özetinde)']
   };
   var ROLE = { v: ['kontrol', 'yoklama', 'puan', 'yaptirim', 'rozet', 'not'], o: ['kontrol', 'yoklama', 'puan', 'yaptirim', 'rozet', 'not'], b: ['mesaj', 'program', 'hatirlatma', 'zsabah', 'zprogram', 'zkitap'], t: ['omesaj', 'okayit', 'okitap', 'zozet', 'zpasif'] };
@@ -131,14 +131,14 @@
     }
     if (ctx.role === 't' && !ctx.owner) h += '<div class="st warn"><i>👤</i><span><b>Hesabınızla giriş yapın</b>Bu cihaza bildirim almak için önce Sınıf Pusulası hesabınızla giriş yapın.</span></div>';
     else if (!s.ok) h += guide(s);
-    else if (on) h += '<div class="st on"><i>✅</i><span><b>Bu cihazda açık</b>' + (ctx.role === 't' ? 'Öğrencilerinden gelenler bu cihaza düşer.' : 'Yeni kayıtlar anında bu cihaza düşer.') + '</span></div><div class="row2"><button class="bt g" data-spp="test">Deneme bildirimi</button><button class="bt g" data-spp="off">Bu cihazda kapat</button></div>';
+    else if (on) h += '<div class="st on"><i>✅</i><span><b>Bu cihazda açık</b>' + (ctx.role === 't' ? 'Öğrencilerinden gelenler 15.30 – 20.00 arasında bu cihaza düşer.' : 'Yeni kayıtlar 15.30 – 20.00 arasında bu cihaza düşer.') + '</span></div><div class="row2"><button class="bt g" data-spp="test">Deneme bildirimi</button><button class="bt g" data-spp="off">Bu cihazda kapat</button></div>';
     else h += '<div class="st"><i>🔔</i><span><b>Bu cihazda kapalı</b>' + (ctx.role === 't' ? 'Öğrenci mesajları ve kayıtları için bildirim alın.' : ctx.role === 'v' ? 'Çocuğunuzla ilgili yeni kayıtlardan haberdar olun.' : 'Öğretmenin yeni bir şey girdiğinde haberin olsun.') + '</span></div><div class="row2"><button class="bt" data-spp="on">🔔 Bildirimleri aç</button></div>';
     var nOn = mods.filter(function (k) { return !(st && st.off && st.off.indexOf(k) >= 0); }).length;
-    h += '<details class="opt"' + (OPT ? ' open' : '') + '><summary><span>⚙️ Bildirim seçenekleri</span><small>' + (on ? nOn + '/' + mods.length + ' konu açık' + (st && st.q ? ' · sessiz saat' : '') : 'önce bildirimleri açın') + '</small><i>›</i></summary><div class="optb">';
+    h += '<details class="opt"' + (OPT ? ' open' : '') + '><summary><span>⚙️ Bildirim seçenekleri</span><small>' + (on ? nOn + '/' + mods.length + ' konu açık' + ' · 15.30–20.00' : 'önce bildirimleri açın') + '</small><i>›</i></summary><div class="optb">';
     if (mods.length) { h += '<h4>' + (ctx.role === 't' ? 'Bana gelecek bildirimler' : 'Hangi bildirimler gelsin?') + '</h4><div class="box">' + mods.map(function (k) { return tg(k, !(st && st.off && st.off.indexOf(k) >= 0), 'mod', !on); }).join('') + '</div>'; }
     else if (ctx.role !== 't') h += '<p class="nt">Öğretmenin şu an bu sayfa için bildirim göndermiyor.</p>';
-    h += '<h4>Zamanlama</h4><div class="box"><div class="tg' + (st && st.q ? ' on' : '') + (on ? '' : ' dis') + '" data-spp="q" role="switch" tabindex="0"><em>🌙</em><span><b>Sessiz saatler</b><small>22.00 – 07.00 arası bildirim gelmesin</small></span><i class="sw"></i></div></div></div></details>';
-    h += '<p class="nt">Bildirimler kayıt girildiği anda gönderilir. ' + (s.p.kind === 'desktop' ? 'Bilgisayarda tarayıcı açık olmasa da (arka planda çalışıyorsa) gelir.' : s.p.ios ? 'Ana ekrandaki uygulama kapalıyken de gelir.' : 'Uygulama kapalıyken de gelir.') + '</p></div>';
+    h += '<h4>Zamanlama</h4><div class="box"><div class="tg on dis" aria-disabled="true"><em>🕞</em><span><b>Bildirim saatleri: 15.30 – 20.00</b><small>Bu saatler dışında girilen kayıtlar bekletilir, 15.30’da toplu gelir</small></span></div></div></div></details>';
+    h += '<p class="nt">Bildirimler her gün 15.30 – 20.00 arasında gelir; bu saatlerde girilen kayıtlar anında gönderilir. ' + (s.p.kind === 'desktop' ? 'Bilgisayarda tarayıcı açık olmasa da (arka planda çalışıyorsa) gelir.' : s.p.ios ? 'Ana ekrandaki uygulama kapalıyken de gelir.' : 'Uygulama kapalıyken de gelir.') + '</p></div>';
     b.innerHTML = h;
   }
   function busy(on) { var b = document.getElementById('sppB'); if (b) b.querySelectorAll('.bt').forEach(function (x) { x.disabled = on; }); }
