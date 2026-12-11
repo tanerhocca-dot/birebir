@@ -1,6 +1,6 @@
 // BireBir · çevrimdışı önbellek
 // Sayfa ve uygulama dosyaları her açılışta önce internetten taze alınır; internet yoksa önbellekten açılır.
-const V = 'bb-v9';
+const V = 'bb-v10';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/birebir-192.png', 'icons/birebir-512.png', 'icons/birebir-apple.png', 'icons/birebir-maskable.png'];
 const CDN = /^(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
@@ -14,7 +14,7 @@ function fresh(req, key) {
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (r.mode === 'navigate') { e.respondWith(fresh(r, /birebir(\.html)?\/?$/.test(u.pathname) ? 'birebir.html' : 'index.html')); return; }
+  if (r.mode === 'navigate') { e.respondWith(fresh(r, /\/kaynak(\/|\/index\.html)?$/.test(u.pathname) ? 'kaynak/index.html' : /birebir(\.html)?\/?$/.test(u.pathname) ? 'birebir.html' : 'index.html')); return; }
   if (u.origin === location.origin) { e.respondWith(fresh(r)); return; }
   if (CDN.test(u.hostname)) {
     // kütüphaneler ve yazı tipleri değişmez: önce önbellek

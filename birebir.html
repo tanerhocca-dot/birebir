@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="icons/birebir-apple.png">
 <script src="config.js"></script>
 <script src="push.js?v=20261204z"></script>
+<script src="kaynak/embed.js?v=20261211a"></script>
 <script src="oyun.js?v=20261210b"></script>
 <style>
 :root{--bg:#F6F2E8;--card:#fff;--tx:#1F2430;--mut:#6B7180;--bd:#E7E1D2;--g1:#C9A227;--g2:#F3D77A;--k:#161616;--ok:#23845F;--warn:#B9741F;--bad:#C4503F;--okb:#DDF3E9;--warnb:#FCEBCF;--badb:#F9DED9;color-scheme:light}
@@ -1154,8 +1155,9 @@ function vVm(){var C=vchats(),h='';vSeen();
 function vOy(){return '<div class="vw"><div id="bbOy"></div></div>'}
 function oyCtx(){var v=!!PDOC,ok=!!(SES&&SES.id&&!INV&&!window.BB_SIM&&window.BB_OWN);return {pid:ok?SES.id:'',own:window.BB_SIM?'':(window.BB_OWN||''),role:v?'bv':'b',name:(DOC&&DOC.name)||'',cls:'BireBir',kid:v?((DOC&&DOC.name)||''):'',theme:'bb',layer:document.body,go:function(){TAB='oy';draw();try{scrollTo(0,0)}catch(e){}}}}
 function oyHook(){if(!window.SPOyun)return;try{var c=oyCtx(),a=document.getElementById('bbOy'),b=document.getElementById('bbOyH');if(a)SPOyun.mount(a,c);if(b)SPOyun.home(b,c)}catch(e){}}
-function drawV(){var P=DOC.p||{},tabs=[['vo','🏠','Ana Sayfa']];if(P.pr)tabs.push(['prog','📅','Program']);if(P.dn)tabs.push(['dn','📝','Deneme']);if(P.q||P.why)tabs.push(['an','📈','Analiz']);if(P.bk)tabs.push(['lib','📚','Kitap']);if(P.msg)tabs.push(['vm','💬','Koça yaz']);if(window.SPOyun)tabs.splice(1,0,['oy','🧠','Oyun']);
-  if(!tabs.some(function(t){return t[0]===TAB}))TAB='vo';var foc=document.activeElement&&document.activeElement.id==='mt',f={vo:vVo,prog:vProg,dn:vDn,an:vAn,lib:vLib,vm:vVm,oy:vOy}[TAB]||vVo;
+function vKay(){return window.KAY?KAY.slot(DOC&&DOC.gr):''}
+function drawV(){var P=DOC.p||{},tabs=[['vo','🏠','Ana Sayfa']];if(P.pr)tabs.push(['prog','📅','Program']);if(P.dn)tabs.push(['dn','📝','Deneme']);if(P.q||P.why)tabs.push(['an','📈','Analiz']);if(P.bk)tabs.push(['lib','📚','Kitap']);if(P.msg)tabs.push(['vm','💬','Koça yaz']);if(window.SPOyun)tabs.splice(1,0,['oy','🧠','Oyun']);if(window.KAY)tabs.push(['kay','📗','Kaynaklar']);
+  if(!tabs.some(function(t){return t[0]===TAB}))TAB='vo';var foc=document.activeElement&&document.activeElement.id==='mt',f={vo:vVo,prog:vProg,dn:vDn,an:vAn,lib:vLib,vm:vVm,oy:vOy,kay:vKay}[TAB]||vVo;
   app.innerHTML='<div class="wrap pv">'+headV()+f()+'<div class="sync" id="sync"></div></div>'+bbBar(tabs,['vo','prog'],['dn','vm'],{vm:TAB!=='vm'?vunread():0});
   paintSync();oyHook();homeFit();try{iconize(app)}catch(e){}if(foc){var m=document.getElementById('mt');if(m){m.focus();m.setSelectionRange(m.value.length,m.value.length)}}}
 document.addEventListener('click',function(e){if(!PDOC)return;var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
@@ -1255,8 +1257,8 @@ function vMsg(){var C=chats(),h='';markSeen();
   setTimeout(chatFit,0);return h}
 var SEX='';document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-sex]');if(t){SEX=t.dataset.sex;draw()}});
 function bbExChips(){return BBD.exs.length>1?'<div class="exs">'+BBD.exs.map(function(e){return '<button class="exc'+(e===BBD.ex?' on':'')+'" data-sex="'+e+'">'+bbEsc(bbExName(e))+'</button>'}).join('')+'</div>':''}
-function draw(){if(!SES)return login();if(!DOC)return;bbUse(DOC);if(PDOC){bbNews();return drawV()}var foc=document.activeElement&&document.activeElement.id==='mt';var f={today:vToday,prog:vProg,dn:vDn,an:vAn,msg:vMsg,lib:vLib,oy:vOy}[TAB]||vToday;
-  app.innerHTML='<div class="wrap">'+head()+((TAB==='dn'||TAB==='an')?(bbUse(DOC,'dn',SEX),bbExChips()):'')+f()+'<div class="sync" id="sync"></div></div>'+''+bbBar([['today','🏠','Ana Sayfa'],['prog','📅','Program'],['oy','🧠','Oyun'],['lib','📚','Kitap'],['msg','💬','Mesaj'],['dn','📝','Deneme'],['an','📈','Analiz']],['today','prog'],['dn','msg'],{msg:TAB!=='msg'?unread():0});paintSync();oyHook();homeFit();if(foc){var m=document.getElementById('mt');if(m){m.focus();m.setSelectionRange(m.value.length,m.value.length)}}}
+function draw(){if(!SES)return login();if(!DOC)return;bbUse(DOC);if(PDOC){bbNews();return drawV()}var foc=document.activeElement&&document.activeElement.id==='mt';var f={today:vToday,prog:vProg,dn:vDn,an:vAn,msg:vMsg,lib:vLib,oy:vOy,kay:vKay}[TAB]||vToday;
+  app.innerHTML='<div class="wrap">'+head()+((TAB==='dn'||TAB==='an')?(bbUse(DOC,'dn',SEX),bbExChips()):'')+f()+'<div class="sync" id="sync"></div></div>'+''+bbBar([['today','🏠','Ana Sayfa'],['prog','📅','Program'],['oy','🧠','Oyun'],['lib','📚','Kitap'],['msg','💬','Mesaj'],['dn','📝','Deneme'],['an','📈','Analiz']].concat(window.KAY?[['kay','📗','Kaynaklar']]:[]),['today','prog'],['dn','msg'],{msg:TAB!=='msg'?unread():0});paintSync();oyHook();homeFit();if(foc){var m=document.getElementById('mt');if(m){m.focus();m.setSelectionRange(m.value.length,m.value.length)}}}
 /* alt menü: kenarlarda 2'şer sekme, ortada parlayan logo → diğer seçenekler */
 var BBX=[];
 /* telefonda ana sayfa kaymaz: sığmayan görev satırları "+N" olur, düşük öncelikli parçalar gizlenir */
