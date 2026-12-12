@@ -358,7 +358,7 @@ function sonucBloklari(o,R,yorum){var B=[];if(!R)return B;
   if(o.tur==='ilgi'&&R.kod)B.push({t:'p',k:1,sz:26,s:'Holland kodu: '+R.kod+'  ('+R.kod.split('').map(function(k){return RIA[k][0]}).join(', ')+')'});
   if(o.id==='rosenberg'&&R.toplam)B.push({t:'p',k:1,sz:24,s:'Toplam puan: '+R.toplam.ham+' / 30 · '+(R.toplam.bant?R.toplam.bant.ad:'')});
   if(o.tur!=='acik')B.push({t:'cubuklar',satirlar:R.alt.map(function(a){return {l:o.tur==='ilgi'?a.k+' · '+a.ad:a.ad,v:a.yuzde||0,renk:a.bant?a.bant.renk:'#bbb',e:o.tur==='liste'?a.ham+'/'+a.max:o.tur==='ilgi'?a.ham+'/20':a.yuzde==null?'—':'%'+a.yuzde+' '+(a.bant?a.bant.ad:'')}})});
-  var oz=yorum&&yorum.length?yorum:ozet(o,R);if(oz.length)B.push({t:'kutu',bas:'Değerlendirme',s:oz.join('\n')});
+  if(yorum&&!Array.isArray(yorum)&&yorum.ozet)B=B.concat(yzKocBloklari(yorum));else{var oz=yorum&&yorum.length?yorum:ozet(o,R);if(oz.length)B.push({t:'kutu',bas:'Değerlendirme',s:oz.join('\n')})}
   if(o.tur==='ilgi'&&R.kod){R.kod.split('').forEach(function(k){var r=RIA[k];B.push({t:'p',k:1,s:k+' · '+r[0]});B.push({t:'p',s:r[1]+' Örnek meslekler: '+r[2]+'. Eğitim yolu: '+r[3]+'.',ic:20})})}
   if(Object.keys(R.acik||{}).length)B.push({t:'h',s:'Öğrencinin yazdıkları'},{t:'acik',sorular:Object.keys(R.acik),cevap:Object.keys(R.acik).reduce(function(a,q,i){a['a'+i]=R.acik[q];return a},{})});
   return B}
@@ -377,6 +377,33 @@ function raporBloklari(ogr,sonuclar,yz,ek){ek=ek||{};var B=[],ad=ogr.ad||'';var 
   if(ek.not)B.push({t:'kutu',bas:'Koçun notu',s:ek.not});
   B.push({t:'p',sz:17,renk:MUT,s:'Bu rapordaki araçlar tanı amaçlı değildir; öğrenciyi tanımaya ve koçluk planını kişiselleştirmeye yönelik tarama ve farkındalık araçlarıdır. Sonuçlar öğrencinin o dönemdeki kendi değerlendirmesini yansıtır.'});
   B.push({t:'imza',kim:['Koç'+(ek.koc?': '+ek.koc:''),'Veli']});return B}
+/* koç için tek araç yorumu (yapay zekâ): veri adsızdır. Koç her şeyi görür; hassas araçlarda da ayrıntı verilir ama tanı konmaz. */
+function yzKocVeri(ogr,o,R,c,ek){ek=ek||{};c=c||{};var d={ogrenci:{sinif:grLab(ogr.sinif),hedef:ogr.hedef||''},arac:{id:o.id,ad:o.ad,tur:o.tur,hassas:!!o.hassas,amac:o.aciklama||'',yorum_yonergesi:(o.yonerge&&o.yonerge.yorum)||''},cevaplanan:R.tamam+'/'+R.toplamMadde};
+  if(o.tur==='acik'){d.acik_cevaplar=R.acik}
+  else if(o.tur==='liste'){d.alanlar=R.alt.map(function(a){return {alan:a.ad,isaretlenen:a.ham,madde:a.max,duzey:a.bant?a.bant.ad:null}});
+    d.isaretlenen_maddeler=o.maddeler.filter(function(m,i){return c[i]}).map(function(m){return (m[3]?'[ÖNEMLİ] ':'')+m[0]+' ('+o.alt[m[1]]+')'});if(R.isaret.length)d.yuksek_risk=R.isaret;if(Object.keys(R.acik).length)d.acik_cevaplar=R.acik}
+  else{var lab={};(o.sec||[]).forEach(function(x){lab[x[0]]=x[1]});
+    d.alt_boyutlar=R.alt.map(function(a){return {ad:a.ad,yuzde:a.yuzde,duzey:a.bant?a.bant.ad:null,ham:a.ham+'/'+a.max,yon:a.y>0?'yüksek puan iyi':a.y<0?'yüksek puan zorlanma':'nötr (iyi/kötü yok)'}});
+    if(R.toplam)d.toplam=R.toplam;if(R.kod)d.holland_kodu=R.kod;
+    d.madde_cevaplari=o.maddeler.map(function(m,i){var v=c[i];return v==null||v===''?null:{m:m[0],boyut:o.alt[m[1]],cevap:lab[v]||String(v),ters:m[2]?1:undefined}}).filter(Boolean);
+    var vs=o.maddeler.map(function(m,i){return c[i]}).filter(function(v){return v!=null&&v!==''});if(vs.length>=8&&vs.every(function(v){return v==vs[0]}))d.cevap_deseni='Bütün maddelere aynı cevap verilmiş; özenli doldurulmamış olabilir.';
+    if(o.id==='kaygi'&&R.toplam&&R.toplam.yuzde>=67)d.yuksek_risk=['Sınav kaygısı toplam puanı yüksek'];if(o.id==='rosenberg'&&R.toplam&&R.toplam.ham<15)d.yuksek_risk=['Benlik saygısı toplam puanı düşük aralıkta'];
+    if(Object.keys(R.acik).length)d.acik_cevaplar=R.acik}
+  if(ek.onceki)d.onceki_uygulama=ek.onceki;if(ek.profil)d.profil=ek.profil;if(ek.not)d.koc_notlari=ek.not;
+  d.uygun_etkinlikler=(ek.etk||[]).map(function(e){return {id:e.id,ad:e.t}});return d}
+function yzKocIstem(veri){var sistem='Sen Türkiye\'de ortaokul ve lise öğrencileriyle çalışan, psikolojik danışma ve rehberlik alanında deneyimli bir uzmansın. Bir eğitim koçuna, öğrencisine uyguladığı tek bir tarama/farkındalık aracının sonucunu yorumlamasında yardım ediyorsun. Yazdığın değerlendirme KOÇA yöneliktir, veliye ya da öğrenciye değil.\n'+
+ 'Kurallar:\n- Öğrencinin adı verilmez; "öğrenci" de. Türkçe, açık ve profesyonel yaz.\n- Tanı koyma; klinik etiket (depresyon, anksiyete bozukluğu, DEHB vb.) kullanma. Bu araçlar tanı aracı değil, öz bildirime dayalı tarama araçlarıdır; bunu yorumunda dikkate al.\n- Yalnız alt boyut yüzdelerini tekrar etme: madde cevaplarına bakarak öğrencinin özellikle hangi davranışlarda güçlü, hangilerinde zorlandığını SOMUT maddelerle göster. Alt boyutlar arasındaki ilişkiyi yorumla (ör. planlama düşük + erteleme yüksek).\n- "yon" alanına dikkat et: "yüksek puan zorlanma" olan boyutlarda yüksek yüzde olumsuzdur; "nötr" boyutlar iyi/kötü değildir, öğrencinin tercihini gösterir.\n- Profil, koç notları ya da önceki uygulama varsa sonuçları onlarla karşılaştır; tutarlılık ya da çelişki varsa belirt.\n- "cevap_deseni" varsa sonucun güvenilirliği konusunda uyar.\n- "yuksek_risk" varsa bunu açıkça ve sakin bir dille belirt; koçun öğrenciyle birebir konuşmasını, veliyle paylaşmasını ve okul rehberlik servisi ya da bir ruh sağlığı uzmanına yönlendirmeyi değerlendirmesini öner. Kendine zarar verme ya da zorbalık işareti varsa bunun ertelenmemesi gerektiğini söyle.\n- Öneriler bir koçun yapabileceği somut adımlar olsun (çalışma planı, teknik, görüşme konusu). Gerekirse "uygun_etkinlikler" listesinden en fazla 3 etkinliğin id\'sini öner.\n'+
+ '- Yalnızca şu JSON biçiminde yanıt ver: {"ozet":"4-6 cümlelik bütüncül değerlendirme","guclu":["2-4 madde, somut"],"dikkat":["2-4 madde, somut; dikkat edilmesi gereken noktalar"],"oneriler":["3-5 somut koçluk adımı"],"gorusme":["öğrenciyle görüşmede sorulabilecek 2-4 açık uçlu soru"],"etkinlik":["etkinlik id"],"yonlendirme":"risk varsa yönlendirme önerisi, yoksa boş"}';
+ return {sistem:sistem,istem:JSON.stringify(veri)}}
+/* koç yorumunu PDF bloklarına çevirir */
+function yzKocBloklari(yz){var B=[];if(!yz||!yz.ozet)return B;var L=function(a){return Array.isArray(a)?a.filter(Boolean):[]};
+  B.push({t:'kutu',bas:'Değerlendirme (yapay zekâ destekli)',s:String(yz.ozet)});
+  if(yz.yonlendirme)B.push({t:'kutu',bas:'Yönlendirme önerisi',s:String(yz.yonlendirme)});
+  if(L(yz.guclu).length)B.push({t:'h',s:'Güçlü yönler',renk:'#1F6B4A'},{t:'liste',items:L(yz.guclu),renk:'#2E9E6A'});
+  if(L(yz.dikkat).length)B.push({t:'h',s:'Dikkat edilecek noktalar',renk:'#8A6D12'},{t:'liste',items:L(yz.dikkat)});
+  if(L(yz.oneriler).length)B.push({t:'h',s:'Koçluk önerileri',renk:'#1E4E8C'},{t:'liste',num:1,items:L(yz.oneriler),renk:'#5B8BD9'});
+  if(L(yz.gorusme).length)B.push({t:'h',s:'Görüşmede sorulabilecekler'},{t:'liste',items:L(yz.gorusme)});
+  B.push({t:'p',sz:17,renk:MUT,s:'Bu değerlendirme yapay zekâ desteğiyle hazırlanmıştır ve tanı amaçlı değildir; koçun mesleki yargısı ve öğrenciyle yapılan görüşmeyle birlikte kullanılmalıdır.'});return B}
 /* yapay zekâ istemi: veri adsızdır, ad yerine {AD} */
 function yzIstem(veri){var sistem='Sen Türkiye\'de ortaokul ve lise öğrencilerine birebir koçluk yapan, rehberlik alanında deneyimli bir eğitim koçusun. Koç, öğrencisine bazı tarama ve farkındalık araçları (ölçek, envanter, form) uyguladı. Görevin bu sonuçları VELİYE yönelik, sıcak, saygılı, anlaşılır ve gerçekçi bir dille yorumlamak.\n'+
  'Kurallar:\n- Öğrencinin adı yerine {AD} yaz. Veliye "siz" diye hitap et.\n- Tanı koyma; "bozukluk", "hastalık", "depresyon", "DEHB" gibi klinik ifadeler KULLANMA. Sonuçların öğrencinin kendi değerlendirmesi olduğunu unutma.\n- Önce güçlü yönleri söyle, sonra geliştirilecek alanları yapıcı bir dille anlat. Etiketleyici dil kullanma ("tembel", "kaygılı biri" gibi).\n- "hassas":true olan araçlarda (kaygı, benlik saygısı, problem tarama) madde ya da puan ayrıntısı verme; yalnızca genel bir eğilim ve destek önerisi yaz. Problem tarama listesinde işaretlenen tek tek maddelerden SÖZ ETME.\n- "yuksek_risk" alanı varsa veliye panik yaratmadan, koçun konuyu yakından takip edeceğini ve gerekirse okul rehberlik servisi ya da bir uzmanla görüşmenin faydalı olabileceğini söyle.\n- Evde yapılabilecek önerileri somut, küçük ve uygulanabilir yaz (ör. "Çalışma saatlerinde telefonun salonda kalması").\n- Yapay zekâdan ya da otomatik bir sistemden ASLA bahsetme; metin koçun kaleminden çıkmış gibi olsun. Abartılı övgü ve klişelerden kaçın.\n'+
@@ -391,5 +418,5 @@ function yzVeri(ogr,sonuclar,ek){ek=ek||{};return {ogrenci:{sinif:grLab(ogr.sini
 
 window.RHLIB={surum:'2026-12-12',genel:GENEL,olcekler:O,olcek:olcek,uygun:uygun,puanla:puanla,ozet:ozet,formHtml:formHtml,formTikla:formTikla,formYaz:formYaz,eksik:eksik,sonucHtml:sonucHtml,css:css,
  temalar:TEMALAR,etkinlikler:ETK,etkinlik:etkinlik,etkinliklerFor:etkinliklerFor,riasec:RIA,
- pdf:pdf,formBloklari:formBloklari,formUst:formUst,yonergeBloklari:yonergeBloklari,sonucBloklari:sonucBloklari,etkinlikBloklari:etkinlikBloklari,raporBloklari:raporBloklari,yzIstem:yzIstem,yzVeri:yzVeri,grLab:grLab,trTarih:trTarih,esc:esc};
+ pdf:pdf,formBloklari:formBloklari,formUst:formUst,yonergeBloklari:yonergeBloklari,sonucBloklari:sonucBloklari,etkinlikBloklari:etkinlikBloklari,raporBloklari:raporBloklari,yzIstem:yzIstem,yzVeri:yzVeri,yzKocVeri:yzKocVeri,yzKocIstem:yzKocIstem,yzKocBloklari:yzKocBloklari,grLab:grLab,trTarih:trTarih,esc:esc};
 })();
