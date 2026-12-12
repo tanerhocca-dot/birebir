@@ -8122,6 +8122,11 @@ function rhMerge(sid,J){var x=J&&J.rh;if(!x||typeof x!=='object')return 0;var n=
 '@media(max-width:900px){.rhtbs{grid-template-columns:repeat(3,minmax(0,1fr))}}'+
 '@media(max-width:760px){.rhtbs{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px}.rhtbs::-webkit-scrollbar{display:none}.rhtb{flex:none;width:128px;padding:8px 10px}.rhtb span{font-size:16px}.rhq,.rhgls,.rhets,.rhols{grid-template-columns:minmax(0,1fr)}.rht{font-size:19px}.rhas{flex-wrap:wrap}.rhasb{width:100%;justify-content:flex-end}}';document.head.appendChild(s)})();
 /* BB-REHBERLIK-END */
+/* BB-MODAL-BAR: telefonda açık pencere (#md) alt menünün (#bbbar) altında kalmasın: pencere açıkken alt menü gizlenir */
+(function(){var st=document.createElement('style');st.textContent='body.bbonly.bbmdo #bbbar,body.bbonly.bbmdo #bbsheet{display:none!important}@media(max-width:760px){body.bbonly.bbmdo #md{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}}';document.head.appendChild(st);
+function sync(){var m=document.getElementById('md');document.body.classList.toggle('bbmdo',!!(m&&!m.hidden))}
+function go(){var m=document.getElementById('md');if(!m)return;new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['hidden']});sync()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 /* BB-ZEKA-START */
 /* ================= Birebir · Zekâ Oyunları (BB-ZEKA, 12 Aralık 2026) =================
    Koç tarafı: öğrencilerin haftalık BireBir Oyun Ligi sonuçları (gerçek adlarla), katılım, son haftalar ve görüşmede oynatılan oyun salonu.
