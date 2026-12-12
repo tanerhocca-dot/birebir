@@ -17,6 +17,13 @@
     { id: 'ren', ad: 'Renk Tuzağı', em: '🎨', ty: 's', max: 150, dur: 45000, col: '#E2553D', bg: '#FDECE8', ds: 'Kelimeyi okuma, yazının RENGİNİ seç. 45 saniye.', kr: 'Doğru +1, yanlış −1. En yüksek puan kazanır.' },
     { id: 'kel', ad: 'Kelime Çözücü', em: '🔤', ty: 's', max: 400, dur: 90000, col: '#C98410', bg: '#FFF4DC', ds: 'Karışık harflerden anlamlı kelimeyi bul. 90 saniye.', kr: 'Her kelime harf sayısı kadar puan. En yüksek puan kazanır.' }
   ];
+  /* serbest oyunlar: ligde değil, hep antrenman (aşağıda GAMES.sud/oru/isl/yon) */
+  var X = [
+    { id: 'sud', ad: 'Mini Sudoku', em: '🔲', ty: 't', min: 3000, fx: 1, col: '#2F6FDB', bg: '#E8F0FD', ds: '4×4 tabloyu doldur: her satır, sütun ve kutuda 1–4 bir kez.', kr: 'Kurala aykırı sayı +2 sn ceza. En kısa süre kazanır.' },
+    { id: 'oru', ad: 'Örüntü Bul', em: '🔁', ty: 's', max: 200, dur: 60000, fx: 1, col: '#0E8A6B', bg: '#E3F5EF', ds: 'Sayı dizisinin kuralını bul, devamını seç. 60 saniye.', kr: 'Doğru +1, yanlış −1. Sorular giderek zorlaşır.' },
+    { id: 'isl', ad: 'İşlem Ustası', em: '➗', ty: 's', max: 200, dur: 60000, fx: 1, col: '#B5481F', bg: '#FCEBE3', ds: 'Zihinden dört işlem: doğru sonucu seç. 60 saniye.', kr: 'Doğru +1, yanlış −1. Sorular giderek zorlaşır.' },
+    { id: 'yon', ad: 'Ok Yönü', em: '🧭', ty: 's', max: 300, dur: 45000, fx: 1, col: '#6A3FC9', bg: '#EFE8FC', ds: 'Yandaki oklara aldanma: ortadaki ok hangi yöne bakıyor? 45 saniye.', kr: 'Doğru +1, yanlış −1. Klavyede ← → tuşları da çalışır.' }
+  ];
   var BRAIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.6A2.6 2.6 0 0 0 7.2 6.8 2.6 2.6 0 0 0 5 9.4c0 .8.3 1.5.9 2A2.8 2.8 0 0 0 5 13.6a2.7 2.7 0 0 0 2.2 2.6A2.7 2.7 0 0 0 12 18.4z"/><path d="M12 5.6a2.6 2.6 0 0 1 4.8 1.2A2.6 2.6 0 0 1 19 9.4c0 .8-.3 1.5-.9 2a2.8 2.8 0 0 1 .9 2.2 2.7 2.7 0 0 1-2.2 2.6A2.7 2.7 0 0 1 12 18.4"/><path d="M12 5.6v12.8M8.6 9.4c.9 0 1.7.5 2.1 1.2M15.4 9.4c-.9 0-1.7.5-2.1 1.2M8.4 13.6c1 0 1.9.4 2.4 1.2M15.6 13.6c-1 0-1.9.4-2.4 1.2"/></svg>';
 
   /* ---------- hafta / takvim ---------- */
@@ -27,7 +34,7 @@
   function wKey(i) { return ymd(wStart(i)); }
   function keyIdx(k) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k || ''); if (!m) return null; return Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3], 5) - EP) / WK); }
   function gameOf(i) { return G[((i % G.length) + G.length) % G.length]; }
-  function gById(id) { for (var i = 0; i < G.length; i++) if (G[i].id === id) return G[i]; return null; }
+  function gById(id) { var A = G.concat(X); for (var i = 0; i < A.length; i++) if (A[i].id === id) return A[i]; return null; }
   function wLab(i) { var a = new Date(wStart(i) + TR), b = new Date(wStart(i + 1) + TR); return a.getUTCDate() + (a.getUTCMonth() !== b.getUTCMonth() ? ' ' + AY[a.getUTCMonth()] : '') + '–' + b.getUTCDate() + ' ' + AY[b.getUTCMonth()]; }
   function dLab(t) { var d = new Date(t + TR); return d.getUTCDate() + ' ' + AY[d.getUTCMonth()]; }
   function left(ms) { if (ms <= 0) return 'şimdi'; var d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 3600e3), m = Math.floor(ms % 3600e3 / 60e3); return d ? d + ' gün ' + h + ' sa' : h ? h + ' sa ' + m + ' dk' : m + ' dk'; }
@@ -175,6 +182,7 @@
     h += '<div class="oy-c"><h3>🗓 Oyun takvimi <small>her Perşembe 08:00\'de yeni oyun</small></h3><div class="oy-cal">';
     for (var x = 0; x < 4; x++) { var gg = gameOf(i + x); h += '<div class="oy-cl' + (x === 0 ? ' on' : '') + '" style="--gc:' + gg.col + ';--gb:' + gg.bg + '"><span>' + gg.em + '</span><b>' + gg.ad + '</b><small>' + (x === 0 ? 'Bu hafta · aktif' : wLab(i + x)) + '</small></div>'; }
     h += '</div><p class="oy-fine">BireBir Oyun Ligi: yalnız koçuna bağlı BireBir öğrencileri aynı ligde. Her öğrencinin haftada 3 hakkı var; en iyi sonucu sayılır. Şampiyonlar her Perşembe sabahı ana sayfada.</p></div>';
+    h += fxH(ctx);
     h += '</div>';
     if (el._oyh !== h) { el._oyh = h; el.innerHTML = h; }
   }
@@ -182,6 +190,7 @@
     var ctx = el._oy, i = wIdx(), g = gameOf(i);
     if (a === 'play') return intro(g, true, ctx, el);
     if (a === 'pr') return intro(g, false, ctx, el);
+    if (a.indexOf('fx:') === 0) { var f = gById(a.slice(3)); if (f) return intro(f, false, ctx, el); }
   }
 
   /* ---------- ana sayfa kartı ---------- */
@@ -262,7 +271,7 @@
       function finish(r) {
         if (ended) return; ended = true; my.done = true; cancelAnimationFrame(raf); if (G0 && G0.stop) G0.stop();
         var el = performance.now() - t0, res = g.ty === 't' ? { t: Math.round(el + pen), s: 0 } : { s: Math.max(0, Math.round(r && r.s != null ? r.s : score)), t: g.dur };
-        var prevB = ranked ? best(myWeek(k, g), g) : null;
+        var prevB = ranked ? best(myWeek(k, g), g) : null; if (g.fx) res.fxr = fxSave(g, res);
         if (att) { att.en = Date.now(); att.s = res.s; att.t = res.t; pushMine(); }
         setTimeout(function () { result(g, ranked, ctx, host, o, res, prevB); }, 450);
       }
@@ -274,7 +283,7 @@
     var ob = o.querySelector('.oy-ob'), rk = '';
     if (ranked) { var L = await loadLig(ctx.own, true), R = rank(withMe(L, k, ctx), k), mi = -1; R.forEach(function (x, j) { if (x.h === ME.h) mi = j; }); if (mi >= 0) rk = '<div class="oy-rkb">Bu haftaki sıran <b>' + (mi + 1) + '</b> / ' + R.length + '</div>'; }
     ob.innerHTML = '<button class="oy-x" data-o="back" aria-label="Kapat">✕</button><div class="oy-in oy-res">' + (rec ? '<div class="oy-conf" aria-hidden="true">' + Array.from({ length: 18 }, function (_, j) { return '<i style="--x:' + (Math.random() * 100) + '%;--d:' + (Math.random() * .6) + 's;--c:' + ['#F6C445', '#7C5CFF', '#14917F', '#E2553D'][j % 4] + '"></i>'; }).join('') + '</div>' : '') +
-      '<div class="oy-gi big">' + (rec ? '🏆' : g.em) + '</div><small class="oy-rl">' + (ranked ? (!ok ? 'Bu sonuç olağan dışı hızlı, sıralamaya sayılmadı' : rec ? 'Yeni en iyi sonucun!' : 'Sonucun kaydedildi') : 'Antrenman sonucu · sıralamaya sayılmadı') + '</small><div class="oy-val">' + fmtV(g, e) + '</div>' + (ranked && prevB && !rec ? '<small class="oy-rl">Bu haftaki en iyin: ' + fmtV(g, prevB) + '</small>' : '') + rk +
+      '<div class="oy-gi big">' + (rec ? '🏆' : g.em) + '</div><small class="oy-rl">' + (ranked ? (!ok ? 'Bu sonuç olağan dışı hızlı, sıralamaya sayılmadı' : rec ? 'Yeni en iyi sonucun!' : 'Sonucun kaydedildi') : g.fx ? (res.fxr ? 'Yeni en iyi sonucun! 🎉' : 'En iyin: ' + fmtV(g, fxBest(g.id))) : 'Antrenman sonucu · sıralamaya sayılmadı') + '</small><div class="oy-val">' + fmtV(g, e) + '</div>' + (ranked && prevB && !rec ? '<small class="oy-rl">Bu haftaki en iyin: ' + fmtV(g, prevB) + '</small>' : '') + rk +
       (ranked ? '<div class="oy-warn">' + hakH(used) + '<span>' + (used >= HAK ? 'Bu haftaki hakların bitti. Perşembe yeni oyun geliyor!' : (HAK - used) + ' hakkın kaldı.') + '</span></div>' : '') +
       '<div class="oy-act c">' + (ranked && used < HAK ? '<button class="oy-b oy-bp" data-o="again" data-r="1">▶ Tekrar (1 hak)</button>' : '') + '<button class="oy-b' + (ranked && used < HAK ? '' : ' oy-bp') + '" data-o="again" data-r="0">🎯 Antrenman</button><button class="oy-b" data-o="back">Sıralamaya dön</button></div></div>';
   }
@@ -362,6 +371,94 @@
     };
     next();
     return { stop: function () { clearTimeout(tm); st.onclick = null; } };
+  };
+
+  /* ---------- serbest oyunlar (BireBir, 12 Aralık 2026) ----------
+     Lig dönüşüne (G) GİRMEZ: tools/push/oyun.mjs'deki G tablosu değişmesin diye ayrı X tablosu. Hep antrenman; en iyi sonuç yalnız cihazda (localStorage). */
+  function fxBest(id) { try { return JSON.parse(localStorage.getItem('sp-oyx-' + id) || 'null'); } catch (e) { return null; } }
+  function fxSave(g, res) { var b = fxBest(g.id), better = !b || (g.ty === 't' ? res.t < b.t : res.s > b.s); if (better) { try { localStorage.setItem('sp-oyx-' + g.id, JSON.stringify({ s: res.s, t: res.t, at: Date.now() })); } catch (e) {} } return better; }
+  function fxH(ctx) {
+    return '<div class="oy-c"><h3>🧩 Serbest oyunlar <small>sıralamaya sayılmaz · istediğin kadar oyna</small></h3><div class="oy-fx">' + X.map(function (g) {
+      var b = fxBest(g.id); return '<button class="oy-fxb" data-oy="fx:' + g.id + '" style="--gc:' + g.col + ';--gb:' + g.bg + '"><span class="oy-fxe">' + g.em + '</span><b>' + g.ad + '</b><small>' + g.ds + '</small><em>' + (b ? 'En iyin: ' + fmtV(g, b) : '▶ Oyna') + '</em></button>';
+    }).join('') + '</div></div>';
+  }
+  /* Mini Sudoku: 4×4, her satır, sütun ve 2×2 kutuda 1–4 */
+  GAMES.sud = function (st, api) {
+    var B = [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]], P = shuf([1, 2, 3, 4]), r, c;
+    B = B.map(function (row) { return row.map(function (v) { return P[v - 1]; }); });
+    if (Math.random() < .5) B = [B[1], B[0], B[2], B[3]]; if (Math.random() < .5) B = [B[0], B[1], B[3], B[2]]; if (Math.random() < .5) B = [B[2], B[3], B[0], B[1]];
+    if (Math.random() < .5) B = B.map(function (row) { return [row[1], row[0], row[2], row[3]]; }); if (Math.random() < .5) B = B[0].map(function (_, j) { return B.map(function (row) { return row[j]; }); });
+    var V = [], fix = [], hide = shuf(Array.from({ length: 16 }, function (_, i) { return i; })).slice(0, 10), sel = -1, tmr = 0;
+    for (var i = 0; i < 16; i++) { var h = hide.indexOf(i) >= 0; V[i] = h ? 0 : B[i >> 2][i & 3]; fix[i] = !h; }
+    function bad(i, v) { var r0 = i >> 2, c0 = i & 3; for (var j = 0; j < 16; j++) { if (j === i || V[j] !== v) continue; var r1 = j >> 2, c1 = j & 3; if (r1 === r0 || c1 === c0 || ((r1 >> 1) === (r0 >> 1) && (c1 >> 1) === (c0 >> 1))) return true; } return false; }
+    function draw() {
+      st.innerHTML = '<div class="oy-sud"><div class="oy-sg">' + V.map(function (v, i) { return '<button data-c="' + i + '" class="' + (fix[i] ? 'fx' : '') + (sel === i ? ' sel' : '') + ((i & 3) === 1 ? ' br' : '') + ((i >> 2) === 1 ? ' bb' : '') + '">' + (v || '') + '</button>'; }).join('') + '</div><div class="oy-sp">' + [1, 2, 3, 4].map(function (n) { return '<button data-n="' + n + '">' + n + '</button>'; }).join('') + '<button data-n="0">⌫</button></div></div>';
+      var left = V.filter(function (v) { return !v; }).length; api.info(left ? left + ' boş kare' : 'Bitti!');
+    }
+    st.onclick = function (ev) {
+      var c = ev.target.closest('[data-c]'), n = ev.target.closest('[data-n]');
+      if (c) { var i = +c.dataset.c; if (!fix[i]) { sel = i; draw(); } return; }
+      if (!n || sel < 0) return; var v = +n.dataset.n;
+      if (v && bad(sel, v)) { api.pen(2000); var el = st.querySelector('[data-c="' + sel + '"]'); if (el) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); } return; }
+      V[sel] = v; var nx = -1; for (var k = 1; k <= 16; k++) { var j = (sel + k) % 16; if (!fix[j] && !V[j]) { nx = j; break; } } if (v && nx >= 0) sel = nx; draw();
+      if (V.every(function (x) { return x; })) api.end({});
+    };
+    sel = hide.slice().sort(function (a, b) { return a - b; })[0]; draw();
+    return { stop: function () { clearTimeout(tmr); st.onclick = null; } };
+  };
+  /* ortak: 4 seçenekli hızlı soru oyunu */
+  function quiz(st, api, gen, q) {
+    var s = 0, cur = null, lk = false, tm = 0, n = 0;
+    st.innerHTML = '<div class="oy-qz"><p class="oy-rq">' + q + '</p><div class="oy-qq" id="oyQq"></div><div class="oy-ro" id="oyQo"></div></div>';
+    var w = st.querySelector('#oyQq'), ro = st.querySelector('#oyQo');
+    function next() { var Q = gen(n++); cur = Q.a; w.innerHTML = Q.q; w.classList.remove('in'); void w.offsetWidth; w.classList.add('in'); ro.innerHTML = Q.o.map(function (x) { return '<button data-k="' + x + '">' + x + '</button>'; }).join(''); }
+    st.onclick = function (ev) {
+      var b = ev.target.closest('[data-k]'); if (!b || lk) return;
+      var ok = String(b.dataset.k) === String(cur); s = ok ? s + 1 : Math.max(0, s - 1); api.score(s);
+      b.classList.add(ok ? 'ok' : 'no'); if (!ok) { var r = ro.querySelector('[data-k="' + cur + '"]'); if (r) r.classList.add('ok'); }
+      lk = true; tm = setTimeout(function () { lk = false; next(); }, ok ? 160 : 650);
+    };
+    next();
+    return { stop: function () { clearTimeout(tm); st.onclick = null; } };
+  }
+  function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function opts(a, near) { var o = [a], g = 0; while (o.length < 4 && g++ < 60) { var d = near[ri(0, near.length - 1)] * (Math.random() < .5 ? -1 : 1), v = a + d; if (v >= 0 && o.indexOf(v) < 0) o.push(v); } while (o.length < 4) o.push(a + o.length * 3); return shuf(o); }
+  /* Örüntü Bul: sayı dizisinin devamı */
+  GAMES.oru = function (st, api) {
+    return quiz(st, api, function (n) {
+      var L = n < 4 ? 0 : n < 9 ? 1 : 2, t = ri(0, [1, 3, 5][L]), a = ri(1, 9), d = ri(2, 4 + L * 3), s = [];
+      if (t === 0) for (var i = 0; i < 5; i++) s.push(a + d * i);
+      else if (t === 1) { a = ri(30, 60); for (i = 0; i < 5; i++) s.push(a - d * i); }
+      else if (t === 2) { var m = ri(2, 3); a = ri(1, 4); for (i = 0; i < 5; i++) s.push(a * Math.pow(m, i)); }
+      else if (t === 3) { var e = ri(1, 3), f = ri(4, 7); s.push(a); for (i = 1; i < 5; i++) s.push(s[i - 1] + (i % 2 ? e : f)); }
+      else if (t === 4) { a = ri(1, 4); for (i = 0; i < 5; i++) s.push((a + i) * (a + i)); }
+      else { s = [ri(1, 3), ri(2, 5)]; for (i = 2; i < 5; i++) s.push(s[i - 1] + s[i - 2]); }
+      var ans = s.pop(); return { q: s.join('<i>,</i> ') + '<i>,</i> <b>?</b>', a: ans, o: opts(ans, [1, 2, 3, d, d + 1]) };
+    }, 'Dizinin devamı hangisi?');
+  };
+  /* İşlem Ustası: hızlı zihinden işlem */
+  GAMES.isl = function (st, api) {
+    return quiz(st, api, function (n) {
+      var L = n < 5 ? 0 : n < 12 ? 1 : 2, k = ri(0, [1, 2, 3][L]), a, b, ans, s;
+      if (k === 0) { a = ri(5, 20 + L * 30); b = ri(3, 15 + L * 20); ans = a + b; s = a + ' + ' + b; }
+      else if (k === 1) { a = ri(15, 40 + L * 40); b = ri(3, a - 2); ans = a - b; s = a + ' − ' + b; }
+      else if (k === 2) { a = ri(2, 9 + L); b = ri(2, 9 + L); ans = a * b; s = a + ' × ' + b; }
+      else { b = ri(2, 9); ans = ri(2, 12); a = b * ans; s = a + ' ÷ ' + b; }
+      return { q: s + ' <i>=</i> <b>?</b>', a: ans, o: opts(ans, [1, 2, 10, k === 2 ? a : 3]) };
+    }, 'Sonuç hangisi?');
+  };
+  /* Ok Yönü: ortadaki okun yönü (dikkat) */
+  GAMES.yon = function (st, api) {
+    var s = 0, cur = '', lk = false, tm = 0, kd;
+    st.innerHTML = '<div class="oy-yon"><p class="oy-rq"><b>Ortadaki</b> ok hangi yöne bakıyor?</p><div class="oy-yr" id="oyYr"></div><div class="oy-ya"><button data-y="L" aria-label="Sol">⬅</button><button data-y="R" aria-label="Sağ">➡</button></div></div>';
+    var w = st.querySelector('#oyYr');
+    function next() { cur = Math.random() < .5 ? 'L' : 'R'; var side = Math.random() < .6 ? (cur === 'L' ? 'R' : 'L') : cur, ch = { L: '←', R: '→' }, off = ri(0, 2) * 14;
+      w.innerHTML = [side, side, cur, side, side].map(function (d, i) { return '<span' + (i === 2 ? ' class="m"' : '') + '>' + ch[d] + '</span>'; }).join(''); w.style.transform = 'translateX(' + (Math.random() < .5 ? -off : off) + 'px)'; }
+    function ans(d) { if (lk) return; var ok = d === cur; s = ok ? s + 1 : Math.max(0, s - 1); api.score(s); w.classList.remove('ok', 'no'); void w.offsetWidth; w.classList.add(ok ? 'ok' : 'no'); lk = true; tm = setTimeout(function () { lk = false; next(); }, ok ? 120 : 420); }
+    st.onclick = function (ev) { var b = ev.target.closest('[data-y]'); if (b) ans(b.dataset.y); };
+    kd = function (ev) { if (ev.key === 'ArrowLeft') { ev.preventDefault(); ans('L'); } else if (ev.key === 'ArrowRight') { ev.preventDefault(); ans('R'); } };
+    document.addEventListener('keydown', kd); next();
+    return { stop: function () { clearTimeout(tm); st.onclick = null; document.removeEventListener('keydown', kd); } };
   };
 
   /* ---------- öğretmen: derleme ---------- */
@@ -474,6 +571,22 @@ html.oy-lock,html.oy-lock body{overflow:hidden!important}
 .oy-say button.ok{background:var(--gc);color:#fff;border-color:transparent;transform:scale(.92);transition:transform .15s}
 .oy-say button.no{animation:oySh .35s ease;background:#FDECE8}@keyframes oySh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .oy-ren{width:min(100%,520px);text-align:center}
+.oy-fx{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:760px){.oy-fx{grid-template-columns:repeat(4,1fr)}}
+.oy-fxb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:16px;background:linear-gradient(180deg,var(--gb),#fff);border:1.5px solid color-mix(in srgb,var(--gc) 30%,#fff);font-family:Nunito,system-ui,sans-serif;color:#1E1D1A;transition:transform .15s}.oy-fxb:hover{transform:translateY(-2px)}
+.oy-fxe{font-size:28px;line-height:1}.oy-fxb b{font-size:14.5px;font-weight:900;margin-top:4px}.oy-fxb small{font-size:12px;font-weight:700;color:#6F6756;line-height:1.35}.oy-fxb em{font-style:normal;font-size:12px;font-weight:900;color:var(--gc);margin-top:auto;padding-top:4px}
+.oy-sud{display:grid;gap:16px;justify-items:center;width:min(100%,420px)}
+.oy-sg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(100%,56vh,380px);padding:6px;border-radius:18px;background:#1E1D1A}
+.oy-sg button{aspect-ratio:1;border:0;border-radius:10px;background:#fff;font:900 clamp(24px,8vw,38px)/1 Nunito,system-ui,sans-serif;color:var(--gc);cursor:pointer;touch-action:manipulation}
+.oy-sg button.fx{background:#F1EEE6;color:#1E1D1A;cursor:default}.oy-sg button.sel{box-shadow:inset 0 0 0 3px var(--gc);background:var(--gb)}.oy-sg button.br{margin-right:4px}.oy-sg button.bb{margin-bottom:4px}
+.oy-sg button.no{animation:oySh .35s ease;background:#FDECE8}
+.oy-sp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:min(100%,380px)}
+.oy-sp button{border-radius:16px;border:1px solid rgba(30,29,26,.12);background:#fff;padding:14px 0;font:900 22px/1 Nunito,system-ui,sans-serif;color:#1E1D1A;cursor:pointer;touch-action:manipulation}.oy-sp button:active{background:var(--gb)}
+.oy-qz{width:min(100%,520px);text-align:center}
+.oy-qq{font-size:clamp(32px,10vw,54px);font-weight:900;min-height:1.3em;margin-bottom:18px;letter-spacing:.01em}.oy-qq i{font-style:normal;color:#B9AF92;margin:0 2px}.oy-qq b{color:var(--gc)}.oy-qq.in{animation:oyCn .25s ease}
+.oy-yon{width:min(100%,520px);text-align:center}
+.oy-yr{display:flex;justify-content:center;gap:4px;font-size:clamp(44px,13vw,72px);font-weight:900;margin:8px 0 22px;transition:transform .1s}.oy-yr span{color:#8A8270}.oy-yr span.m{color:#1E1D1A}
+.oy-yr.ok span.m{color:#16A34A}.oy-yr.no{animation:oySh .35s ease}.oy-yr.no span.m{color:#E2553D}
+.oy-ya{display:grid;grid-template-columns:1fr 1fr;gap:12px}.oy-ya button{border-radius:20px;border:1px solid rgba(30,29,26,.12);background:#fff;padding:22px 0;font:900 34px/1 Nunito,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.oy-ya button:active{background:var(--gb)}
 .oy-rw{font-size:clamp(44px,13vw,76px);font-weight:900;letter-spacing:.02em;min-height:1.2em}.oy-rw.in{animation:oyCn .25s ease}
 .oy-rq{margin:4px 0 18px;font-size:14px;font-weight:800;color:#6F6756}
 .oy-ro{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -511,7 +624,7 @@ body.tbon #oyFab{display:none!important}
 `;
 
   window.SPOyun = {
-    G: G, HAK: HAK, BRAIN: BRAIN, wIdx: wIdx, wKey: wKey, wLab: wLab, keyIdx: keyIdx, gameOf: gameOf, gById: gById, best: best, fmtV: fmtV, mask: mask, hid: hid, entries: entries, rank: rank, left: left, wStart: wStart,
+    G: G, X: X, fxBest: fxBest, HAK: HAK, BRAIN: BRAIN, wIdx: wIdx, wKey: wKey, wLab: wLab, keyIdx: keyIdx, gameOf: gameOf, gById: gById, best: best, fmtV: fmtV, mask: mask, hid: hid, entries: entries, rank: rank, left: left, wStart: wStart,
     mount: mount, home: home, compile: compile, css: css, closeO: closeO,
     practice: function (ctx) { css(); intro(gameOf(wIdx()), false, ctx || { role: 't' }, null); },
     playGame: function (id, ctx) { var g = gById(id); if (g) { css(); intro(g, false, ctx || { role: 't' }, null); } },
