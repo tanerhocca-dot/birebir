@@ -8190,9 +8190,9 @@ function zoV(b){zoCss();if(!zoOk())return '<div class="card bbempty"><p class="m
   h+='<div class="card zohist"><div class="sec">📈 Son 6 hafta <small class="mut">sıra · en iyi sonuç</small></div><div class="zohw"><table class="zot"><thead><tr><th>Öğrenci</th>'+WI.map(function(w){var gg=O.gameOf(w);return '<th class="'+(w===i?'on':'')+'" title="'+gg.ad+' · '+O.wLab(w)+'"><span class="noico">'+gg.em+'</span><small>'+zoD(O.wStart(w))+'</small></th>'}).join('')+'<th>Katıldı</th></tr></thead><tbody>'+
    L.map(function(s){var c=0;return '<tr><td><b>'+esc(s.name)+'</b></td>'+WI.map(function(w){var ww=zoWk(s.id,w),r=RK[w][s.id];if(ww.b)c++;return '<td class="'+(w===i?'on ':'')+(r&&r<=3?'m'+r:'')+'">'+(ww.b?'<b>'+r+'.</b><small>'+O.fmtV(O.gameOf(w),ww.b)+'</small>':'<span class="mut">—</span>')+'</td>'}).join('')+'<td><b>'+c+'</b>/6</td></tr>'}).join('')+'</tbody></table></div></div>';
   /* oyun salonu */
-  h+='<div class="card zosal"><div class="sec">🎮 Oyun salonu <small class="mut">görüşmede birlikte oynayın · sıralamaya sayılmaz</small></div><div class="zosg">'+O.G.map(function(gg){var nx=0;for(var y=0;y<O.G.length;y++)if(O.gameOf(cur+y).id===gg.id){nx=y;break}
-    return '<button class="zogc" data-zo="play" data-v="'+gg.id+'" style="--gc:'+gg.col+';--gb:'+gg.bg+'"><span class="zogi sm">'+gg.em+'</span><b>'+gg.ad+'</b><small>'+gg.ds+'</small><em>'+(nx===0?'Bu haftanın lig oyunu':'Ligde '+zoD(O.wStart(cur+nx))+' haftası')+'</em><span class="zopl">▶ Oynat</span></button>'}).join('')+'</div>'+
-   '<p class="mut zofine">Öğrenciler ve veliler kendi sayfalarındaki <b>Oyun</b> sekmesinden oynar. Lig yalnız sizin BireBir öğrencileriniz arasındadır; diğer öğrencilere yalnız ad ve soyadın baş harfi görünür. Oyun her Perşembe 08:00’de değişir.'+(noLg.length?' <b>'+noLg.length+' öğrencinizin girişi yok</b>; onlar ligde yer alamaz.':'')+'</p></div>';
+  h+='<div class="card zosal"><div class="sec">🎮 Oyun salonu <small class="mut">görüşmede birlikte oynayın · sıralamaya sayılmaz</small></div><div class="zosg">'+O.G.concat(O.X||[]).map(function(gg){var nx=0;for(var y=0;y<O.G.length;y++)if(O.gameOf(cur+y).id===gg.id){nx=y;break}
+    return '<button class="zogc" data-zo="play" data-v="'+gg.id+'" style="--gc:'+gg.col+';--gb:'+gg.bg+'"><span class="zogi sm">'+gg.em+'</span><b>'+gg.ad+'</b><small>'+gg.ds+'</small><em>'+(gg.fx?'Serbest oyun':nx===0?'Bu haftanın lig oyunu':'Ligde '+zoD(O.wStart(cur+nx))+' haftası')+'</em><span class="zopl">▶ Oynat</span></button>'}).join('')+'</div>'+
+   '<p class="mut zofine">Öğrenciler ve veliler kendi sayfalarındaki <b>Oyun</b> sekmesinden oynar; serbest oyunlar ligde sayılmaz, istedikleri kadar oynayabilirler. Lig yalnız sizin BireBir öğrencileriniz arasındadır; diğer öğrencilere yalnız ad ve soyadın baş harfi görünür. Oyun her Perşembe 08:00’de değişir.'+(noLg.length?' <b>'+noLg.length+' öğrencinizin girişi yok</b>; onlar ligde yer alamaz.':'')+'</p></div>';
   return '<div class="zow">'+h+'</div>'}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-zo]');if(!b)return;ev.preventDefault();var a=b.dataset.zo;
   if(a==='wk'){ZO.sel=+b.dataset.v||0;zoPaint()}
@@ -10395,7 +10395,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='fsn
  function obs(){var n=document.getElementById('nav');if(!n){setTimeout(obs,400);return}new MutationObserver(f).observe(n,{childList:true,subtree:true,characterData:true});fit()}obs();setTimeout(fit,800);setTimeout(fit,2000);try{document.fonts.ready.then(fit)}catch(e){}})();</script>
 <script src="kaynak/embed.js?v=20261211b"></script>
 <script src="rehber/olcekler.js?v=20261212a"></script>
-<script src="oyun.js?v=20261212a"></script>
+<script src="oyun.js?v=20261212b"></script>
 <script src="mobile.js?v=20261206a"></script>
 <script>/* ana ekrana ekle: uygulama simgesi ve kurulum için service worker her açılışta kaydedilir */
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});</script>
