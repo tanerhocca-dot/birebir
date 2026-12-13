@@ -6656,6 +6656,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='fsn
 <script src="oyun.js?v=20261212b"></script>
 <script src="mobile.js?v=20261206a"></script>
 <script>/* ana ekrana ekle: uygulama simgesi ve kurulum için service worker her açılışta kaydedilir */
-if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});</script>
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||e.data.t!=='bb-update'||document.getElementById('bbUpd'))return;var d=document.createElement('div');d.id='bbUpd';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:99999;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#25406B;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);max-width:calc(100vw - 24px)';d.innerHTML='<span>✨ Yeni sürüm hazır</span><button type="button" style="all:unset;cursor:pointer;background:#FFE08A;color:#25406B;font-weight:800;padding:6px 12px;border-radius:10px">Yenile</button><button type="button" aria-label="Kapat" style="all:unset;cursor:pointer;opacity:.7;padding:0 4px">✕</button>';var B=d.querySelectorAll('button');B[0].onclick=function(){location.reload()};B[1].onclick=function(){d.remove()};document.body.appendChild(d)});</script>
 </body>
 </html>
