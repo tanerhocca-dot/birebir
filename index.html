@@ -3057,9 +3057,9 @@ function bbAlerts(st){var sid=st.id,o=[],wk=bbW0(st),ws=bbWkStat(sid,wk),last=bb
 function bbLogo(n){return '<img class="bblg" src="icons/birebir-128.png" alt="" width="'+n+'" height="'+n+'">'}
 function bbHead(sub){return '<div class="bbhd">'+bbLogo(40)+'<div class="bbht0"><div class="bbtt"><span class="bbwm"><span class="bbB">B</span>ireBir</span></div><small>'+(sub||'Birebir koçluk')+'</small></div></div>'}
 function vBB(v){bbCss();bbV3Css();if(window.bbSetCss)bbSetCss();if(typeof kutAutoMembers==='function')setTimeout(kutAutoMembers,500);var b=bbS(),h,foc=document.activeElement&&document.activeElement.id==='bbMt';v.className='bbv';
-  if(BBU.sid&&!bbStu(BBU.sid))BBU.sid=null;if(!BBU.sid&&b.st.length)BBU.sid=b.st[0].id;if(!BBU.tab||(!BBU.sid&&BBU.tab!=='msg'&&BBU.tab!=='mh'&&BBU.tab!=='lig'&&BBU.tab!=='vid'&&BBU.tab!=='kut'&&BBU.tab!=='kay'&&BBU.tab!=='set'))BBU.tab='dash';
+  if(BBU.sid&&!bbStu(BBU.sid))BBU.sid=null;if(!BBU.sid&&b.st.length)BBU.sid=b.st[0].id;if(!BBU.tab||(!BBU.sid&&BBU.tab!=='msg'&&BBU.tab!=='mh'&&BBU.tab!=='lig'&&BBU.tab!=='vid'&&BBU.tab!=='kut'&&BBU.tab!=='kay'&&BBU.tab!=='set'&&BBU.tab!=='dp'))BBU.tab='dash';
   var st=BBU.sid&&bbStu(BBU.sid),c;bbSetGr(st?st.gr:'8',window.bbCustFor?bbCustFor(st?st.gr:'8'):null);BBD.al=st&&st.al||'say';BBD.allDn=function(){return st?(bbS().dn[st.id]||[]):[]};if(BBU.tab==='dn'||BBU.tab==='inf')bbSetDn(BBU.tab==='dn'?BBU.dt:'tyt');
-  if(BBU.tab==='set'&&window.bbSetV)c=bbSetV();else if(BBU.tab==='kut')c=kutView(b);else if(BBU.tab==='mh')c=dtView();else if(BBU.tab==='vid')c=bbVidV();else if(BBU.tab==='lig')c=bbLegV();else if(BBU.tab==='zo')c=zoV(b);else if(BBU.tab==='kay')c=window.KAY?KAY.slot(st&&st.gr):'<div class="card">Kaynak Rehberi yüklenemedi; sayfayı yenileyin.</div>';else if(BBU.tab==='dash')c=(b.st.length?'':bbHomeHead(b))+bbDash2(b);else if(BBU.tab==='msg')c=bbMsgPage(b);else c=bbDetail(st);
+  if(BBU.tab==='set'&&window.bbSetV)c=bbSetV();else if(BBU.tab==='kut')c=kutView(b);else if(BBU.tab==='mh')c=dtView();else if(BBU.tab==='vid')c=bbVidV();else if(BBU.tab==='lig')c=bbLegV();else if(BBU.tab==='zo')c=zoV(b);else if(BBU.tab==='dp')c=bdpV(b);else if(BBU.tab==='kay')c=window.KAY?KAY.slot(st&&st.gr):'<div class="card">Kaynak Rehberi yüklenemedi; sayfayı yenileyin.</div>';else if(BBU.tab==='dash')c=(b.st.length?'':bbHomeHead(b))+bbDash2(b);else if(BBU.tab==='msg')c=bbMsgPage(b);else c=bbDetail(st);
   v._h=null;v.innerHTML='<div class="bbL'+(bbSideOpen()?'':' col')+'">'+bbSide(b,st)+'<div class="bbmain">'+c+'</div></div>';bbSideFit();try{bbMobBar(b,st)}catch(e){console.warn(e)}
   if(foc){var m=$('bbMt');if(m){m.focus();m.setSelectionRange(m.value.length,m.value.length)}}}
 /* yan menü: ekranın altına kadar uzanır, öğeler eşit aralıklı */
@@ -3076,7 +3076,7 @@ function bbSide(b,st){var u=bbUnreadAll(),has=b.st.length>0;
   if(has){h+=sep+it('prog','📅','Program')+it('log','📋','Kayıtlar')+it('dn','📝','Denemeler')+it('an','📈','Analiz')+it('kn','🧭','Konular')+it('lib','📚','Kitaplık');
     h+=it('rap','📑','Raporlar')+it('rh','🫶','Rehberlik')}
   /* yönetim */
-  h+=sep+it('vid','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor"/></svg>','Videolar')+(has?'<button class="bbsi'+(BBU.tab==='inf'||BBU.tab==='lg'?' on':'')+'" data-bb="tab" data-v="'+(BBU.tab==='lg'?'lg':'inf')+'" title="Öğrenci"><span class="bbsic">👤</span><span class="bbsl3">Öğrenci</span></button>':act('stuNew','➕','Öğrenci ekle'))+it('mh',dtIcon(),'Muhasebe')+(b.st.some(function(s){return s.demo})?'':act('demo','✨','Örnek öğrenci'))+(window.bbSetV?'<div class="bbsep bbsetsep"></div>'+it('set',bbGearIcon(),'Ayarlar'):'')+'</aside>';
+  h+=sep+it('vid','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor"/></svg>','Videolar')+(has?'<button class="bbsi'+(BBU.tab==='inf'||BBU.tab==='lg'?' on':'')+'" data-bb="tab" data-v="'+(BBU.tab==='lg'?'lg':'inf')+'" title="Öğrenci"><span class="bbsic">👤</span><span class="bbsl3">Öğrenci</span></button>':act('stuNew','➕','Öğrenci ekle'))+it('dp','🗓','Ders programı')+it('mh',dtIcon(),'Muhasebe')+(b.st.some(function(s){return s.demo})?'':act('demo','✨','Örnek öğrenci'))+(window.bbSetV?'<div class="bbsep bbsetsep"></div>'+it('set',bbGearIcon(),'Ayarlar'):'')+'</aside>';
   return h}
 function bbMsgPage(b){var L=b.st;if(!L.length)return '<div class="card bbempty"><p class="mut">Önce bir öğrenci ekleyin.</p></div>';
   var R=L.map(function(st){var M=bbMsgs(st.id);return {st:st,m:M[M.length-1],u:bbUnread(st.id)+bbUnreadV(st.id)}}).sort(function(a,b){return (b.u?1:0)-(a.u?1:0)||((b.m?b.m.at:0)-(a.m?a.m.at:0))});
@@ -6048,6 +6048,134 @@ function rhMerge(sid,J){var x=J&&J.rh;if(!x||typeof x!=='object')return 0;var n=
 function sync(){var m=document.getElementById('md');document.body.classList.toggle('bbmdo',!!(m&&!m.hidden))}
 function go(){var m=document.getElementById('md');if(!m)return;new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['hidden']});sync()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+/* BB-DP-START */
+/* ================= Birebir · Ders programı (BB-DP, 13 Aralık 2026) =================
+   Koçun haftalık ders/görüşme programı: Pusula'daki "Ders programı" (Evrak) tablosunun koça uyarlanmışı.
+   Hücrede sınıf yerine öğrenci (ya da "Diğer": grup dersi, deneme, toplantı) ve ders; saatler serbest, hafta sonu dahil.
+   Veri: S.bb.dp = {sl:[{id,g:gün 0-6 (Pzt=0),b:'16:00',e:'17:00',sid,ad,ders,yer:'y'|'o'|'',nt,up}]}
+   Sanal modda öğrencilerin Muhasebe'deki haftalık derslerinden örnek program kurulur (kaydedilmez). */
+var BDPG=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],BDPK=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+var BDPC=[['#EAF2FD','#6FA4E6'],['#E5F6EE','#4FB989'],['#FDEFE3','#F09A55'],['#F0EAFB','#9B7FE0'],['#E2F5F6','#3FAEB8'],['#FFF6D6','#E0AE2E'],['#FCE9E7','#E4776A'],['#EAF0E2','#7FA650'],['#F7E8F3','#C46FA8'],['#EEF0F4','#8C97A8']];
+var BDP={day:null,ed:null,sim:null};
+function bdpD(){var b=bbS();if(bbSimOn()){if(!b.dp)b.dp={sl:bdpSimSl(b)};return b.dp}if(!b.dp||typeof b.dp!=='object'||Array.isArray(b.dp))b.dp={};if(!Array.isArray(b.dp.sl))b.dp.sl=[];return b.dp}
+function bdpSimSl(b){var D=b.dt||{},L=[],seen={};(D.lessons||[]).forEach(function(l){if(!l.series||seen[l.series]||l.status!=='planned')return;var ds=(D.students||[]).find(function(s){return s.id===l.sid}),st=ds&&b.st.find(function(s){return s.name===ds.name});if(!st)return;seen[l.series]=1;
+  var g=(new Date(l.date+'T12:00').getDay()+6)%7;L.push({id:'dps'+L.length,g:g,b:l.time||'16:00',e:bdpAddM(l.time||'16:00',60),sid:st.id,ders:L.length%3?'Haftalık koçluk görüşmesi':'Matematik',yer:L.length%2?'o':'y'})});return L}
+function bdpMin(t){var m=String(t||'').match(/(\d{1,2})[:.](\d\d)/);return m?(+m[1])*60+(+m[2]):null}
+function bdpHm(n){n=((n%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function bdpAddM(t,m){var a=bdpMin(t);return a==null?'':bdpHm(a+m)}
+function bdpDur(s){var a=bdpMin(s.b),e=bdpMin(s.e);return a!=null&&e!=null&&e>a?e-a:0}
+function bdpStu(s){return s.sid?bbStu(s.sid):null}
+function bdpName(s){var st=bdpStu(s);return st?st.name:(s.ad||(s.sid?'(silinmiş öğrenci)':'Diğer'))}
+function bdpCol(s){var L=bbS().st,i=s.sid?L.findIndex(function(x){return x.id===s.sid}):-1;return BDPC[i<0?9:i%9]}
+function bdpSorted(g){return bdpD().sl.filter(function(s){return s.g===g}).sort(function(a,b){return (bdpMin(a.b)||0)-(bdpMin(b.b)||0)})}
+function bdpClash(s){var a=bdpMin(s.b),e=bdpMin(s.e)||a+1;return bdpD().sl.some(function(x){if(x===s||x.g!==s.g)return false;var a2=bdpMin(x.b),e2=bdpMin(x.e)||a2+1;return a<e2&&a2<e})}
+function bdpNow(){var td=bbTd(),g=(new Date(td+'T12:00').getDay()+6)%7,d=new Date(),mn=d.getHours()*60+d.getMinutes();return {g:g,mn:mn}}
+function bdpState(s,now){if(s.g!==now.g)return '';var a=bdpMin(s.b),e=bdpMin(s.e)||a+40;if(now.mn>=a&&now.mn<e)return 'cur';var nx=bdpSorted(now.g).find(function(x){return bdpMin(x.b)>now.mn});return nx===s?'nx':(e<=now.mn?'done':'')}
+function bdpHrs(m){var h=Math.floor(m/60),k=m%60;return (h?h+' saat':'')+(k?(h?' ':'')+k+' dk':'')||'0 dk'}
+var BDPY={y:['Yüz yüze',''],o:['Online','']};
+function bdpCard(s,now,mini){var c=bdpCol(s),stt=bdpState(s,now),y=BDPY[s.yer],cl=bdpClash(s);
+  return '<button class="bdpc'+(stt?' '+stt:'')+(cl?' cl':'')+(mini?' mini':'')+'" style="--dc:'+c[0]+';--ds:'+c[1]+'" data-bdp="ed" data-id="'+s.id+'"><span class="bdpt">'+esc(s.b||'')+(s.e?'–'+esc(s.e):'')+'</span><b>'+esc(bdpName(s))+'</b>'+(s.ders?'<span class="bdpd">'+esc(s.ders)+'</span>':'')+
+   ((y||s.nt||cl)?'<span class="bdpm">'+(y?'<i>'+y[0]+'</i>':'')+(cl?'<i class="w">⚠ çakışma</i>':'')+(s.nt?'<i class="n">'+esc(s.nt.slice(0,40))+'</i>':'')+'</span>':'')+
+   (stt==='cur'?'<em>ŞİMDİ</em>':stt==='nx'?'<em>SIRADAKİ</em>':'')+'</button>'}
+function bdpV(b){bdpCss();var D=bdpD(),now=bdpNow(),L=D.sl,tot=L.reduce(function(a,s){return a+bdpDur(s)},0);if(BDP.sim!==bbSimOn()){BDP.sim=bbSimOn();BDP.day=null}if(BDP.day==null)BDP.day=now.g;
+  var h='<div class="bdph"><div class="bdptt"><span class="bdpic">🗓</span><div><b>Ders programı</b><small>Haftalık ders ve görüşme saatleriniz'+(bbSimOn()?' · sanal mod örneği':'')+'</small></div></div><div class="bdpbt"><button class="btn y" data-bdp="new">＋ Ders ekle</button>'+(L.length?'<button class="btn g" data-bdp="pdf">📄 PDF</button>':'')+'</div></div>';
+  if(!L.length)return h+'<div class="card bbempty bdpemp"><div class="bdpei">🗓</div><b>Haftalık programınızı kurun</b><p class="mut">Hangi gün, hangi saatte, hangi öğrencinizle ders ya da görüşme yaptığınızı ekleyin. Aynı saati birden çok güne tek seferde ekleyebilir, çakışmaları görür ve programı PDF olarak alırsınız.</p><button class="btn y" data-bdp="new">＋ İlk dersi ekle</button></div>';
+  /* özet */
+  var by={};L.forEach(function(s){var k=s.sid||('_'+(s.ad||''));if(!by[k])by[k]={s:s,n:0,m:0};by[k].n++;by[k].m+=bdpDur(s)});var K=Object.keys(by).sort(function(a,c){return by[c].m-by[a].m||by[c].n-by[a].n});
+  var stus=bbS().st.filter(function(st){return !L.some(function(s){return s.sid===st.id})});
+  h+='<div class="bdpsum"><div class="bdpk"><small>Haftalık</small><b>'+L.length+' ders</b><em>'+bdpHrs(tot)+'</em></div><div class="bdpk"><small>Öğrenci</small><b>'+K.filter(function(k){return k.charAt(0)!=='_'}).length+'</b><em>'+(!bbS().st.length?'henüz öğrenci yok':stus.length?stus.length+' öğrenci programda yok':'herkes programda')+'</em></div><div class="bdpk"><small>Bugün</small><b>'+bdpSorted(now.g).length+' ders</b><em>'+BDPG[now.g]+'</em></div></div>';
+  h+='<div class="bdptags">'+K.map(function(k){var x=by[k],c=bdpCol(x.s);return '<span style="background:'+c[0]+';border-color:'+c[1]+'">'+esc(bdpName(x.s))+' · '+x.n+' ders'+(x.m?' · '+bdpHrs(x.m):'')+'</span>'}).join('')+'</div>';
+  /* telefonda gün seçici */
+  h+='<div class="bdpdays">'+BDPK.map(function(k,g){var n=bdpSorted(g).length;return '<button class="chip'+(BDP.day===g?' on':'')+(now.g===g?' td':'')+'" data-bdp="day" data-g="'+g+'">'+k+(n?' <small>'+n+'</small>':'')+'</button>'}).join('')+'</div>';
+  /* hafta ızgarası: hafta sonu boşsa gizlenir (bugün hafta sonu değilse) */
+  var G=[0,1,2,3,4];[5,6].forEach(function(g){if(bdpSorted(g).length||now.g===g||BDP.day===g)G.push(g)});
+  h+='<div class="bdpw c'+G.length+'">'+G.map(function(g){var S2=bdpSorted(g);return '<div class="bdpcol'+(now.g===g?' td':'')+(BDP.day===g?' sel':'')+'"><div class="bdpch"><b>'+BDPG[g]+'</b>'+(S2.length?'<small>'+S2.length+' ders</small>':'')+'</div>'+S2.map(function(s){return bdpCard(s,now)}).join('')+'<button class="bdpadd" data-bdp="new" data-g="'+g+'" title="'+BDPG[g]+' gününe ders ekle">＋</button></div>'}).join('')+'</div>';
+  if(G.indexOf(5)<0&&G.indexOf(6)<0)h+='<p class="mut bdpfine">Hafta sonu dersleri ekleyince Cumartesi ve Pazar sütunları da görünür.</p>';
+  return h}
+/* ekle / düzenle */
+function bdpEd(id,g){var s=id?bdpD().sl.find(function(x){return x.id===id}):null;
+  BDP.ed=s?{id:s.id,gs:[s.g],b:s.b||'',e:s.e||'',sid:s.sid||'',ad:s.ad||'',ders:s.ders||'',yer:s.yer||'',nt:s.nt||''}:{id:'',gs:[g==null?bdpNow().g:g],b:'16:00',e:'17:00',sid:'',ad:'',ders:'',yer:'y',nt:''};bdpEdM()}
+function bdpEdRead(){var X=BDP.ed;if(!X)return;['b','e','ad','ders','nt'].forEach(function(k){var el=$('bdp_'+k);if(el)X[k]=el.value.trim()})}
+function bdpEdM(){var X=BDP.ed,L=bbS().st,st=X.sid&&bbStu(X.sid);if(st){bbSetGr(st.gr||'8',window.bbCustFor?bbCustFor(st.gr||'8'):null)}var DS=[];try{DS=bbDsAll().map(function(d){return d.n}).filter(Boolean)}catch(e){}DS=DS.concat(['Haftalık koçluk görüşmesi','Deneme analizi','Veli görüşmesi','Soru çözümü']);
+  var dur=bdpMin(X.e)-bdpMin(X.b);
+  openM('<h3>'+(X.id?'✎ Dersi düzenle':'＋ Ders ekle')+'</h3><div class="bdpf"><span>Öğrenci</span><div class="bdpseg">'+L.map(function(s){return '<button class="'+(s.id===X.sid?'on':'')+'" data-bdp="sid" data-v="'+s.id+'">'+esc(s.name)+'</button>'}).join('')+'<button class="'+(!X.sid?'on':'')+'" data-bdp="sid" data-v="">Diğer</button></div></div>'+
+   (!X.sid?'<label class="bdpf"><span>Ad (grup dersi, toplantı…)</span><input class="evin" id="bdp_ad" value="'+esc(X.ad)+'" placeholder="Örn. 8. sınıf grup etüdü"></label>':'')+
+   '<label class="bdpf"><span>Ders / görüşme</span><input class="evin" id="bdp_ders" list="bdpDl" value="'+esc(X.ders)+'" placeholder="Örn. Matematik ya da Haftalık koçluk görüşmesi"><datalist id="bdpDl">'+DS.filter(function(v,i){return DS.indexOf(v)===i}).map(function(v){return '<option value="'+esc(v)+'">'}).join('')+'</datalist></label>'+
+   '<div class="bdpf"><span>'+(X.id?'Gün':'Gün(ler) · birden çok seçebilirsiniz')+'</span><div class="bdpseg">'+BDPK.map(function(k,g){return '<button class="'+(X.gs.indexOf(g)>=0?'on':'')+'" data-bdp="g" data-v="'+g+'">'+k+'</button>'}).join('')+'</div></div>'+
+   '<div class="bdpf2"><label class="bdpf"><span>Başlangıç</span><input class="evin" type="time" id="bdp_b" value="'+esc(X.b)+'"></label><label class="bdpf"><span>Bitiş</span><input class="evin" type="time" id="bdp_e" value="'+esc(X.e)+'"></label></div>'+
+   '<div class="bdpseg sm">'+[30,40,45,60,90,120].map(function(m){return '<button class="'+(dur===m?'on':'')+'" data-bdp="dur" data-v="'+m+'">'+(m<60?m+' dk':m===60?'1 saat':m===90?'1,5 saat':'2 saat')+'</button>'}).join('')+'</div>'+
+   '<div class="bdpf"><span>Yer</span><div class="bdpseg">'+[['y','Yüz yüze'],['o','Online'],['','Belirtme']].map(function(y){return '<button class="'+(X.yer===y[0]?'on':'')+'" data-bdp="yer" data-v="'+y[0]+'">'+y[1]+'</button>'}).join('')+'</div></div>'+
+   '<label class="bdpf"><span>Not (isteğe bağlı)</span><input class="evin" id="bdp_nt" value="'+esc(X.nt)+'" placeholder="Örn. görüntülü görüşme bağlantısı, adres"></label><div id="bdpWarn"></div>'+
+   '<div class="acts" style="flex-wrap:wrap"><button class="btn y" data-bdp="save">Kaydet</button>'+(X.id?'<button class="btn g" data-bdp="dup">⧉ Çoğalt</button><button class="btn g" data-bdp="del">🗑 Sil</button>':'')+'<button class="btn g" data-a="close">Vazgeç</button></div>')}
+function bdpSave(dup){bdpEdRead();var X=BDP.ed,D=bdpD(),a=bdpMin(X.b),e=bdpMin(X.e);
+  if(a==null){toast('Başlangıç saatini girin');return}if(e==null||e<=a){toast('Bitiş saati başlangıçtan sonra olmalı');return}if(!X.gs.length){toast('En az bir gün seçin');return}if(!X.sid&&!X.ad&&!X.ders){toast('Öğrenci seçin ya da bir ad yazın');return}
+  var base={b:bdpHm(a),e:bdpHm(e),sid:X.sid,ad:X.sid?'':X.ad,ders:X.ders,yer:X.yer,nt:X.nt,up:Date.now()},made=[];
+  if(X.id&&!dup){var s=D.sl.find(function(x){return x.id===X.id});if(s){Object.assign(s,base,{g:X.gs[0]});made.push(s)}}
+  else X.gs.forEach(function(g){var s=Object.assign({id:(typeof uid==='function'?uid():'dp'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),g:g},base);D.sl.push(s);made.push(s)});
+  var cl=made.filter(bdpClash).length;if(!bbSimOn())save();closeM();BDP.day=made[0]?made[0].g:BDP.day;bbRender0();
+  toast(dup?'✓ Ders çoğaltıldı; günü değiştirip kaydedebilirsiniz':(made.length>1?'✓ '+made.length+' güne eklendi':'✓ Kaydedildi')+(cl?' · ⚠ başka bir dersle çakışıyor':''));if(dup&&made[0])setTimeout(function(){bdpEd(made[0].id)},350)}
+function bdpDel(){var X=BDP.ed,D=bdpD(),i=D.sl.findIndex(function(x){return x.id===X.id});if(i<0)return;var old=D.sl[i];D.sl.splice(i,1);if(!bbSimOn())save();closeM();bbRender0();
+  toast('Ders silindi',function(){bdpD().sl.push(old);if(!bbSimOn())save();bbRender0()})}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-bdp]');if(!b)return;ev.preventDefault();var a=b.dataset.bdp,X=BDP.ed;
+  if(a==='new')bdpEd(null,b.dataset.g!=null&&b.dataset.g!==''?+b.dataset.g:null);
+  else if(a==='ed')bdpEd(b.dataset.id);
+  else if(a==='day'){BDP.day=+b.dataset.g;bbRender0()}
+  else if(a==='pdf')bdpPdf();
+  else if(!X)return;
+  else if(a==='sid'){bdpEdRead();X.sid=b.dataset.v;bdpEdM()}
+  else if(a==='g'){bdpEdRead();var g=+b.dataset.v;if(X.id)X.gs=[g];else{var i=X.gs.indexOf(g);if(i>=0)X.gs.splice(i,1);else X.gs.push(g);X.gs.sort()}bdpEdM()}
+  else if(a==='dur'){bdpEdRead();var m=+b.dataset.v;if(bdpMin(X.b)==null)X.b='16:00';X.e=bdpAddM(X.b,m);bdpEdM()}
+  else if(a==='yer'){bdpEdRead();X.yer=b.dataset.v;bdpEdM()}
+  else if(a==='save')bdpSave(false);
+  else if(a==='dup')bdpSave(true);
+  else if(a==='del')bdpDel()});
+/* PDF: yatay A4, krem/altın BireBir teması */
+async function bdpPdf(){var D=bdpD();if(!D.sl.length){toast('Programda ders yok');return}openM('<h3>📄 Ders programı hazırlanıyor…</h3><div class="spin"></div>');
+  try{await ensurePdf();await bbPdfFonts();var LG=await bbPdfLogos(),F=BBF,INK='#22304A',MUT='#8A8270',W=1754,H=1240,M=44,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+    var G=[0,1,2,3,4];[5,6].forEach(function(g){if(bdpSorted(g).length)G.push(g)});
+    var fit=function(t,mw,wt,fs,mn){x.font=wt+' '+fs+'px '+F;while(fs>mn&&x.measureText(t).width>mw){fs--;x.font=wt+' '+fs+'px '+F}if(x.measureText(t).width>mw){while(t.length>1&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);t+='…'}return t};
+    x.fillStyle='#FFFFFF';x.fillRect(0,0,W,H);
+    bbHeadPanel(x,M,M,W-2*M,130,26,0);bbLogoTile(x,LG.main,M+22,M+17,96,0);
+    var tn=S.set&&(S.set.teacherFull||S.set.teacher)||'';x.textAlign='left';x.fillStyle='#A07812';x.font='700 22px '+F;x.fillText('BİREBİR KOÇLUK'+(tn?' · '+tn.toLocaleUpperCase('tr-TR'):''),M+140,M+52);
+    x.fillStyle=INK;x.font='700 46px '+F;x.fillText('Haftalık Ders Programı',M+140,M+104);
+    var tot=D.sl.reduce(function(a,s){return a+bdpDur(s)},0);x.textAlign='right';x.font='700 30px '+F;x.fillText(D.sl.length+' ders',W-M-30,M+64);x.font='600 22px '+F;x.fillStyle=MUT;x.fillText(bdpHrs(tot)+' / hafta',W-M-30,M+98);
+    var top=M+130+24,gap=12,cw=(W-2*M-gap*(G.length-1))/G.length,bot=H-M-40,mx=Math.max.apply(null,G.map(function(g){return bdpSorted(g).length})),ch=Math.min(150,Math.max(58,(bot-top-64-(mx-1)*10)/Math.max(1,mx)));
+    G.forEach(function(g,i){var X0=M+i*(cw+gap),S2=bdpSorted(g);
+      x.save();x.fillStyle=bbGoldGrad(x,X0,top,cw,48);rrect(x,X0,top,cw,48,24);x.fill();x.restore();x.fillStyle=INK;x.textAlign='center';x.font='700 24px '+F;x.fillText(BDPG[g],X0+cw/2,top+32);
+      x.save();rrect(x,X0,top+58,cw,bot-top-58,18);x.fillStyle='#FFFCF3';x.fill();x.lineWidth=1.2;x.strokeStyle='#F0DFAF';x.stroke();x.restore();
+      if(!S2.length){x.fillStyle='#C9BFA6';x.font='600 20px '+F;x.fillText('—',X0+cw/2,top+100)}
+      S2.forEach(function(s,k){var Y=top+66+k*(ch+10),c=bdpCol(s),p=14,lh=ch>=110?1:0;x.save();rrect(x,X0+8,Y,cw-16,ch,14);x.fillStyle=c[0];x.fill();x.restore();x.save();rrect(x,X0+8,Y,7,ch,3);x.fillStyle=c[1];x.fill();x.restore();
+        x.textAlign='left';var tx=X0+8+p+6,tw=cw-16-p*2-6,yy=Y+(ch<80?26:30);
+        x.fillStyle='#4F6A95';x.font='700 '+(ch<80?17:20)+'px '+F;x.fillText((s.b||'')+(s.e?' – '+s.e:''),tx,yy);
+        x.fillStyle=INK;var nm=fit(bdpName(s),tw,700,ch<80?20:24,14);x.fillText(nm,tx,yy+(ch<80?24:30));
+        if(s.ders&&ch>=80){x.fillStyle='#4F6A95';var dd=fit(s.ders,tw,600,19,13);x.fillText(dd,tx,yy+56)}
+        var y=BDPY[s.yer],ex=(y?y[0]:'')+(y&&s.nt?' · ':'')+(s.nt||'');if(ex&&ch>=110){x.fillStyle=MUT;x.fillText(fit(ex,tw,600,17,12),tx,yy+82)}})});
+    x.textAlign='left';x.fillStyle=MUT;x.font='600 18px '+F;x.fillText(fd(bbTd(),{day:'numeric',month:'long',year:'numeric'})+' itibarıyla',M+4,H-M+4);x.textAlign='right';x.fillText('BireBir Koçluk · birebironline.com.tr',W-M-4,H-M+4);
+    var pdf=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,297,210);
+    pdfDone({title:'📄 Ders programı hazır',sub:D.sl.length+' ders · '+bdpHrs(tot)+' / hafta',pages:[pvImg(cv)],blob:pdf.output('blob'),name:'ders_programi.pdf',png:cv.toDataURL('image/png'),note:'Yatay A4 · renkli'})
+  }catch(e){console.warn(e);closeM();toast('PDF hazırlanamadı')}}
+function bdpCss(){if(document.getElementById('bdpcss'))return;var s=document.createElement('style');s.id='bdpcss';s.textContent=
+ '.bdph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.bdptt{display:flex;align-items:center;gap:10px;margin-right:auto}.bdptt b{display:block;font-size:20px;font-weight:900}.bdptt small{display:block;font-size:12px;color:var(--mut);font-weight:700}'+
+ '.bdpic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(180deg,#FFE08A,#F6C445);font-size:24px;flex:none;box-shadow:0 6px 14px -8px rgba(160,110,0,.7)}.bdpbt{display:flex;gap:6px;flex-wrap:wrap}.bdpbt .btn{padding:8px 14px;font-size:14px}'+
+ '.bdpemp{text-align:center;padding:26px 18px!important}.bdpei{font-size:40px}.bdpemp b{display:block;font-size:18px;margin:6px 0}.bdpemp p{max-width:520px;margin:0 auto 12px}'+
+ '.bdpsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.bdpk{background:var(--card,#fff);border:1px solid var(--bd);border-radius:16px;padding:9px 14px;min-width:0}.bdpk small{display:block;font-size:11.5px;font-weight:900;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}.bdpk b{display:block;font-size:22px;font-weight:900;line-height:1.2}.bdpk em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '.bdptags{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}.bdptags span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;border:1px solid;color:#25406B}'+
+ '.bdpdays{display:none;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px}.bdpdays::-webkit-scrollbar{display:none}.bdpdays .chip{flex:0 0 auto;white-space:nowrap}.bdpdays .chip small{font-weight:900;opacity:.7}.bdpdays .chip.td:not(.on){border-color:#F3C24F}'+
+ '.bdpw{display:grid;gap:8px;align-items:start}.bdpw.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.bdpw.c6{grid-template-columns:repeat(6,minmax(0,1fr))}.bdpw.c7{grid-template-columns:repeat(7,minmax(0,1fr))}'+
+ '.bdpcol{background:var(--gl2,#FFFCF3);border:1px solid var(--bd);border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:120px}.bdpcol.td{border-color:#F3C24F;box-shadow:0 0 0 2px rgba(243,194,79,.35)}'+
+ '.bdpch{display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 6px 2px}.bdpch b{font-size:14px;font-weight:900}.bdpch small{font-size:11px;font-weight:800;color:var(--mut)}.bdpcol.td .bdpch b{background:#FFE08A;border-radius:99px;padding:1px 9px;color:#25406B}'+
+ '.bdpc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:1px;padding:8px 9px 8px 11px;border-radius:13px;background:var(--dc);border:1px solid rgba(37,64,107,.08);border-left:4px solid var(--ds);color:#25406B;min-width:0}.bdpc:hover{filter:brightness(.985)}.bdpc:active{transform:scale(.98)}'+
+ '.bdpc .bdpt{font-size:11.5px;font-weight:900;color:#4F6A95}.bdpc b{font-size:14px;font-weight:900;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bdpc .bdpd{font-size:12px;font-weight:700;color:#4F6A95;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+ '.bdpm{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.bdpm i{font-style:normal;font-size:10.5px;font-weight:800;background:rgba(255,255,255,.7);border-radius:99px;padding:1px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bdpm i.w{background:#FCE3DF;color:#A2463A}.bdpm i.n{font-weight:700;color:#4F6A95}'+
+ '.bdpc.cl{box-shadow:0 0 0 2px #E4776A}.bdpc.cur{box-shadow:0 0 0 3px #F3C24F}.bdpc.nx{box-shadow:0 0 0 2px rgba(243,194,79,.6)}.bdpc.done{opacity:.6}.bdpc em{position:absolute;top:6px;right:6px;font-style:normal;font-size:9px;font-weight:900;letter-spacing:.05em;background:#25406B;color:#fff;border-radius:99px;padding:2px 6px}.bdpc.nx em{background:#F3C24F;color:#25406B}'+
+ '.bdpadd{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border:1.5px dashed var(--bd);border-radius:12px;padding:6px;font-weight:900;color:var(--mut);font-size:16px}.bdpadd:hover{border-color:#F3C24F;color:#8A6410;background:#FFF9E3}'+
+ '.bdpfine{font-size:12px;margin:8px 2px 0;font-weight:600}'+
+ '.bdpf{display:grid;gap:4px;margin:0 0 10px}.bdpf>span{font-size:12.5px;font-weight:900;color:var(--mut)}.bdpf2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bdpf2 .bdpf{margin-bottom:6px}'+
+ '.bdpseg{display:flex;flex-wrap:wrap;gap:5px}.bdpseg button{padding:7px 11px;border-radius:99px;border:1.5px solid var(--bd);background:var(--card,#fff);color:var(--tx);font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}.bdpseg button.on{background:#FFE08A;border-color:#F3C24F;color:#25406B}.bdpseg.sm{margin:0 0 10px}.bdpseg.sm button{padding:4px 10px;font-size:12.5px}'+
+ '@media(max-width:1100px){.bdpw.c6,.bdpw.c7{grid-template-columns:repeat(4,minmax(0,1fr))}}'+
+ '@media(max-width:760px){.bdpdays{display:flex}.bdpw{display:block}.bdpcol{display:none;min-height:0}.bdpcol.sel{display:flex}.bdpc b{white-space:normal}.bdpsum{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bdpk{padding:7px 9px}.bdpk b{font-size:17px}.bdpk em{font-size:11px}.bdptt b{font-size:18px}.bdptags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bdptags::-webkit-scrollbar{display:none}.bdptags span{flex:0 0 auto;white-space:nowrap}}';
+ document.head.appendChild(s)}
+/* BB-DP-END */
 /* BB-ZEKA-START */
 /* ================= Birebir · Zekâ Oyunları (BB-ZEKA, 12 Aralık 2026) =================
    Koç tarafı: öğrencilerin haftalık BireBir Oyun Ligi sonuçları (gerçek adlarla), katılım, son haftalar ve görüşmede oynatılan oyun salonu.
