@@ -1365,7 +1365,7 @@ function stp(id,v,ph){return '<div class="stp"><button type="button" data-st="-1
 function dsOpts(c){return BBD.d.map(function(d){return '<option value="'+d.k+'"'+(d.k===c?' selected':'')+'>'+esc(d.n)+'</option>'}).join('')}
 function knOpts(ds,c){return '<option value="">— Konu seç —</option>'+bbDers(ds).konu.map(function(k){return '<option'+(k===c?' selected':'')+'>'+esc(k)+'</option>'}).join('')+'<option'+(c==='Karma / Genel tekrar'?' selected':'')+'>Karma / Genel tekrar</option>'}
 function logSheet(l,t,w){var free=!t,ds=t?t.ds:(l.ds||'mat'),kn=t?t.kn:(l.kn||'');
-  var o=sheet('<h3>'+(t?bbTp(t.tp)[2]+' '+esc(bbDers(t.ds).n)+(t.kn?' · '+esc(t.kn):''):'✏️ Çalışma ekle')+'</h3>'+(t&&t.q?'<div class="mut">Hedef: '+t.q+' soru'+(t.src?' · '+esc(t.src):'')+'</div>':'')+
+  var o=sheet('<h3>'+(t?bbTp(t.tp)[2]+' '+esc(bbDers(t.ds).n)+(t.kn?' · '+esc(t.kn):''):'✏️ Çalışma ekle')+'</h3>'+(t&&t.q?'<div class="mut">Hedef: '+t.q+' soru'+(t.src?' · '+esc(t.src):'')+'</div>':'')+(t&&!l.id&&!l._odk&&!PDOC?'<button type="button" class="btn odkb" id="fodk">⏱ Zamanlayıcıyla başla · '+odkPlan(t)+' dk</button>':'')+
    '<label>Nasıl geçti?</label><div class="chips" id="sC">'+[['y','✓ Yaptım'],['e','½ Yarım kaldı'],['n','✗ Yapamadım']].map(function(x){return '<button type="button" class="chip'+((l.s||'y')===x[0]?' on':'')+'" data-s="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
    (free?'<div class="g2"><div><label>Ders</label><select id="fds">'+dsOpts(ds)+'</select></div><div><label>Tarih</label><input id="fd" type="date" max="'+today()+'" value="'+(l.d||today())+'"></div></div><label>Konu</label><select id="fkn">'+knOpts(ds,kn)+'</select>':'')+
    '<label>Çözdüğün sorular</label><div class="g3"><div><small class="mut">Doğru</small>'+stp('fD',l.D)+'</div><div><small class="mut">Yanlış</small>'+stp('fY',l.Y)+'</div><div><small class="mut">Boş</small>'+stp('fB',l.B)+'</div></div><div class="sum" id="fsum"></div>'+
@@ -1374,11 +1374,42 @@ function logSheet(l,t,w){var free=!t,ds=t?t.ds:(l.ds||'mat'),kn=t?t.kn:(l.kn||''
   var $=function(i){return o.querySelector('#'+i)},S=l.s||'y',calc=function(){var D=$('fD').value,Y=$('fY').value,B=$('fB').value,q=(+D||0)+(+Y||0)+(+B||0);$('fsum').innerHTML=q?q+' soru · net <b>'+bbFmt(bbNet(D,Y))+'</b> · başarı <b>%'+bbPct(D,Y,B)+'</b>':'<span class="mut">Soru çözmediysen boş bırakabilirsin.</span>'};calc();
   o.addEventListener('input',calc);o.addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(b){var i=$(b.dataset.for);i.value=Math.max(0,(+i.value||0)+(+b.dataset.st));calc();return}var c=e.target.closest('[data-s]');if(c){S=c.dataset.s;o.querySelectorAll('#sC .chip').forEach(function(x){x.classList.toggle('on',x===c)})}});
   if(free)$('fds').onchange=function(){$('fkn').innerHTML=knOpts($('fds').value,'')};
+  if($('fdk')&&l._odk)$('fdk').value=l._odk;if($('fodk'))$('fodk').onclick=function(){o.remove();odkStart(t,w)};
   $('fx').onclick=function(){o.remove()};if($('fdel'))$('fdel').onclick=function(){addE(Object.assign({},l,{x:1}));o.remove();draw();toast('Kayıt silindi')};
   $('fok').onclick=function(){var e={id:l.id||uid(),s:S,D:N($('fD').value),Y:N($('fY').value),B:N($('fB').value),dk:N($('fdk').value,600),nt:($('fnt').value||'').trim().slice(0,160)};
     if(t)Object.assign(e,{t:t.id,w:w,d:bbAdd(w,t.g),ds:t.ds,kn:t.kn||'',tp:t.tp});else{Object.assign(e,{ds:$('fds').value,kn:$('fkn').value,d:$('fd').value||today(),tp:'soru'});if(e.d>today())e.d=today()}
     if(e.s==='y'&&t&&t.q&&!(e.D+e.Y+e.B)&&(t.tp==='soru'||t.tp==='deneme')){if(!o._w){o._w=1;toast('Doğru-yanlış sayılarını girersen başarı grafiğin oluşur. Yine de kaydetmek için tekrar dokun.');return}}
     addE(e);o.remove();draw();toast(e.s==='y'?'Harika, kaydedildi! 💪':'Kaydedildi')}}
+/* ---------- Odak zamanlayıcısı (13 Aralık 2026): programdaki göreve bağlı çalışma süresi ----------
+   Öğrenci görevi açıp "Zamanlayıcıyla başla" der; tam ekran sayaç planlanan süreyi geri sayar, aşınca ileri sayar.
+   Duraklat / devam; uygulama kapansa da kaldığı yerden sürer (localStorage 'bb-odak'). "Bitir" deyince görev kaydı açılır,
+   "Süre (dk)" gerçek çalışma süresiyle dolu gelir. Koç, programda planlanan ve gerçekleşen süreyi yan yana görür. */
+var ODK=null,ODKT=0;
+function odkPlan(t){if(+t.dk)return +t.dk;if(+t.q)return Math.max(10,Math.round(+t.q*((t.ds==='mat'||t.ds==='fen')?1.8:1.3)));return t.tp==='konu'?40:30}
+function odkSave(){try{if(ODK)localStorage.setItem('bb-odak',JSON.stringify(ODK));else localStorage.removeItem('bb-odak')}catch(e){}}
+function odkEl(){return ODK?(ODK.ps?ODK.el:ODK.el+(Date.now()-ODK.at)):0}
+function odkStart(t,w){ODK={id:t.id,w:w,n:bbDers(t.ds).n+(t.kn?' · '+t.kn:''),pl:odkPlan(t)*60000,el:0,at:Date.now(),ps:0,bp:0};odkSave();odkShow()}
+function odkFmt(ms){var s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function odkWake(on){try{if(on&&navigator.wakeLock&&!odkWake.l)navigator.wakeLock.request('screen').then(function(l){odkWake.l=l;l.addEventListener('release',function(){odkWake.l=null})}).catch(function(){});else if(!on&&odkWake.l){odkWake.l.release();odkWake.l=null}}catch(e){}}
+function odkShow(){var o=document.getElementById('odk');if(!ODK){if(o)o.remove();clearInterval(ODKT);ODKT=0;odkWake(false);return}
+  if(!o){o=document.createElement('div');o.id='odk';o.innerHTML='<div class="odkp"><small>ODAK ZAMANI</small><b id="odkN"></b><div class="odkr"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="odkbg"/><circle cx="60" cy="60" r="52" class="odkfg" id="odkC"/></svg><div class="odkt"><b id="odkT"></b><small id="odkS"></small></div></div><div class="odka"><button type="button" class="btn g" id="odkP"></button><button type="button" class="btn" id="odkF">✓ Bitir</button></div><button type="button" class="odkx" id="odkX">Vazgeç</button></div>';document.body.appendChild(o);
+    o.querySelector('#odkP').onclick=function(){if(ODK.ps){ODK.at=Date.now();ODK.ps=0}else{ODK.el=odkEl();ODK.ps=1}odkSave();odkTick()};
+    o.querySelector('#odkF').onclick=function(){var el=odkEl(),X=ODK,t=tasks(X.w).find(function(z){return z.id===X.id});ODK=null;odkSave();odkShow();if(t)logSheet({s:'y',_odk:Math.max(1,Math.round(el/60000))},t,X.w);else toast('Görev programda bulunamadı')};
+    o.querySelector('#odkX').onclick=function(){if(odkEl()>60000&&!o._x){o._x=1;toast('Sayaç silinsin mi? Emin isen tekrar dokun.');return}ODK=null;odkSave();odkShow()}}
+  o.querySelector('#odkN').textContent=ODK.n;odkWake(!ODK.ps);odkTick();if(!ODKT)ODKT=setInterval(odkTick,1000)}
+function odkTick(){var o=document.getElementById('odk');if(!o||!ODK)return;var el=odkEl(),r=ODK.pl-el,over=r<0,C=2*Math.PI*52,p=Math.min(1,el/ODK.pl);
+  o.querySelector('#odkT').textContent=(over?'+':'')+odkFmt(Math.abs(r));o.querySelector('#odkS').textContent=over?'planlanan süre doldu · '+odkFmt(el)+' çalıştın':odkFmt(el)+' / '+odkFmt(ODK.pl);
+  var c=o.querySelector('#odkC');c.style.strokeDasharray=C;c.style.strokeDashoffset=C*(1-p);o.classList.toggle('over',over);o.classList.toggle('ps',!!ODK.ps);
+  o.querySelector('#odkP').textContent=ODK.ps?'Devam et':'Duraklat';odkWake(!ODK.ps);
+  if(over&&!ODK.bp){ODK.bp=1;odkSave();try{beep()}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('Planlanan süre doldu 🎉 İstersen devam et, bitince “Bitir”e dokun.')}}
+(function(){try{var x=JSON.parse(localStorage.getItem('bb-odak')||'null');if(x&&x.id){ODK=x;setTimeout(function(){if(SES&&!PDOC)odkShow();else ODK=null},1200)}}catch(e){}
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ODK)odkShow()});
+ var c=document.createElement('style');c.textContent='#odk{position:fixed;inset:0;z-index:9800;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2B2620,#141210 70%);color:#F7E7B0;padding:20px}'+
+ '.odkp{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:420px;width:100%}.odkp>small{letter-spacing:.18em;font-weight:800;opacity:.7;font-size:12px}.odkp>b{font-size:20px;line-height:1.3;color:#fff}'+
+ '.odkr{position:relative;width:min(72vw,300px);aspect-ratio:1;margin:8px 0}.odkr svg{width:100%;height:100%;transform:rotate(-90deg)}.odkbg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:8}.odkfg{fill:none;stroke:#F3C24F;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .9s linear}#odk.over .odkfg{stroke:#4FB989}'+
+ '.odkt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.odkt b{font-size:clamp(40px,13vw,64px);font-weight:800;color:#fff;font-variant-numeric:tabular-nums}.odkt small{font-size:13px;opacity:.75;font-weight:700;padding:0 16px}#odk.ps .odkt b{opacity:.5}'+
+ '.odka{display:flex;gap:10px;width:100%}.odka .btn{flex:1;padding:14px;font-size:16px}.odkx{all:unset;cursor:pointer;opacity:.6;font-weight:700;font-size:14px;padding:8px}.btn.odkb{width:100%;margin:8px 0 4px;background:linear-gradient(180deg,#FFE08A,#F6C445);color:#3A2A00;border:0}';
+ document.head.appendChild(c)})();
 function dnSheet(x){x=x||{r:{}};var K=JSON.parse(JSON.stringify(x.k||[]));var o=sheet('<h3>'+(x.id?'Denemeyi düzenle':'＋ Deneme sonucu')+'</h3><div class="g2"><div><label>Deneme adı</label><input id="dn" maxlength="60" value="'+esc(x.n||'')+'" placeholder="ör. Türkiye geneli 3"></div><div><label>Tarih</label><input id="dd" type="date" max="'+today()+'" value="'+(x.d||today())+'"></div></div>'+
   bbPdfBanner(x._pdf)+bbDnGrid(x,'D_')+'<div class="sum" id="dsum"></div><p class="mut" style="margin:4px 0 0">Boş bırakırsan boş sayısı kendiliğinden hesaplanır.</p>'+bbKForm('D')+
   '<label>Not (isteğe bağlı)</label><input id="dwr" maxlength="200" value="'+esc(x.wr||'')+'" placeholder="ör. süre yetmedi">'+
@@ -1644,6 +1675,7 @@ var KQ=null;try{KQ=new URLSearchParams(location.search).get('k');if(KQ)history.r
 if(KQ){if(SES)loadP();invFlow(KQ)}
 else if(SES){loadP();try{var c=JSON.parse(localStorage.getItem('bb-cache-'+SES.id)||'null');if(c&&c.x){setDoc(c.x);ack();draw()}}catch(e){}if(!DOC)app.innerHTML='<div class="wrap"><div class="card empty">Yükleniyor…</div></div>';refresh()}else{try{LROLE=localStorage.getItem('bb-role')||'o'}catch(e){}login()}
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(!e.data||e.data.t!=='bb-update'||document.getElementById('bbUpd'))return;var d=document.createElement('div');d.id='bbUpd';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:99999;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:#25406B;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);max-width:calc(100vw - 24px)';d.innerHTML='<span>✨ Yeni sürüm hazır</span><button type="button" style="all:unset;cursor:pointer;background:#FFE08A;color:#25406B;font-weight:800;padding:6px 12px;border-radius:10px">Yenile</button><button type="button" aria-label="Kapat" style="all:unset;cursor:pointer;opacity:.7;padding:0 4px">✕</button>';var B=d.querySelectorAll('button');B[0].onclick=function(){location.reload()};B[1].onclick=function(){d.remove()};document.body.appendChild(d)});
 })();
 </script>
 </body>
