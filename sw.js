@@ -1,21 +1,32 @@
 // BireBir · çevrimdışı önbellek
-// Sayfa ve uygulama dosyaları her açılışta önce internetten taze alınır; internet yoksa önbellekten açılır.
-const V = 'bb-v11';
+// Anında açılış: sayfa ve uygulama dosyaları önce önbellekten verilir, aynı anda internetten tazelenir.
+// Sayfanın yeni bir sürümü indiyse açık sekmelere 'bb-update' iletisi gider; sayfa "Yeni sürüm hazır · Yenile" der.
+// Önbellekte yoksa (ilk açılış) doğrudan internetten alınır.
+const V = 'bb-v12';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/birebir-192.png', 'icons/birebir-512.png', 'icons/birebir-apple.png', 'icons/birebir-maskable.png'];
 const CDN = /^(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-function fresh(req, key) {
-  return fetch(req, { cache: 'no-cache' }).then(res => {
-    if (res && res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(key || req, cp)); }
+const sig = r => r ? (r.headers.get('etag') || '') + '|' + (r.headers.get('last-modified') || '') + '|' + (r.headers.get('content-length') || '') : '';
+function notify(key) { self.clients.matchAll({ type: 'window' }).then(L => L.forEach(c => c.postMessage({ t: 'bb-update', k: key }))); }
+/* önce önbellek, arkada tazele (stale-while-revalidate) */
+function swr(e, req, key, nav) {
+  const k = key || req;
+  const net = fetch(req, { cache: 'no-cache' }).then(res => {
+    if (res && res.ok && res.type === 'basic') {
+      const cp = res.clone();
+      e.waitUntil(caches.open(V).then(c => c.match(k, { ignoreSearch: !!nav }).then(old => c.put(k, cp).then(() => { if (nav && old && sig(old) !== sig(res)) notify(String(key || '')); }))));
+    }
     return res;
-  }).catch(() => caches.match(key || req, { ignoreSearch: !key }).then(x => x || caches.match(key === 'birebir.html' ? 'birebir.html' : 'index.html')));
+  });
+  e.waitUntil(net.catch(() => {}));
+  return caches.match(k, { ignoreSearch: !!nav }).then(hit => hit || net.catch(() => caches.match(nav ? (key === 'birebir.html' ? 'birebir.html' : 'index.html') : k)));
 }
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (r.mode === 'navigate') { e.respondWith(fresh(r, /\/kaynak(\/|\/index\.html)?$/.test(u.pathname) ? 'kaynak/index.html' : /birebir(\.html)?\/?$/.test(u.pathname) ? 'birebir.html' : 'index.html')); return; }
-  if (u.origin === location.origin) { e.respondWith(fresh(r)); return; }
+  if (r.mode === 'navigate') { e.respondWith(swr(e, r, /\/kaynak(\/|\/index\.html)?$/.test(u.pathname) ? 'kaynak/index.html' : /birebir(\.html)?\/?$/.test(u.pathname) ? 'birebir.html' : 'index.html', true)); return; }
+  if (u.origin === location.origin) { e.respondWith(swr(e, r)); return; }
   if (CDN.test(u.hostname)) {
     // kütüphaneler ve yazı tipleri değişmez: önce önbellek
     e.respondWith(caches.open(V).then(c => c.match(r).then(hit => hit || fetch(r).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(r, res.clone()); return res; }))));
