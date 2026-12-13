@@ -2,7 +2,7 @@
 // Anında açılış: sayfa ve uygulama dosyaları önce önbellekten verilir, aynı anda internetten tazelenir.
 // Sayfanın yeni bir sürümü indiyse açık sekmelere 'bb-update' iletisi gider; sayfa "Yeni sürüm hazır · Yenile" der.
 // Önbellekte yoksa (ilk açılış) doğrudan internetten alınır.
-const V = 'bb-v13';
+const V = 'bb-v14';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/birebir-192.png', 'icons/birebir-512.png', 'icons/birebir-apple.png', 'icons/birebir-maskable.png'];
 const CDN = /^(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
