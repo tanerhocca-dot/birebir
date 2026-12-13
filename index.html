@@ -1611,7 +1611,17 @@ function safeMerge(b,L0,R0,hadLocal,legacy){var nl=m3n(L0),nr=m3n(R0);
   var M=merge3(b,L0,R0),nm=m3n(M),rc=((R0&&R0.classes)||[]).length,mc=((M&&M.classes)||[]).length;
   if((rc>0&&mc===0)||(nr>=10&&nm<nr*0.2))return {M:merge3(undefined,L0,R0),g:'toplu-silme'};
   return {M:M}}
-function lsPut(js){try{localStorage.setItem(LS,js);return true}catch(e){try{['sp-base','sp-supvid','sp-supimg'].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem(LS,js);return true}catch(x){try{localStorage.removeItem(LS)}catch(y){}return false}}}
+/* Yerel kopya: tarayıcı belleği (≈5 MB) dolarsa veri IndexedDB'ye yazılır, localStorage'da yalnız küçük bir işaret ('{"__idb":1}') kalır.
+   Hesap değişince cloud.js bu işareti sildiği için eski hesabın IndexedDB kopyası okunmaz. */
+var LSIDB='{"__idb":1}';
+function lsPut(js){LSQ=null;try{localStorage.setItem(LS,js);return true}catch(e){try{['sp-base','sp-supvid','sp-supimg'].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem(LS,js);return true}catch(x){
+  try{idbOp('readwrite',function(st){return st.put(js,'S')});localStorage.setItem(LS,LSIDB);return true}catch(y){try{localStorage.removeItem(LS)}catch(z){}return false}}}}
+async function lsGet(){var r=null;try{r=localStorage.getItem(LS)}catch(e){}if(r===LSIDB){try{r=await idbOp('readonly',function(st){return st.get('S')})}catch(e){r=null}}return r||null}
+/* kayıt biriktirme: art arda işlemlerde veri her seferinde değil, kısa bir aradan sonra bir kez yazılır; sayfa gizlenirken hemen yazılır */
+var LSQ=null,LST=0;
+function lsSoon(){LSQ=1;if(LST)return;LST=setTimeout(lsFlush,350)}
+function lsFlush(){if(LST){clearTimeout(LST);LST=0}if(LSQ)lsPut(JSON.stringify(S))}
+addEventListener('pagehide',lsFlush);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')lsFlush()});
 var DEVID=(function(){try{var d=localStorage.getItem('sp-devid');if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('sp-devid',d)}return d}catch(e){return 'x'+Math.random()}})();
 var BASE=null,CUID=null,RW='',SYNCB=false;
 function noSync(o){var c={};Object.keys(o||{}).forEach(function(k){if(k!=='_sync')c[k]=o[k]});return c}
@@ -1644,14 +1654,14 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
 window.SPSyncNow=async function(){if(!ref){toast('Giriş yapılmamış: veriler sadece bu cihazda');return}if(SYNCB){toast('Eşitleniyor…');return}SYNCB=true;var mi=null;try{mi=await cloudMergeIn()}catch(e){SYNCB=false;toast('Buluta ulaşılamadı, internet bağlantını kontrol et');return}SYNCB=false;if(mi){lsPut(JSON.stringify(S));render();toast('☁️ Güncel veriler alındı');if(mi.dirty)save()}else toast('✓ Bu cihaz güncel')};
 setInterval(function(){if(document.visibilityState==='visible')cloudPull()},90000);
 function save(){
-  lsPut(JSON.stringify(S));
+  lsSoon();
   if(!ref)return;clearTimeout(tm);
   tm=setTimeout(cloudWrite,600);
 }
 function migrateTrk(){S.lists.forEach(function(l){if(l.trk&&S.trackers.some(function(t){return t.id===l.trk}))return;var tt=typ(l.tid),t=S.trackers.find(function(z){return z.cid===l.cid&&z.tid===l.tid});if(!t){t={id:uid(),cid:l.cid,tid:l.tid,title:(tt.name&&tt.name!=='?'?tt.name:l.title),cr:Date.now()};S.trackers.push(t)}l.trk=t.id;if(l.saved==null)l.saved=true})}
 function fix(){if(S.set&&!S.set.pbMig){S.set.perfBase=100;S.set.pbMig=1}if(!Array.isArray(S.pts))S.pts=[];var strip=function(x){return typeof x==='string'?x.replace(/\s*\(\+\/[−-]\)/g,'').trim():x};(S.types||[]).forEach(function(t){t.name=strip(t.name)});(S.trackers||[]).forEach(function(t){t.title=strip(t.title)});(S.lists||[]).forEach(function(l){l.title=strip(l.title)});['classes','lists','types','exams','trackers'].forEach(function(k){if(!Array.isArray(S[k]))S[k]=DEF[k].slice()});if(!S.types.length)S.types=JSON.parse(JSON.stringify(DEF.types));if(!S.types.some(function(t){return t.id==='kitappm'}))S.types.unshift(Object.assign({},DEF.types[1]));if(!S.types.some(function(t){return t.mode==='att'}))S.types.push({id:'yoklama',name:'Yoklama',emoji:'🗓',mode:'att'});S.set=Object.assign({},DEF.set,S.set||{});migrateTrk()}
 async function load(){
-  var hadLocal=false;try{var r=localStorage.getItem(LS);if(r){S=JSON.parse(r);fix();hadLocal=true}}catch(e){}
+  var hadLocal=false;try{var r=localStorage.getItem(LS);if(r===LSIDB)r=await lsGet();if(r){S=JSON.parse(r);fix();hadLocal=true}}catch(e){}
   applyTheme();render();
   try{
     var db=await claude.use('db'),user=await claude.use('user');
