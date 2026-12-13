@@ -1406,7 +1406,7 @@ addEventListener('load',function(){requestAnimationFrame(function(){requestAnima
 /* BireBir: Sınıf Pusulası giriş ekranını (cloud.js) BireBir koç girişine çevirir */
 (function(){if(!window.BB_ONLY)return;
 var css='#spL{color:#1F2430}#spL .spbg i:nth-child(1){background:#F3D77A}#spL .spbg i:nth-child(2){background:#F8E7A6}#spL .spbg i:nth-child(3){background:#E9D9B0}#spL .spbg svg{display:none}'+
-'#spL .spart,#spL .spartm,#spL .sptabs{display:none!important}'+
+'#spL .spart,#spL .spartm{display:none!important}#spL .sptabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}#spL .sptabs .spind{width:calc((100% - 8px)/3)!important}#spL .sptabs button{font-size:12.5px!important}#spL .sptabs [data-tab=k]{display:none!important}#spL #spPF{display:none!important}#bbPF .spor{margin:14px 0 10px}#bbPF a.spg,#bbPF a.spln{display:flex;align-items:center;justify-content:center;text-decoration:none}#bbPF a.spln{display:inline}#bbPF #bbPT{margin:0 0 12px}'+
 '#spL .sphero h1 span{background:linear-gradient(90deg,#8A6D12,#C9A227 60%,#E4C35A);-webkit-background-clip:text;background-clip:text;color:transparent}'+
 '#spL .spsl{color:#8A6D12;font-family:Nunito,system-ui,sans-serif;transform:none;font-size:19px}'+
 '#spL .splogo img{background:#fff;box-shadow:0 14px 30px -10px rgba(58,48,32,.45),0 0 0 4px rgba(255,255,255,.9)}'+
@@ -1421,11 +1421,46 @@ function fix(d){if(d._bb)return;d._bb=1;
  var ft=d.querySelectorAll('.spft div'),T=['Haftalık program ve görevler','Kitap okuma ve rozetler','Deneme ve konu analizi','Öğrenci ve veli girişi'];
  for(var i=0;i<ft.length&&i<T.length;i++){var b=ft[i].querySelector('b');ft[i].textContent='';if(b)ft[i].appendChild(b);ft[i].appendChild(document.createTextNode(T[i]))}
  var rs=q('#spRS');if(rs)rs.textContent='Koç hesabınızla giriş yapın';
- var tb=q('.sptabs');if(tb&&!q('.bbstu')){var a=document.createElement('a');a.className='bbstu';a.href='birebir.html';a.innerHTML='<b>Öğrenci ya da veli misin?<small>Koçunun verdiği bilgilerle buradan gir</small></b><em>›</em>';tb.parentNode.insertBefore(a,tb)}
  var dm=q('#spSk small');if(dm)dm.textContent='Hazır tanıtım öğrencileriyle keşfedin';
  var fo=q('.spfoot');if(fo)fo.textContent='birebironline.com.tr · Sınıf Pusulası ailesinden';
 }
-new MutationObserver(function(){var d=document.getElementById('spL');if(d)fix(d)}).observe(document.documentElement,{childList:true,subtree:true});
+/* giriş ekranında Koç · Öğrenci · Veli seçimi bir arada (öğrenci/veli girişi doğrudan BireBir hesabına) */
+function bbRole(d){var tb=d.querySelector('.sptabs'),tf=d.querySelector('#spTF'),pf=d.querySelector('#spPF');if(!tb||tb._bb||!tf||!pf)return;tb._bb=1;
+ var B=function(k){return tb.querySelector('[data-tab="'+k+'"]')},t=B('t'),o=B('o'),v=B('v'),kb=B('k');if(kb)kb.remove();if(!t||!o||!v)return;
+ var lt=function(b,x){for(var n=b.lastChild;n;n=n.previousSibling)if(n.nodeType===3&&n.textContent.trim()){n.textContent=x;return}b.appendChild(document.createTextNode(x))};lt(t,'Koç');lt(o,'Öğrenci');lt(v,'Veli');
+ tb.appendChild(t);tb.appendChild(o);tb.appendChild(v);
+ var f=document.createElement('form');f.id='bbPF';f.hidden=true;f.setAttribute('autocomplete','on');f.noValidate=true;
+ var fs=pf.querySelectorAll('.spf'),ey=tf.querySelector('.speye');
+ f.innerHTML='<p id="bbPT"></p>'+fs[0].outerHTML.replace(/id="spU"/,'id="bbU"')+fs[1].outerHTML.replace(/id="spW"/,'id="bbW"').replace(/data-eye="spW"/,'data-bbeye="1"')+
+  '<div class="sprow"><a class="spln" id="bbFg" href="birebir.html?fg=1">Şifremi unuttum</a></div><div class="sper" id="bbEr"></div><button type="submit" class="spy" id="bbIn"><span>Giriş yap</span> '+(tf.querySelector('#spIn svg')||{outerHTML:''}).outerHTML+'</button>'+
+  '<div class="spor">ilk kez mi geliyorsun?</div><a class="spg" id="bbIv" href="birebir.html?iv=1">Davet kodum var</a>';
+ tf.parentNode.insertBefore(f,tf);
+ var u=f.querySelector('#bbU'),w=f.querySelector('#bbW'),er=f.querySelector('#bbEr'),bt=f.querySelector('#bbIn'),cur='t';
+ var eb=f.querySelector('[data-bbeye]');if(eb)eb.onclick=function(){w.type=w.type==='password'?'text':'password'};
+ function go(r){cur=r;[t,o,v].forEach(function(b,i){var on=b.dataset.tab===r;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');if(on)tb.style.setProperty('--i',i)});
+  tf.hidden=r!=='t';f.hidden=r==='t';pf.hidden=true;er.textContent='';
+  var rs=d.querySelector('#spRS'),rt=d.querySelector('#spRT');if(rt)rt.textContent='Hoş geldiniz';
+  if(rs)rs.textContent=r==='t'?'Koç hesabınızla giriş yapın':r==='o'?'Öğrenci girişi':'Veli girişi';
+  if(r!=='t'){u.value='';w.value='';u.placeholder=r==='o'?'Kullanıcı adı (ör. defne.bb)':'Telefon (05xx xxx xx xx)';u.setAttribute('inputmode',r==='v'?'tel':'text');u.setAttribute('autocomplete',r==='v'?'tel':'username');
+   f.querySelector('#bbPT').textContent=r==='o'?'Koçunun verdiği kullanıcı adı ve şifreyle gir.':'Koçunuzun gönderdiği telefon numarası ve şifreyle girin.';
+   f.querySelector('#bbFg').href='birebir.html?fg=1&r='+r;f.querySelector('#bbIv').href='birebir.html?iv=1&r='+r}
+  try{localStorage.setItem('bb-lrole',r);if(r!=='t')localStorage.setItem('bb-role',r)}catch(e){}}
+ tb.addEventListener('click',function(ev){var b=ev.target.closest('button[data-tab]');if(!b)return;ev.preventDefault();ev.stopImmediatePropagation();go(b.dataset.tab)},true);
+ f.onsubmit=async function(ev){ev.preventDefault();var uu=u.value.trim(),pp=w.value.trim(),lb=bt.querySelector('span');
+  if(cur==='v'){uu=uu.replace(/\D/g,'');if(uu.length>10)uu=uu.slice(-10);if(uu.length!==10){er.textContent='Telefonu 05xx xxx xx xx biçiminde yazın.';return}}
+  if(!uu||!pp){er.textContent=cur==='v'?'Telefon ve şifreyi yazın.':'Kullanıcı adı ve şifreyi yaz.';return}
+  bt.disabled=true;lb.textContent='Bağlanıyor…';er.textContent='';
+  try{var C=window.SP_FIREBASE||{},P=C.projectId||'sinif-pusulasi',K=C.apiKey||'';
+   var hb=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sp1|'+uu.toLocaleLowerCase('tr-TR')+'|'+pp)),id=Array.from(new Uint8Array(hb)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+   var r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/portal/'+id+'?key='+K,{cache:'no-store'});
+   if(r.status===404||r.status===403){er.textContent=cur==='v'?'Telefon ya da şifre hatalı.':'Kullanıcı adı ya da şifre hatalı.';throw 0}
+   if(!r.ok){er.textContent='Bağlantı kurulamadı, tekrar deneyin.';throw 0}
+   var j=await r.json(),F=j.fields||{},role=F.role&&F.role.stringValue,dd={};try{dd=JSON.parse(F.d&&F.d.stringValue||'{}')}catch(x){}
+   if(role!=='b'){er.innerHTML='Bu bilgiler Sınıf Pusulası girişi için. <a href="https://www.sinifpusulasi.com.tr/">Oradan girin</a>.';throw 0}
+   localStorage.setItem('bb-sess',JSON.stringify({id:id,u:uu,par:dd.par?1:0}));location.href='birebir.html'}
+  catch(e){bt.disabled=false;lb.textContent='Giriş yap';if(!er.textContent)er.textContent='Bağlantı kurulamadı, tekrar deneyin.'}};
+ var last='';try{last=localStorage.getItem('bb-lrole')||''}catch(e){}if(last==='o'||last==='v')go(last)}
+new MutationObserver(function(){var d=document.getElementById('spL');if(d){fix(d);bbRole(d)}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 <script src="cloud.js?v=20261205b"></script>
@@ -3499,8 +3534,11 @@ document.addEventListener('click',function(ev){if(!ev.target.closest('.bbmw'))do
   if(a==='simTog'){S.set.bbSim=!bbSimOn();BBSIM=null;BBLEG.cache=null;setTimeout(function(){DT.mo=dtToday().slice(0,7);DT.bbrMo=DT.mo;DT.wk=0},0);BBU.sid=null;BBU.tab='dash';BBU.wk=null;save();bbS();render();toast(S.set.bbSim?'🎬 Sanal koçluk grubu açıldı · 10 öğrenci · 6 Mayıs 2027':'Sanal grup kapatıldı · gerçek öğrencilere dönüldü');return}
   if(a==='demo'){bbDemo();return}
   if(a==='pdfAll'){var d0=bbS().st.find(function(x){return bbTasks(x.id,bbW0(x)).length});if(d0)bbPdf(d0,bbW0(d0));else toast('Bu hafta programı olan öğrenci yok');return}
-  if(a==='stuNew'){openM('<h3>＋ Birebir öğrenci</h3><label>Ad soyad</label><input id="bbNn" maxlength="60" placeholder="Öğrencinin adı soyadı"><div class="g2"><div><label>Sınıf</label><select id="bbNgr">'+['5','6','7','8','9','10','11','12','M'].map(function(g){return '<option value="'+g+'"'+(g==='8'?' selected':'')+'>'+(g==='M'?'Mezun':g)+'</option>'}).join('')+'</select></div><div><label>Hedef lise (isteğe bağlı)</label><input id="bbNhl" maxlength="60"></div></div><div class="acts"><button class="btn y" data-bb="stuAdd" style="flex:1">Ekle</button><button class="btn g" data-a="close">Vazgeç</button></div>');return}
-  if(a==='stuAdd'){var nm=($('bbNn').value||'').trim().replace(/\s+/g,' ');if(!nm){toast('Ad soyad yazın');return}var s={id:'bb'+uid(),name:nm,gr:$('bbNgr').value,hl:($('bbNhl').value||'').trim(),hn:{},cr:Date.now()};B.st.push(s);save();closeM();BBU.sid=s.id;BBU.tab='prog';BBU.wk=null;render();toast('Öğrenci eklendi · şimdi haftalık programını yazın');return}
+  if(a==='stuNew'){BBVR='anne';bbKForm();return}
+  if(a==='uyeRel'&&b.closest('#bbKF')){BBVR=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===b)});return}
+  if(a==='stuAdd'){bbKSave(b);return}
+  if(a==='kCopy'){var s2=bbStu(BBU.sid);if(s2)bbCopy(b.dataset.k==='v'?bbKMsgV(s2,bbAcc(s2).v.find(function(x){return x.vid===b.dataset.vid})):bbMsg(s2),'Giriş bilgileri kopyalandı ✓');return}
+  if(a==='kStu'&&st){b.disabled=true;bbKStu(st).then(function(ok){save();render();if(ok){bbSync(true);bbKDone(st,'o')}});return}
   if(a==='stuDel'&&st){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misiniz? Tekrar dokunun';return}var sid=st.id;if(st.lg)bbLgDel(st);B.st=B.st.filter(function(x){return x.id!==sid});delete B.wk[sid];delete B.log[sid];delete B.dn[sid];delete B.kt[sid];BBU.sid=null;save();render();toast('Öğrenci silindi');return}
   if(!st)return;var sid2=st.id;
   if(a==='msgSend'||a==='msgQ'){var tx=(a==='msgQ'?b.dataset.v:($('bbMt')||{}).value||'').trim();if(!tx)return;var C2=B.ch[sid2]=B.ch[sid2]||[];C2.push({id:uid(),f:'t',t:tx.slice(0,1000),at:Date.now()});st.mr=Date.now();if(a==='msgSend')BBU.draft[sid2]='';save();clearTimeout(bbTm);bbSync();render();setTimeout(function(){var t=$('bbMt');if(t&&a==='msgSend')t.focus()},30);if(!st.lg)toast('Öğrencinin girişi yok · Giriş sekmesinden oluşturun');return}
@@ -4103,6 +4141,46 @@ function bbStuUser(st){if(st.lg&&st.lg.u)return st.lg.u;var used={};try{Object.k
   var base=(ptAscii(st.name.split(' ')[0])||'ogrenci').slice(0,10)+'.bb',u=base,i=2;while(used[u])u=base.replace('.bb',i+++'.bb');return u}
 function bbRelL(r){return {anne:'anne',baba:'baba',diger:'veli'}[r]||'veli'}
 
+/* BB-KAYIT: tek ekranda öğrenci + veli kaydı; kullanıcı adı ve şifreler hemen oluşur */
+function bbKForm(){var G=['5','6','7','8','9','10','11','12','M'];
+  openM('<div id="bbKF"><h3>＋ Yeni öğrenci kaydı</h3><p class="mut bbkin">Kaydedince öğrencinin ve velinin giriş bilgileri hemen oluşur, WhatsApp’tan gönderirsiniz.</p>'+
+  '<div class="bbksec"><span>👤</span>Öğrenci</div><label>Ad soyad</label><input id="bbNn" maxlength="60" placeholder="Öğrencinin adı soyadı" autocomplete="off">'+
+  '<div class="g2"><div><label>Sınıf</label><select id="bbNgr">'+G.map(function(g){return '<option value="'+g+'"'+(g==='8'?' selected':'')+'>'+(g==='M'?'Mezun':g+'. sınıf')+'</option>'}).join('')+'</select></div><div><label>Okulu</label><input id="bbNsc" maxlength="60" placeholder="isteğe bağlı"></div></div>'+
+  '<div class="g2"><div><label>Öğrencinin telefonu</label><input id="bbNsp" inputmode="tel" maxlength="20" placeholder="isteğe bağlı"></div><div><label>Hedef okul</label><input id="bbNhl" maxlength="60" placeholder="isteğe bağlı"></div></div>'+
+  '<div class="bbksec"><span>👪</span>Veli</div><div class="chips bbvr">'+[['anne','Anne'],['baba','Baba'],['diger','Diğer']].map(function(r,i){return '<button class="chip'+(i===0?' on':'')+'" data-bb="uyeRel" data-v="'+r[0]+'">'+r[1]+'</button>'}).join('')+'</div>'+
+  '<div class="g2"><div><label>Velinin adı soyadı</label><input id="bbNvn" maxlength="60" autocomplete="off"></div><div><label>Velinin telefonu</label><input id="bbNvp" inputmode="tel" maxlength="20" placeholder="05xx xxx xx xx"></div></div>'+
+  '<p class="mut bbkin">Veli bu telefon numarası ve oluşacak şifreyle girer. Telefonu boş bırakırsanız veli hesabı açılmaz, sonra Üyelik’ten ekleyebilirsiniz.</p>'+
+  '<div class="bbkerr" id="bbKEr"></div><div class="acts"><button class="btn y" data-bb="stuAdd" style="flex:1">Kaydet ve giriş bilgilerini oluştur</button><button class="btn g" data-a="close">Vazgeç</button></div></div>');
+  setTimeout(function(){var e=$('bbNn');if(e)e.focus()},60)}
+async function bbKStu(st){if(st.demo||st.sim||!ptOn())return false;try{var u=bbStuUser(st),p=ptPass(),id=await window.SPCloud.portalId(u,p);if(st.lg&&st.lg.id&&st.lg.id!==id)bbGone(st.lg.id);st.lg={u:u,p:p,id:id,cr:Date.now()};st.h='';st.rq=0;return true}catch(e){console.warn('öğrenci girişi',e);return false}}
+async function bbKVeli(st,o){if(st.demo||st.sim||!ptOn())return null;var ph=bbPh(o.ph);if(ph.length!==10)return null;var A=bbAcc(st),ex=null;
+  bbS().st.forEach(function(x){if(x.demo||x.sim)return;bbAcc(x).v.forEach(function(y){if(!ex&&y.ph===ph&&y.p&&y.id)ex=y})});/* aynı veli başka öğrencide de kayıtlıysa aynı şifre: tek girişte iki çocuk */
+  try{var p=ex?ex.p:ptPass(),id=ex?ex.id:await window.SPCloud.portalId(ph,p),rel=o.rel||'anne',v=A.v.find(function(x){return x.ph===ph});if(!v){v={vid:'v'+uid()};A.v.push(v)}if(v.id&&v.id!==id&&!ex)bbGone(v.id);
+    Object.assign(v,{name:(o.name||'').slice(0,60)||(rel==='anne'?'Anne':rel==='baba'?'Baba':'Veli'),rel:rel,ph:ph,id:id,p:p,at:Date.now(),cons:0,wa:0});return v}catch(e){console.warn('veli hesabı',e);return null}}
+function bbKMsgV(st,v){if(!v)return '';var nm=(v.name||'').split(' ')[0],fn=st.name.split(' ')[0];return 'Merhaba'+(nm&&!/^(Anne|Baba|Veli)$/.test(v.name)?' '+nm+(v.rel==='anne'?' Hanım':v.rel==='baba'?' Bey':''):'')+',\n'+fn+'’nin BireBir koçluk sayfası hazır. Haftalık programı, görevleri, deneme sonuçlarını buradan takip edebilir, koçla yazışabilirsiniz.\n\n🔗 '+bbUrl()+'\nGirişte “Veliyim”i seçin.\nTelefon: '+bbPhFmt(v.ph)+'\nŞifre: '+v.p+'\n\n'+(S.set.teacher||'')}
+function bbKDone(st,only,vv){var A=bbAcc(st),e=st.lg,v=vv||A.v.filter(function(x){return x.p}).slice(-1)[0],h='';
+  var row=function(l,x){return '<div class="bbkr"><small>'+l+'</small><b>'+esc(x)+'</b></div>'};
+  var card=function(t,rows,msg,ph,k,vid){return '<div class="bbkc"><div class="bbkct">'+t+'</div>'+rows+'<div class="bbkb"><a class="btn wa s" target="_blank" rel="noopener" href="'+bbWaUrl(ph||'',msg)+'">WhatsApp</a><button class="btn g s" data-bb="kCopy" data-k="'+k+'"'+(vid?' data-vid="'+vid+'"':'')+'>Kopyala</button></div></div>'};
+  if(only!=='v'&&e&&e.p)h+=card('👤 Öğrenci · '+esc(st.name),row('Kullanıcı adı',e.u)+row('Şifre',e.p),bbMsg(st),st.sph||'','o');
+  if(only!=='o'&&v&&v.p)h+=card('👪 Veli · '+esc(v.name),row('Telefon',bbPhFmt(v.ph))+row('Şifre',v.p),bbKMsgV(st,v),v.ph,'v',v.vid);
+  if(!h)h='<p class="bbwarn">Giriş bilgileri oluşturulamadı. Hesabınızla giriş yaptığınızdan emin olun; öğrencinin Üyelik sekmesinden tekrar deneyebilirsiniz.</p>';
+  openM('<div id="bbKD"><h3>✅ '+(only?'Giriş bilgileri hazır':esc(st.name)+' kaydedildi')+'</h3><p class="mut bbkin">Giriş sayfası: <b>'+esc(bbUrl().replace(/^https?:\/\//,''))+'</b>. Bu bilgiler öğrencinin Üyelik sekmesinde de durur.</p><div class="bbkcs">'+h+'</div><div class="acts"><button class="btn y" data-a="close" style="flex:1">'+(only?'Tamam':'Programı yazmaya başla')+'</button></div></div>')}
+async function bbKSave(b){var val=function(id){var e=$(id);return e?String(e.value||'').trim().replace(/\s+/g,' '):''},er=$('bbKEr'),nm=val('bbNn'),vp=val('bbNvp'),ph=bbPh(vp);
+  if(!nm){er.textContent='Öğrencinin adını yazın.';$('bbNn').focus();return}if(vp&&ph.length!==10){er.textContent='Velinin telefonunu 05xx xxx xx xx biçiminde yazın.';$('bbNvp').focus();return}
+  var B=bbS(),s={id:'bb'+uid(),name:nm,gr:$('bbNgr').value,sc:val('bbNsc'),hl:val('bbNhl'),sph:bbPh(val('bbNsp')),ph:ph?bbPhFmt(ph):'',hn:{},cr:Date.now()};
+  b.disabled=true;b.textContent='Giriş bilgileri oluşuyor…';B.st.push(s);var on=ptOn()&&!bbSimOn(),ok=false,v=null;
+  if(on){ok=await bbKStu(s);if(ph)v=await bbKVeli(s,{name:val('bbNvn'),ph:ph,rel:BBVR})}
+  save();BBU.sid=s.id;BBU.tab='prog';BBU.wk=null;render();
+  if(on&&(ok||v)){bbSync(true);bbKDone(s)}else{closeM();toast(on?'Öğrenci eklendi · giriş bilgileri oluşturulamadı, Üyelik sekmesinden deneyin':'Öğrenci eklendi · giriş bilgileri için hesabınızla giriş yapın')}}
+(function(){var c=document.createElement('style');c.textContent=
+ '#bbKF .bbkin,#bbKD .bbkin{font-size:12.5px;margin:2px 0 8px}#bbKF .bbksec{display:flex;align-items:center;gap:8px;margin:14px 0 2px;padding-top:12px;border-top:1px solid rgba(48,38,16,.08);font-weight:800;font-size:15px}#bbKF .bbksec:first-of-type{border-top:0;padding-top:0;margin-top:6px}'+
+ '#bbKF .bbvr{margin:6px 0 2px}#bbKF .bbkerr{color:#C0392B;font-weight:700;font-size:13px;min-height:0;margin:6px 0 0}#bbKF .bbkerr:empty{display:none}'+
+ '#bbKD .bbkcs{display:grid;gap:10px;margin:10px 0 4px}#bbKD .bbkc{border:1.5px solid #EBCB6B;background:linear-gradient(135deg,#FFFBEA,#FFF3C9);border-radius:16px;padding:12px 14px}'+
+ '#bbKD .bbkct{font-weight:800;font-size:14.5px;margin-bottom:8px}#bbKD .bbkr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px dashed rgba(120,90,10,.18)}'+
+ '#bbKD .bbkr small{color:#8A6D12;font-weight:700}#bbKD .bbkr b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;letter-spacing:.02em;user-select:all;word-break:break-all;text-align:right}'+
+ '@media(min-width:561px){.bbug3.n2{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
+ '#bbKD .bbkb{display:flex;gap:8px;margin-top:10px}#bbKD .bbkb .btn{flex:1;justify-content:center;text-align:center}';document.head.appendChild(c)})();
+
 /* ---------- davet oluştur / iptal ---------- */
 async function bbInvNew(st,kind,o){o=o||{};if(st.demo){toast('Örnek öğrenci için davet oluşturulmaz');return null}if(!ptOn()){toast('Davet için hesabınızla giriş yapın (bulut eşitleme açık olmalı)');return null}
   var A=bbAcc(st),code='',id='';for(var t=0;t<5;t++){var a=new Uint32Array(1);crypto.getRandomValues(a);code=String(100000+a[0]%900000);if(!A.inv.some(function(i){return i.code===code}))break}
@@ -4130,34 +4208,34 @@ function bbUyeV(st){var A=bbAcc(st),P=bbPerm(st),on=ptOn(),now=Date.now(),h='';
   var invO=A.inv.find(function(i){return !i.vid&&(i.kind==='o'||i.kind==='r')}),invV=A.inv.filter(function(i){return i.kind==='v'}),chip=function(t,c){return '<span class="bbuc '+c+'">'+t+'</span>'};
   /* öğrenci */
   var so='<section class="card bbu1"><div class="bbuh"><h3>Öğrenci hesabı</h3>'+(st.lg&&st.lg.id?chip('Aktif','ok'):invO?chip('Davet bekliyor','wt'):chip('Yok','no'))+'</div>';
-  if(st.lg&&st.lg.id){so+='<div class="bbub"><div><small>Kullanıcı adı</small><b>'+esc(st.lg.u)+'</b></div><div><small>Şifre</small><b>'+(st.lg.p&&!st.lg.self?esc(st.lg.p):'kendisi belirledi')+'</b></div></div><p class="mut bbus">Son kayıt '+bbAgo(bbLast(st.id))+(A.v.some(function(v){return v.cons})?'':' · <span class="lo">veli onayı yok</span>')+'</p>'+
+  if(st.lg&&st.lg.id){so+='<div class="bbub"><div><small>Kullanıcı adı</small><b>'+esc(st.lg.u)+'</b></div><div><small>Şifre</small><b>'+(st.lg.p&&!st.lg.self?esc(st.lg.p):'kendisi belirledi')+'</b></div></div><p class="mut bbus">Son kayıt '+bbAgo(bbLast(st.id))+(A.v.length||A.v.some(function(v){return v.cons})?'':' · <span class="lo">veli hesabı yok</span>')+'</p>'+
     '<div class="bbubt"><button class="btn g s" data-bb="uyeInv" data-k="r">Şifre sıfırlama kodu</button>'+(st.lg.p&&!st.lg.self?'<button class="btn g s" data-bb="lgCopy">Bilgileri kopyala</button>':'')+'<button class="btn g s bad" data-bb="lgDel">Erişimi kapat</button></div>'}
   else if(invO)so+='<p class="mut bbus">Davet kodu <b>'+bbCodeFmt(invO.code)+'</b> · '+bbInvLeft(invO)+'<br>Kullanıcı adı: <b>'+esc(invO.u)+'</b></p><div class="bbubt"><button class="btn g s" data-bb="uyeSel" data-id="'+invO.id+'">Daveti göster</button></div>';
-  else so+='<p class="mut bbus">Öğrenciye 6 haneli bir davet kodu gönderin; kendi şifresini belirleyerek girer.</p><div class="bbubt"><button class="btn y" data-bb="uyeInv" data-k="o"'+(on?'':' disabled')+'>＋ Öğrenci daveti oluştur</button></div>';
+  else so+='<p class="mut bbus">Kullanıcı adı ve şifre hemen oluşur; WhatsApp’tan tek dokunuşla gönderirsiniz.</p><div class="bbubt"><button class="btn y" data-bb="kStu"'+(on?'':' disabled')+'>＋ Kullanıcı adı ve şifre oluştur</button></div>';
   so+='</section>';
   /* veliler */
   var sv='<section class="card bbu1"><div class="bbuh"><h3>Veli hesapları</h3><span class="mut">'+A.v.length+' / 3</span></div>';
-  A.v.forEach(function(v){sv+='<div class="bbuv"><span class="bbav sm">'+esc(ini(v.name||'V'))+'</span><span class="bbcn"><b>'+esc(v.name||'Veli')+' · '+bbRelL(v.rel)+'</b><small>'+esc(bbPhFmt(v.ph))+(v.omr?' · son görülme '+bbAgo(v.omr):'')+'</small></span>'+chip('Aktif','ok')+'<button class="bbux" data-bb="uyeVMenu" data-vid="'+v.vid+'" aria-label="İşlemler">⋯</button></div>'});
+  A.v.forEach(function(v){sv+='<div class="bbuv"><span class="bbav sm">'+esc(ini(v.name||'V'))+'</span><span class="bbcn"><b>'+esc(v.name||'Veli')+' · '+bbRelL(v.rel)+'</b><small>'+esc(bbPhFmt(v.ph))+(v.p?' · şifre <b>'+esc(v.p)+'</b>':'')+(v.omr?' · son görülme '+bbAgo(v.omr):'')+'</small></span>'+chip('Aktif','ok')+'<button class="bbux" data-bb="uyeVMenu" data-vid="'+v.vid+'" aria-label="İşlemler">⋯</button></div>'});
   invV.forEach(function(i){sv+='<button class="bbuv wt" data-bb="uyeSel" data-id="'+i.id+'"><span class="bbav sm">'+esc(ini(i.name||'V'))+'</span><span class="bbcn"><b>'+esc(i.name||'Veli')+' · '+bbRelL(i.rel)+'</b><small>Kod '+bbCodeFmt(i.code)+' · '+bbInvLeft(i)+'</small></span>'+chip(i.exp<now?'Süresi doldu':'Bekliyor','wt')+'</button>'});
-  if(A.v.length+invV.length<3)sv+='<button class="bbuadd" data-bb="uyeVNew"'+(on?'':' disabled')+'>＋ Veli davet et</button>';
+  if(A.v.length+invV.length<3)sv+='<button class="bbuadd" data-bb="uyeVNew"'+(on?'':' disabled')+'>＋ Veli hesabı ekle</button>';
   sv+='</section>';
   /* davet paneli */
   var sel=A.inv.find(function(i){return i.id===BBU.inv})||A.inv[A.inv.length-1],sd;
   if(sel){var who=sel.kind==='v'?(sel.name||'Veli'):sel.kind==='r'?'Şifre sıfırlama':st.name;
     sd='<section class="card bbu1 bbud"><div class="bbuh"><h3>Davet: '+esc(who)+'</h3></div><div id="bbUQr" class="bbuqr" data-l="'+esc(bbInvLink(sel))+'"></div><div class="bbucode">'+bbCodeFmt(sel.code)+'</div>'+(sel.exp<now?'':sel.pub&&sel.chk&&sel.chk!=='ok'?'<div class="bbwarn" style="font-size:12px;text-align:left">⚠ Davet yazıldı ama öğrenci sayfasından okunamıyor: <b>'+esc(sel.chk)+'</b><br>Bu satırı Claude’a gönderin.</div><button class="btn g s" data-bb="uyePub" data-id="'+sel.id+'">Tekrar dene</button>':sel.pub?'<span class="bbuc ok">Yayında ✓ · öğrenci sayfasından doğrulandı</span>':'<button class="btn y s" data-bb="uyePub" data-id="'+sel.id+'">⚠ Yayınlanmadı · Tekrar yayınla</button>')+'<small class="mut" style="font-size:10.5px">kimlik '+sel.id.slice(0,6)+'</small><p class="mut">'+(sel.exp<now?'<b class="lo">Süresi doldu.</b> Yeni kod üretin.':'Kod tek kullanımlık, '+bbInvLeft(sel)+'. Kişi kendi şifresini belirler; şifreyi siz görmezsiniz.')+'</p>'+
      '<div class="bbudb"><a class="btn wa s" target="_blank" rel="noopener" href="'+bbWaUrl(bbInvPh(st,sel),bbInvMsg(st,sel))+'">WhatsApp</a><button class="btn g s" data-bb="uyeCopy" data-id="'+sel.id+'">Kopyala</button><button class="btn g s" data-bb="uyeRenew" data-id="'+sel.id+'">Yeni kod</button><button class="btn g s" data-bb="uyeCancel" data-id="'+sel.id+'">İptal</button></div></section>'}
-  else sd='<section class="card bbu1 bbud"><div class="bbuh"><h3>Davet</h3></div><p class="mut" style="margin:auto 0">Bir davet oluşturduğunuzda 6 haneli kod, karekod ve WhatsApp mesajı burada görünür.</p></section>';
-  h+='<div class="bbug3">'+so+sv+sd+'</div>';
+  else sd='';
+  h+='<div class="bbug3'+(sd?'':' n2')+'">'+so+sv+sd+'</div>';
   /* izinler + mesaj önizleme */
   h+='<div class="bbug2"><section class="card"><div class="bbuh"><h3>Velinin görebilecekleri</h3></div><p class="mut" style="margin:0 0 8px">'+esc(st.name)+'’in velileri için. Değişiklik velinin bir sonraki açılışında yansır.</p><div class="bbup">'+
     BB_PERM.map(function(x){return '<label><input type="checkbox" data-bbi="perm" data-k="'+x[0]+'"'+(P[x[0]]?' checked':'')+'>'+esc(x[1])+'</label>'}).join('')+'<label class="dis"><input type="checkbox" disabled>Öğrenci–koç yazışmaları (her zaman gizli)</label></div></section>'+
-    (sel?'<section class="card bbuwa"><div class="bbuh"><h3>WhatsApp mesajı önizleme</h3></div><div class="bbuwb">'+esc(bbInvMsg(st,sel))+'</div></section>':'<section class="card"><div class="bbuh"><h3>Nasıl çalışır?</h3></div><ol class="bbuol"><li>Davet oluşturun, WhatsApp’tan gönderin.</li><li>Öğrenci/veli bağlantıya dokunur, kendi şifresini belirler, onay verir.</li><li>Uygulamanız açıkken hesap birkaç saniyede bağlanır; kişi hemen girebilir.</li><li>Öğrenci kullanıcı adıyla, veli telefon numarasıyla girer.</li></ol></section>')+'</div>';
+    (sel?'<section class="card bbuwa"><div class="bbuh"><h3>WhatsApp mesajı önizleme</h3></div><div class="bbuwb">'+esc(bbInvMsg(st,sel))+'</div></section>':'<section class="card"><div class="bbuh"><h3>Nasıl çalışır?</h3></div><ol class="bbuol"><li>Öğrenciyi kaydederken kullanıcı adı ve şifreler hemen oluşur.</li><li>WhatsApp düğmesiyle bilgileri öğrenciye ve veliye gönderin.</li><li>birebironline.com.tr giriş ekranında öğrenci “Öğrenci”, veli “Veli” sekmesini seçer.</li><li>Öğrenci kullanıcı adıyla, veli telefon numarasıyla girer.</li></ol></section>')+'</div>';
   h+='<div class="card"><div class="sec">💬 Öğrenciye not</div><p class="mut">Öğrencinin sayfasının en üstünde görünür (program izni açıksa veli de görür).</p><textarea id="bbMsgT" rows="3" maxlength="300" data-bbi="msg" placeholder="ör. Bu hafta hedefimiz 400 soru ve paragraf rutini!">'+esc(st.msg||'')+'</textarea></div>';
   setTimeout(bbUQr,0);return h}
 function bbUQr(){var box=$('bbUQr');if(!box||!window.qrcode)return;try{var q=qrcode(0,'M');q.addData(box.dataset.l);q.make();box.innerHTML=q.createSvgTag({cellSize:3,margin:1,scalable:true})}catch(x){}}
-function bbVForm(st,v){openM('<div id="bbVF"><h3>'+(v?'Veli bilgileri':'＋ Veli davet et')+'</h3><label>Yakınlık</label><div class="chips bbvr">'+[['anne','Anne'],['baba','Baba'],['diger','Diğer']].map(function(r,i){var on=v?v.rel===r[0]:i===0;return '<button class="chip'+(on?' on':'')+'" data-bb="uyeRel" data-v="'+r[0]+'">'+r[1]+'</button>'}).join('')+'</div>'+
+function bbVForm(st,v){openM('<div id="bbVF"><h3>'+(v?'Veli bilgileri':'＋ Veli hesabı ekle')+'</h3><label>Yakınlık</label><div class="chips bbvr">'+[['anne','Anne'],['baba','Baba'],['diger','Diğer']].map(function(r,i){var on=v?v.rel===r[0]:i===0;return '<button class="chip'+(on?' on':'')+'" data-bb="uyeRel" data-v="'+r[0]+'">'+r[1]+'</button>'}).join('')+'</div>'+
   '<label>Ad soyad</label><input id="bbVn" maxlength="60" value="'+esc(v?v.name:'')+'" placeholder="Velinin adı soyadı"><label>Telefon (WhatsApp)</label><input id="bbVp" inputmode="tel" maxlength="20" value="'+esc(v?bbPhFmt(v.ph):(bbAcc(st).v.length?'':st.ph||''))+'" placeholder="05xx xxx xx xx">'+
-  '<p class="mut">Veli bu numara ve kendi belirleyeceği şifreyle girer.</p><div class="acts"><button class="btn y" data-bb="uyeVAdd" style="flex:1">Davet oluştur</button><button class="btn g" data-a="close">Vazgeç</button></div></div>')}
+  '<p class="mut">Veli bu numara ve oluşacak şifreyle hemen girebilir.</p><div class="acts"><button class="btn y" data-bb="uyeVAdd" style="flex:1">Hesabı oluştur</button><button class="btn g" data-a="close">Vazgeç</button></div></div>')}
 
 /* ---------- veriler ---------- */
 function bbPayInfo(st){try{var D=dtS(),f=bbFold(st.name),s=D.students.find(function(x){return x.id===st.dtid})||D.students.find(function(x){return bbFold(x.name)===f});if(!s)return null;var td=dtToday(),m=td.slice(0,7);
@@ -4179,8 +4257,8 @@ function bbDocs(){var b=bbS(),out={},T=S.set.teacherFull||S.set.teacher||'',now=
 /* ---------- gelen davet kabulleri ve veli mesajları ---------- */
 function bbClaim(st,inv,c){var A=bbAcc(st),p=String(c.pid||'');if(!/^[0-9a-f]{64}$/.test(p))return 0;
   if(inv.kind==='o'){if(st.lg&&st.lg.id&&st.lg.id!==p)bbGone(st.lg.id);st.lg={u:inv.u,id:p,cr:Date.now(),self:1}}
-  else if(inv.kind==='v'){var ph=bbPh(c.ph),v=A.v.find(function(x){return ph&&x.ph===ph});if(!v){v={vid:'v'+uid()};A.v.push(v)}if(v.id&&v.id!==p)bbGone(v.id);Object.assign(v,{name:String(c.name||inv.name||'Veli').slice(0,60),rel:inv.rel||v.rel||'diger',ph:ph,id:p,at:Date.now(),cons:c.cons?Date.now():0,wa:c.wa?1:0})}
-  else if(inv.kind==='r'){if(inv.vid){var v2=A.v.find(function(x){return x.vid===inv.vid});if(v2){if(v2.id&&v2.id!==p)bbGone(v2.id);v2.id=p}}else{if(st.lg&&st.lg.id&&st.lg.id!==p)bbGone(st.lg.id);st.lg=Object.assign(st.lg||{u:inv.u},{id:p,self:1});delete st.lg.p}}
+  else if(inv.kind==='v'){var ph=bbPh(c.ph),v=A.v.find(function(x){return ph&&x.ph===ph});if(!v){v={vid:'v'+uid()};A.v.push(v)}if(v.id&&v.id!==p)bbGone(v.id);delete v.p;Object.assign(v,{name:String(c.name||inv.name||'Veli').slice(0,60),rel:inv.rel||v.rel||'diger',ph:ph,id:p,at:Date.now(),cons:c.cons?Date.now():0,wa:c.wa?1:0})}
+  else if(inv.kind==='r'){if(inv.vid){var v2=A.v.find(function(x){return x.vid===inv.vid});if(v2){if(v2.id&&v2.id!==p)bbGone(v2.id);v2.id=p;delete v2.p}}else{if(st.lg&&st.lg.id&&st.lg.id!==p)bbGone(st.lg.id);st.lg=Object.assign(st.lg||{u:inv.u},{id:p,self:1});delete st.lg.p}}
   bbGone(inv.id);A.inv=A.inv.filter(function(x){return x!==inv});if(BBU.inv===inv.id)BBU.inv=null;
   BBNEW.push({sid:st.id,m:{t:(inv.kind==='v'?'👪 '+(c.name||'Veli')+' veli hesabını açtı':inv.kind==='r'?'🔑 Yeni şifre belirlendi':'🎉 '+st.name+' hesabını açtı')}});return 1}
 function bbVMerge(J,v){var b=bbS(),n=0;b.vch=b.vch||{};(J.vm||[]).forEach(function(e){if(!e||!e.id||typeof e.t!=='string'||!e.t.trim())return;var st=bbStu(e.sid);if(!st)return;var vv=bbAcc(st).v.find(function(x){return x.id===v.id})||v;if(!vv.id&&!vv.name)return;var C=b.vch[st.id]=b.vch[st.id]||[];if(C.some(function(z){return z.id===e.id}))return;
@@ -4216,14 +4294,14 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-bb
   if(a==='uyeSel'){BBU.inv=b.dataset.id;bbRender();return}
   if(a==='uyeVNew'){BBVR='anne';bbVForm(st);return}
   if(a==='uyeRel'){BBVR=b.dataset.v;b.parentNode.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===b)});return}
-  if(a==='uyeVAdd'){var nm=($('bbVn').value||'').trim().replace(/\s+/g,' '),ph=bbPh($('bbVp').value);if(!nm){toast('Velinin adını yazın');return}if(ph.length!==10){toast('Telefonu 05xx xxx xx xx biçiminde yazın');return}closeM();bbInvNew(st,'v',{name:nm,ph:ph,rel:BBVR}).then(function(i){if(i)toast('Veli daveti hazır · WhatsApp’tan gönderin')});return}
+  if(a==='uyeVAdd'){var nm=($('bbVn').value||'').trim().replace(/\s+/g,' '),ph=bbPh($('bbVp').value);if(!nm){toast('Velinin adını yazın');return}if(ph.length!==10){toast('Telefonu 05xx xxx xx xx biçiminde yazın');return}if(!ptOn()){toast('Veli hesabı için hesabınızla giriş yapın');return}b.disabled=true;b.textContent='Oluşuyor…';bbKVeli(st,{name:nm,ph:ph,rel:BBVR}).then(function(v){save();render();if(v){bbSync(true);bbKDone(st,'v',v)}else closeM()});return}
   var inv=A.inv.find(function(i){return i.id===b.dataset.id});
   if(a==='uyePub'&&inv){b.disabled=true;b.textContent='Yayınlanıyor…';bbInvPub(st,inv).then(function(ok){if(ok)toast('Davet yayında ✓')});return}
   if(a==='uyeCopy'&&inv){bbCopy(bbInvMsg(st,inv),'Davet mesajı kopyalandı ✓');return}
   if(a==='uyeRenew'&&inv){bbInvNew(st,inv.kind,{vid:inv.vid,name:inv.name,ph:inv.ph,rel:inv.rel}).then(function(i){if(i)toast('Yeni kod üretildi · eski kod artık çalışmaz')});return}
   if(a==='uyeCancel'&&inv){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misiniz?';return}bbGone(inv.id);A.inv=A.inv.filter(function(i){return i!==inv});BBU.inv=null;save();bbRender();bbSync();toast('Davet iptal edildi');return}
   var v=A.v.find(function(x){return x.vid===b.dataset.vid});
-  if(a==='uyeVMenu'&&v){openM('<h3>'+esc(v.name)+' · '+bbRelL(v.rel)+'</h3><p class="mut">'+esc(bbPhFmt(v.ph))+(v.cons?' · onay '+new Date(v.cons).toLocaleDateString('tr-TR'):'')+'</p><div class="acts" style="flex-direction:column;align-items:stretch"><button class="btn y" data-bb="uyeInv" data-k="r" data-vid="'+v.vid+'">🔑 Şifre sıfırlama kodu</button>'+(v.ph?'<a class="btn wa" target="_blank" rel="noopener" href="'+bbWaUrl(v.ph,'Merhaba '+(v.name||'').split(' ')[0]+',\n')+'">💬 WhatsApp’tan yaz</a>':'')+'<button class="btn g" data-bb="uyeVDel" data-vid="'+v.vid+'">Veli hesabını kaldır</button><button class="btn g" data-a="close">Kapat</button></div>');return}
+  if(a==='uyeVMenu'&&v){openM('<h3>'+esc(v.name)+' · '+bbRelL(v.rel)+'</h3><p class="mut">'+esc(bbPhFmt(v.ph))+(v.cons?' · onay '+new Date(v.cons).toLocaleDateString('tr-TR'):'')+'</p><div class="acts" style="flex-direction:column;align-items:stretch">'+(v.p?'<button class="btn y" data-bb="kCopy" data-k="v" data-vid="'+v.vid+'">📋 Giriş bilgilerini kopyala</button>':'')+'<button class="btn '+(v.p?'g':'y')+'" data-bb="uyeInv" data-k="r" data-vid="'+v.vid+'">🔑 Şifre sıfırlama kodu</button>'+(v.ph?'<a class="btn wa" target="_blank" rel="noopener" href="'+bbWaUrl(v.ph,'Merhaba '+(v.name||'').split(' ')[0]+',\n')+'">💬 WhatsApp’tan yaz</a>':'')+'<button class="btn g" data-bb="uyeVDel" data-vid="'+v.vid+'">Veli hesabını kaldır</button><button class="btn g" data-a="close">Kapat</button></div>');return}
   if(a==='uyeVDel'&&v){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Kaldırılsın mı? Tekrar dokunun';return}A.v=A.v.filter(function(x){return x!==v});if(v.id&&!bbS().st.some(function(s){return bbAcc(s).v.some(function(x){return x.id===v.id})}))bbGone(v.id);save();closeM();bbRender();bbSync();toast('Veli hesabı kaldırıldı');return}
   if(a==='uyeInv'&&b.closest('#mb'))closeM();
 });
