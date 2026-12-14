@@ -558,7 +558,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SHEET)close
 window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var g=e.data&&+e.data.kayG;if([5,6,7,8].indexOf(g)>=0&&g!==S.g){S.g=g;S.d='';S.n=40;if(D&&!pool(S.t,S.g).length)S.t='sb';render()}});
 
 /* ---------- başlat ---------- */
-fetch('data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(raw){prep(raw);render()}).catch(function(){$('app').innerHTML='<div class="wrap"><div class="empty">Kaynak Rehberi yüklenemedi.<br>İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div></div>'});
+/* veri: haftalık tarama "kaynak-veri" dalına yazar; site dosyası yedektir. İkisinden yenisi kullanılır. */
+var RAW='https://raw.githubusercontent.com/tanerhocca-dot/birebir/kaynak-veri/data.json';
+function getJ(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return j&&j.kitaplar&&j.okuma?j:null},function(){return null})}
+Promise.all([getJ(RAW+'?t='+Math.floor(Date.now()/6e5)),getJ('data.json')]).then(function(a){var x=a[0],y=a[1],raw=x&&y?((x.olusturma||'')>=(y.olusturma||'')?x:y):(x||y);
+  if(!raw)throw 0;prep(raw);render()}).catch(function(){$('app').innerHTML='<div class="wrap"><div class="empty">Kaynak Rehberi yüklenemedi.<br>İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div></div>'});
 })();
 </script>
 </body>
