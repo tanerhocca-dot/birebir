@@ -2876,8 +2876,8 @@ function bbLig(prev,next){var a=(String(prev).match(/[A-Za-zÇĞİÖŞÜçğıö
   var ww=w('ti');if(BB_LIGW.some(function(x){return ww.indexOf(x)>=0}))return 'ti';
   var v=(bbFold(a).match(/[aeiou]/g)||[]),last=(a.match(/[aeıioöuüAEIİOÖUÜ]/g)||[]).pop();if(!last){var f=(b.match(/[aeıioöuüAEIİOÖUÜ]/)||[])[0];last=f}
   return last&&/[aıouAIOU]/.test(last)?'tı':'ti'}
-async function bbPdfRows(lib,file){var doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,rows=[];
-  for(var p=1;p<=Math.min(doc.numPages,4);p++){var tc=await (await doc.getPage(p)).getTextContent(),L={};tc.items.forEach(function(it){if(!it.str||!it.str.trim())return;var y=Math.round(it.transform[5]/3);(L[y]=L[y]||[]).push({x:it.transform[4],w:it.width||0,s:it.str})});
+async function bbPdfRows(lib,file,mx){var doc=await lib.getDocument({data:await file.arrayBuffer()}).promise,rows=[];
+  for(var p=1;p<=Math.min(doc.numPages,mx||4);p++){var tc=await (await doc.getPage(p)).getTextContent(),L={};tc.items.forEach(function(it){if(!it.str||!it.str.trim())return;var y=Math.round(it.transform[5]/3);(L[y]=L[y]||[]).push({x:it.transform[4],w:it.width||0,s:it.str})});
     Object.keys(L).sort(function(a,b){return b-a}).forEach(function(y){var a=L[y].sort(function(a,b){return a.x-b.x}),m=[];a.forEach(function(i,k){if(i.s.indexOf('\u0000')>=0){var pv=k?a[k-1].s:'',nx=k+1<a.length?a[k+1].s:'';i.s=i.s.replace(/\u0000/g,function(){return bbLig(pv,nx)})}});a.forEach(function(i){var l=m[m.length-1];if(l&&i.x-(l.x+l.w)<2.2&&!/^\d/.test(i.s.trim())===!/^\d/.test(l.s.trim())){l.s+=i.s;l.w=i.x+i.w-l.x}else m.push({x:i.x,w:i.w,s:i.s})});
       m.forEach(function(i){i.s=i.s.trim()});rows.push({t:m.map(function(i){return i.s}).join(' '),it:m})})}
   return rows}
@@ -3376,10 +3376,11 @@ function bbBkFind(sid,id){return (bbS().bk[sid]||[]).find(function(b){return b.i
 function bbBkAutoDone(sid,b){if(b.st==='r'&&b.p&&bbBookRead(b,bbRls(sid))>=b.p){b.st='d';b.done=bbTd();b.at=Date.now();return true}return false}
 /* ---------- analiz ---------- */
 function bbPerFrom(){var p=BBU.per;return p==='1w'?bbW0(bbStu(BBU.sid)):p==='4w'?bbAdd(bbTd(),-27):p==='12w'?bbAdd(bbTd(),-83):'0000'}
-function bbAnV(st){var sid=st.id,from=bbPerFrom(),L=bbLogs(sid).filter(function(l){return l.d>=from}),A=bbAgg(L),td=bbTd();
-  var h='<div class="bbanh">'+chipsBB([['1w','Bu hafta'],['4w','Son 4 hafta'],['12w','Son 12 hafta'],['all','Tümü']],BBU.per,'per')+'<button class="btn g s" data-bb="bbrPdf" data-v="cl">📄 PDF analiz</button></div>';
+function bbAnV(st){var seg='<div class="bbanseg"><button class="'+(BBU.anv==='imp'?'':'on')+'" data-bbim="tab" data-v="">📈 Analiz</button><button class="'+(BBU.anv==='imp'?'on':'')+'" data-bbim="tab" data-v="imp">📥 PDF veri yükle</button></div>';if(BBU.anv==='imp')return seg+bbImV(st);
+  var sid=st.id,from=bbPerFrom(),L=bbLogs(sid).filter(function(l){return l.d>=from}),IM=from==='0000'?bbImLogs(sid):[],A=bbAgg(L.concat(IM)),td=bbTd();
+  var h=seg+'<div class="bbanh">'+chipsBB([['1w','Bu hafta'],['4w','Son 4 hafta'],['12w','Son 12 hafta'],['all','Tümü']],BBU.per,'per')+'<button class="btn g s" data-bb="bbrPdf" data-v="cl">📄 PDF analiz</button></div>';
   var tasks=0,done=0;Object.keys(bbS().wk[sid]||{}).forEach(function(w){if(bbAdd(w,6)<from||w>td)return;bbTasks(sid,w).forEach(function(t){if(bbAdd(w,t.g)>td||bbAdd(w,t.g)<from)return;tasks++;var l=bbTaskLog(bbLogs(sid),t.id);if(l&&l.s==='y')done++;else if(l&&l.s==='e')done+=.5})});
-  h+='<div class="bbkp"><div><b>'+A.q+'</b><small>Çözülen soru</small></div><div><b class="'+(A.q?(bbPct(A.D,A.Y,A.B)<50?'lo':bbPct(A.D,A.Y,A.B)<70?'mi':'hi'):'')+'">'+(A.q?'%'+bbPct(A.D,A.Y,A.B):'—')+'</b><small>Başarı oranı</small></div><div><b>'+(tasks?'%'+Math.round(done/tasks*100):'—')+'</b><small>Görev tamamlama</small></div><div><b>'+(A.dk>=60?Math.floor(A.dk/60)+' sa '+(A.dk%60)+' dk':A.dk+' dk')+'</b><small>Çalışma süresi</small></div></div>';
+  h+='<div class="bbkp"><div><b>'+A.q+'</b><small>Çözülen soru</small></div><div><b class="'+(A.q?(bbPct(A.D,A.Y,A.B)<50?'lo':bbPct(A.D,A.Y,A.B)<70?'mi':'hi'):'')+'">'+(A.q?'%'+bbPct(A.D,A.Y,A.B):'—')+'</b><small>Başarı oranı</small></div><div><b>'+(tasks?'%'+Math.round(done/tasks*100):'—')+'</b><small>Görev tamamlama</small></div><div><b>'+(A.dk>=60?Math.floor(A.dk/60)+' sa '+(A.dk%60)+' dk':A.dk+' dk')+'</b><small>Çalışma süresi</small></div></div>'+(IM.length?'<p class="bbimnote">📥 Başka platformdan aktarılan '+bbAgg(IM).q.toLocaleString("tr-TR")+' soru dahil · günlük ve haftalık grafiklerde yer almaz.</p>':bbImList(sid).length?'<p class="bbimnote">📥 Aktarılan geçmiş veriler yalnız “Tümü” görünümünde sayılır.</p>':'');
   var days=[];for(var i=13;i>=0;i--){var d=bbAdd(td,-i),parts=BBD.d.map(function(x){var v=0;L.forEach(function(l){if(l.d===d&&l.ds===x.k)v+=(+l.D||0)+(+l.Y||0)+(+l.B||0)});return {v:v,c:x.col,t:x.n}}),v=parts.reduce(function(a,p){return a+p.v},0);days.push({l:BBD.gun[bbDow(d)],v:v,parts:parts,on:d===td})}
   h+='<div class="card"><div class="sec">📊 Son 14 gün · günlük soru</div>'+bbBars(days,{lab:'Son 14 gün günlük soru sayısı'})+'<div class="bblg2">'+BBD.d.map(function(d){return '<span><i style="background:'+d.col+'"></i>'+esc(d.s)+'</span>'}).join('')+'</div></div>';
   h+='<div class="card"><div class="sec">📚 Ders ders başarı</div>'+BBD.d.map(function(d){var a=A.d[d.k];return bbHbar(esc(d.n),a?bbPct(a.D,a.Y,a.B):null,a?a.q+' soru · D '+a.D+' · Y '+a.Y+' · B '+a.B:'kayıt yok',d.col)}).join('')+'</div>';
@@ -3391,7 +3392,7 @@ function bbAnV(st){var sid=st.id,from=bbPerFrom(),L=bbLogs(sid).filter(function(
 function chipsBB(items,cur,k){return '<div class="chips">'+items.map(function(i){return '<button class="chip'+(cur===i[0]?' on':'')+'" data-bb="'+k+'" data-v="'+i[0]+'">'+i[1]+'</button>'}).join('')+'</div>'}
 
 /* ---------- konu haritası ---------- */
-function bbKnV(st){var sid=st.id,ds=bbDsAll().some(function(d){return d.k===BBU.ds})?BBU.ds:BBD.d[0].k,kt=bbS().kt[sid]||{},A=bbAgg(bbLogs(sid)),d=bbDers(ds);
+function bbKnV(st){var sid=st.id,ds=bbDsAll().some(function(d){return d.k===BBU.ds})?BBU.ds:BBD.d[0].k,kt=bbS().kt[sid]||{},A=bbAgg(bbLogs(sid).concat(bbImLogs(sid))),d=bbDers(ds);
   var h=chipsBB(bbDsAll().filter(function(x){return x.konu&&x.konu.length}).map(function(x){return [x.k,x.s]}),ds,'kds');
   var done=d.konu.filter(function(k){return kt[ds+'|'+k]===2}).length;
   h+='<div class="card"><div class="sec" style="--dc:'+d.col+'">🧭 '+esc(d.n)+' konu haritası <span class="mut">· '+done+'/'+d.konu.length+' tamam</span></div><div class="bbbar"><i style="width:'+Math.round(done/d.konu.length*100)+'%;background:'+d.col+'"></i></div><p class="mut" style="margin:8px 0">Durumu değiştirmek için dairelere dokunun: ○ başlanmadı · ◐ çalışılıyor · ● tamamlandı. kırmızı düğme konu anlatım videolarını açar.</p>'+
@@ -5376,7 +5377,7 @@ function bbrDoc(bw,meta){var W=1240,H=1754,M=62,F=BBF,D={bw:bw,W:W,H:H,M:M,F:F,p
 
 /* ---------- ortak veri ---------- */
 function bbrData(st,P){var sid=st.id,inP=function(d){return d>=P.f&&d<=P.t};
-  var D=bbDns(sid).filter(function(x){return inP(x.d)}),L=bbLogs(sid).filter(function(l){return inP(l.d)}),A=bbAgg(L);
+  var D=bbDns(sid).filter(function(x){return inP(x.d)}),L=bbLogs(sid).filter(function(l){return inP(l.d)}),A=bbAgg(P.f==='0000-01-01'?L.concat(bbImLogs(sid)):L);
   var tasks=0,done=0,te=0,tn=0,td=bbTd(),W={};Object.keys(bbS().wk[sid]||{}).forEach(function(w){bbTasks(sid,w).forEach(function(t){var day=bbAdd(w,t.g);if(!inP(day)||day>td)return;tasks++;var l=bbTaskLog(bbLogs(sid),t.id),ww=W[w]=W[w]||{w:w,t:0,y:0,e:0,n:0,o:0};ww.t++;if(l&&l.s==='y'){done++;ww.y++}else if(l&&l.s==='e'){done+=.5;te++;ww.e++}else if(l&&l.s==='n'){tn++;ww.n++}else ww.o++})});
   var RL=bbRls(sid).filter(function(l){return inP(l.d)}),pages=RL.reduce(function(a,l){return a+(+l.p||0)},0),days={};L.forEach(function(l){days[l.d]=1});RL.forEach(function(l){days[l.d]=1});
   var BK=bbBooks(sid),fin=BK.filter(function(b){return b.st==='d'&&b.done&&inP(b.done)});
@@ -6472,6 +6473,103 @@ function bbArGo(){var X=BBARX;if(!X)return;var B=bbS(),W=B.wk[X.sid]=B.wk[X.sid]
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-bbar]');if(!b)return;ev.preventDefault();var a=b.dataset.bbar;
   if(a==='open'){var m=b.closest('.bbmenu');if(m)m.hidden=true;bbArOpen()}else if(a==='tog'&&BBARX){var x=BBARX.L[+b.dataset.i];if(x){x.on=!x.on;bbArM()}}else if(a==='all'&&BBARX){var al=BBARX.L.every(function(x){return x.on});BBARX.L.forEach(function(x){x.on=!al});bbArM()}else if(a==='go')bbArGo()});
 /* BB-TEKRAR-END */
+/* BB-AKTAR · başka platformdan PDF ile öğrenci verisi aktarma (Analiz → PDF veri yükle) */
+/* Kayıtlar S.bb.imp[sid] içinde ayrı tutulur: günlük/haftalık grafikleri, ligi ve programı etkilemez; Analiz "Tümü" ve Konular sayfasına eklenir. */
+var BBIM=null;
+function bbImAll(sid){var b=bbS();if(!b.imp||typeof b.imp!=='object'||Array.isArray(b.imp))b.imp={};return b.imp[sid]=Array.isArray(b.imp[sid])?b.imp[sid]:[]}
+function bbImList(sid){return bbImAll(sid).filter(function(x){return !x.x})}
+function bbImLogs(sid){var o=[];bbImList(sid).forEach(function(x){(x.r||[]).forEach(function(r){o.push({d:x.pd||'0000-01-01',ds:r.ds,kn:r.kn||'',D:r.D,Y:r.Y,B:r.B,dk:r.dk||0,im:1})})});return o}
+function bbImSum(x){return (x.r||[]).reduce(function(a,r){a.q+=(+r.D||0)+(+r.Y||0)+(+r.B||0);a.dk+=+r.dk||0;return a},{q:0,dk:0})}
+function bbImTok(s){return bbFold(String(s||'').replace(/[…]|\.\.\.$/g,'').replace(/\([^)]*\)/g,' ')).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(function(w){return w&&['ve','ile','bir','the','of'].indexOf(w)<0})}
+function bbImDur(s){s=String(s||'');var h=(s.match(/(\d+)\s*sa/)||[])[1],m=(s.match(/(\d+)\s*dk/)||[])[1];return (+h||0)*60+(+m||0)}
+function bbImDate(s){var m=String(s||'').match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);return m?m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2):''}
+/* satırlardan ders ve konu tablolarını çıkarır (BaşarıON "Soru Çözüm Dökümü" ve benzer tablolar) */
+function bbImParse(rows){var R={src:'',nm:'',per:'',pd:'',gun:0,ders:[],konu:[]},sec='',ti=-1,RX=/^(.*?)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+((?:\d+\s*sa\s*)?(?:\d+\s*dk)?|—|-)?\s*%\s*(\d+)(?:\s+(\d+))?\s*$/;
+  rows.forEach(function(r,i){var t=r.t,f=bbFold(t);
+    if(!R.pd){var d=bbImDate(t);if(d)R.pd=d}
+    if(!R.src)r.it.forEach(function(x){var hz=x.s.match(/^(.{2,40}?)\s+ile\s+hazırlanmıştır/i);if(hz)R.src=hz[1].trim()});
+    if(ti<0&&/soru\s*cozum|dokum|karne|rapor/.test(f))ti=i;
+    if(/^dersler\b/.test(f)){sec='d';return}if(/^(cozulen\s+)?konular\b/.test(f)||/^cozulen konular/.test(f)){sec='k';return}if(/^bu dokum|hazirlanmistir/.test(f)){sec='';return}
+    var m=t.match(RX);if(!m)return;var nm=r.it.filter(function(x){return !/^[\d%]/.test(x.s)&&!/^(sa|dk)$/i.test(x.s)}).map(function(x){return x.s});
+    /* ad sütunları: sayılardan önceki metin parçaları */
+    var head=[];for(var k=0;k<r.it.length;k++){if(/^\d/.test(r.it[k].s))break;head.push(r.it[k].s)}if(!head.length)head=[m[1]];
+    var D=+m[2],Y=+m[3],B=+m[4],T=+m[5];if(D+Y+B!==T&&D+Y+B>0&&Math.abs(D+Y+B-T)>1)return;
+    var o={D:D,Y:Y,B:B,dk:bbImDur(m[6]),p:+m[7]};
+    if(sec==='d'||(!sec&&head.length===1)){o.n=head.join(' ');if(m[8])o.gun=+m[8];R.ders.push(o)}else{o.k=head[0];o.n=head.slice(1).join(' ');R.konu.push(o)}});
+  /* başlık: ad ve dönem başlık satırından sonraki satırda */
+  var PRX=/^(tüm zamanlar|son \d+ (gün|hafta|ay)|bu (hafta|ay|yıl)|geçen (hafta|ay)|\d{1,2}[.\/]\d{1,2}[.\/]\d{4}\s*[-–]\s*\d.*)$/i;
+  rows.slice(0,Math.max(6,ti+4)).forEach(function(r){r.it.forEach(function(x){var v=x.s.trim();if(!v)return;if(!R.per&&PRX.test(v)){R.per=v;return}
+    if(!R.nm&&!/\d/.test(v)&&v.length<=40&&!PRX.test(v)&&!/kocluk|dokum|rapor|karne|hoca|ozet|soru|analiz|platform|ogrenci/.test(bbFold(v))){var w=v.split(/\s+/);if(w.length>=2&&w.length<=4)R.nm=v}})});
+  rows.forEach(function(r){var m=r.t.match(/(\d+)\s*gün\b/i);if(m&&!R.gun&&/toplam|gün\s+\d+\s*sa|^\d+\s*gün/i.test(r.t))R.gun=+m[1]});
+  /* kısaltılmış ders adlarını (…) DERSLER tablosundan tamamla */
+  R.konu.forEach(function(k){var n=String(k.n||'').replace(/[…]$|\.\.\.$/,'').trim();if(n!==k.n||!R.ders.some(function(d){return d.n===k.n})){var h=R.ders.filter(function(d){return bbFold(d.n).indexOf(bbFold(n))===0})[0];if(h)k.n=h.n}});
+  if(!R.src)R.src='Dış platform';return R}
+/* kaynak ders adı → BireBir dersi */
+function bbImDs(name){var f=bbFold(name).replace(/[^a-z0-9]+/g,' ').trim();if(/kitap/.test(f))return '__kitap';var best='',bl=0;
+  var L=bbDsAll().concat(bbAllD().filter(function(d){return !bbDsAll().some(function(x){return x.k===d.k})}));
+  L.forEach(function(d,i){[d.n,d.s].forEach(function(nm){var g=bbFold(nm).replace(/[^a-z0-9]+/g,' ').trim();if(g.length<3)return;var sc=f===g?1000:(' '+f+' ').indexOf(' '+g+' ')>=0||(' '+g+' ').indexOf(' '+f+' ')>=0?g.length*2-(i>=bbDsAll().length?50:0):0;if(sc>bl){bl=sc;best=d.k}})});
+  return best||name}
+/* kaynak konu adı → BireBir konu adı (yoksa kendi adı) */
+function bbImKn(ds,name){var d=bbDers(ds),K=d.konu||[],a=bbImTok(name);if(!a.length)return name;var best=null,bs=0;
+  var eq=function(x,y){if(x===y)return 1;var n=0;while(n<x.length&&n<y.length&&x[n]===y[n])n++;return n>=4&&(n>=Math.min(x.length,y.length)-3)?1:0};
+  K.forEach(function(k){var b=bbImTok(k);if(!b.length)return;if(a.join(' ')===b.join(' ')){bs=99;best=k;return}var S=a.length<=b.length?a:b,Lg=S===a?b:a,hit=S.filter(function(w){return Lg.some(function(v){return eq(w,v)})}).length,fst=Lg.some(function(v){return eq(S[0],v)});
+    var sc=hit===S.length?2+hit/10-Lg.length/100:(hit/S.length>=.5&&fst&&eq(a[0],b[0]))?1+hit/10:0;if(sc>bs){bs=sc;best=k}});
+  if(best)return best;var t=String(name).replace(/[…]$/,'').trim();return t===t.toLocaleUpperCase('tr-TR')?t.split(' ').map(trTitle).join(' '):t}
+function bbImBuild(P){var dsm={};P.ders.forEach(function(d){dsm[d.n]=bbImDs(d.n)});P.konu.forEach(function(k){if(k.n&&!(k.n in dsm))dsm[k.n]=bbImDs(k.n)});P.dsm=dsm;return P}
+function bbImRows(P){var src=P.konu.length?P.konu:P.ders;return src.map(function(r){var ds=P.dsm[r.n]||r.n,kn=P.konu.length?bbImKn(ds,r.k):'';return {ds:ds,kn:kn,D:r.D,Y:r.Y,B:r.B,dk:r.dk,sd:r.n,sk:r.k||''}})}
+function bbImStuGuess(nm){var f=bbFold(nm).replace(/\s+/g,' ').trim(),L=bbS().st;if(!f)return null;return L.find(function(s){return bbFold(s.name).replace(/\s+/g,' ').trim()===f})||L.find(function(s){var g=bbFold(s.name);return g.split(' ')[0]===f.split(' ')[0]&&g.split(' ').pop()===f.split(' ').pop()})||null}
+async function bbImFile(f){if(!f)return;if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){toast('Lütfen PDF dosyası seçin');return}BBIM={busy:1,fn:f.name};bbRender();
+  try{var rows=await bbPdfRows(await bbPdfLib(),f,30);if(!rows.length){BBIM={err:'Bu PDF’te okunabilir metin yok (taranmış görüntü olabilir). Platformun “PDF indir” ile verdiği dosyayı deneyin.',fn:f.name};bbRender();return}
+    var P=bbImParse(rows);if(!P.ders.length&&!P.konu.length){BBIM={err:'PDF okundu ama içinde ders / konu tablosu (D · Y · B · Toplam) bulunamadı. Bu biçimi tanımak için örnek dosyayı bize iletin.',fn:f.name};bbRender();return}
+    bbImBuild(P);P.fn=f.name;var g=bbImStuGuess(P.nm);P.sid=(g||bbStu(BBU.sid)||bbS().st[0]).id;BBIM={P:P};bbRender()}
+  catch(e){console.warn(e);BBIM={err:'PDF açılamadı. Dosya bozuk ya da şifreli olabilir; internet bağlantınızı da kontrol edin.',fn:f.name};bbRender()}}
+function bbImFmtDk(dk){dk=Math.round(+dk||0);return dk>=60?Math.floor(dk/60)+' sa '+(dk%60?dk%60+' dk':''):dk+' dk'}
+function bbImDsOpts(cur,src){var L=bbDsAll().map(function(d){return [d.k,d.n]}).concat([['__kitap','Kitap okuma']]);if(!L.some(function(o){return o[0]===cur})&&cur!==src&&cur)L.push([cur,bbDers(cur).n]);L.push([src,'Ayrı ders: '+src]);
+  return L.map(function(o){return '<option value="'+bbEsc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+bbEsc(o[1])+'</option>'}).join('')}
+function bbImV(st){var h='',X=BBIM;
+  h+='<div class="card bbim"><div class="sec">📥 PDF veri yükle <span class="mut">· başka platformdan geçmiş soru çözüm verisi</span></div>';
+  if(X&&X.busy)h+='<div class="bbimst"><div class="spin"></div><p>“'+bbEsc(X.fn)+'” okunuyor…</p></div>';
+  else if(X&&X.P)h+=bbImPrev(X.P);
+  else{h+='<p class="mut" style="margin:2px 0 8px">Öğrencinin eski platformdan indirdiğiniz <b>soru çözüm dökümünü</b> (PDF) seçin. Ders ve konu bazında doğru · yanlış · boş · süre bilgileri okunur, önizlemede kontrol edip öğrenciye aktarırsınız.</p>'+
+    '<label class="bbdrop" data-bbimdrop="1"><input type="file" accept="application/pdf,.pdf" id="bbImIn"><b>📄 PDF seç ya da buraya sürükle</b><small>Desteklenen: BaşarıON “Soru Çözüm Dökümü” ve benzeri ders / konu tabloları (D · Y · B · Toplam)</small></label>'+
+    (X&&X.err?'<p class="bbwarn">'+bbEsc(X.err)+'</p>':'')+
+    '<ul class="bbimn"><li>Aktarılan veriler <b>Analiz → Tümü</b>, <b>Konular</b> ve çalışma analizi raporuna eklenir.</li><li>Günlük / haftalık grafikleri, ligi ve programı etkilemez (dökümde gün gün tarih yok).</li><li>Aynı platformun aynı dönem dökümünü tekrar yüklerseniz eskisinin yerine geçer; veri iki kez sayılmaz.</li></ul>'}
+  h+='</div>';
+  var L=bbImList(st.id);if(L.length){h+='<div class="card"><div class="sec">🗂 '+bbEsc(st.name)+' · aktarılan veriler</div>'+L.slice().reverse().map(function(x){var s=bbImSum(x);return '<div class="bbimr"><span class="bbcn"><b>'+bbEsc(x.src||'Dış platform')+' · '+bbEsc(x.per||'Döküm')+'</b><small>'+s.q.toLocaleString('tr-TR')+' soru · '+bbImFmtDk(s.dk)+' · '+(x.r||[]).length+' satır'+(x.pd?' · '+fd(x.pd,{day:'numeric',month:'short',year:'numeric'}):'')+' · '+bbEsc(x.fn||'')+'</small></span><button class="btn g s" data-bbim="del" data-id="'+x.id+'">Sil</button></div>'}).join('')+'</div>'}
+  return h}
+function bbImPrev(P){var R=bbImRows(P),q=R.reduce(function(a,r){return a+r.D+r.Y+r.B},0),D=R.reduce(function(a,r){return a+r.D},0),dk=R.reduce(function(a,r){return a+(+r.dk||0)},0),st=bbStu(P.sid);
+  var nmOk=!P.nm||bbFold(P.nm).replace(/\s+/g,' ').trim()===bbFold(st?st.name:'').replace(/\s+/g,' ').trim(),dup=bbImList(P.sid).filter(function(x){return x.src===P.src&&bbFold(x.per)===bbFold(P.per)});
+  var h='<div class="bbpdfb'+(nmOk?'':' warn')+'"><b>📄 '+bbEsc(P.src)+' dökümü okundu'+(P.per?' · '+bbEsc(P.per):'')+'</b><small>'+(P.nm?'PDF’teki öğrenci: '+bbEsc(P.nm)+' · ':'')+(P.pd?'Tarih: '+fd(P.pd,{day:'numeric',month:'long',year:'numeric'})+' · ':'')+P.ders.length+' ders · '+P.konu.length+' konu'+(nmOk?'':'<br><b>PDF’teki isim seçili öğrenciyle eşleşmiyor. Doğru öğrenciyi seçin'+(bbImStuGuess(P.nm)?'':'; öğrenci BireBir’de yoksa önce “Öğrenci ekle” ile kaydedin')+'.</b>')+'</small></div>';
+  h+='<div class="g2"><div><label>Aktarılacak öğrenci</label><select id="bbImSt">'+bbS().st.map(function(s){return '<option value="'+s.id+'"'+(s.id===P.sid?' selected':'')+'>'+bbEsc(s.name)+'</option>'}).join('')+'</select></div><div><label>Kaynak</label><input id="bbImSrc" maxlength="40" value="'+bbEsc(P.src)+'"></div></div>';
+  h+='<div class="bbkp bbimk"><div><b>'+q.toLocaleString('tr-TR')+'</b><small>Soru</small></div><div><b>%'+(q?Math.round(D/q*100):0)+'</b><small>Başarı</small></div><div><b>'+bbImFmtDk(dk)+'</b><small>Süre</small></div><div><b>'+(P.gun||'—')+'</b><small>Gün</small></div></div>';
+  h+='<div class="sec" style="margin-top:10px">Ders eşleştirme</div><div class="bbtw"><table class="bbtbl bbimt"><thead><tr><th>PDF’teki ders</th><th>Soru</th><th>BireBir dersi</th></tr></thead><tbody>'+Object.keys(P.dsm).map(function(n){var q2=(P.konu.length?P.konu:P.ders).filter(function(r){return r.n===n}).reduce(function(a,r){return a+r.D+r.Y+r.B},0);return '<tr><td><b>'+bbEsc(n)+'</b></td><td>'+q2.toLocaleString('tr-TR')+'</td><td><select data-bbimds="'+bbEsc(n)+'">'+bbImDsOpts(P.dsm[n],n)+'</select></td></tr>'}).join('')+'</tbody></table></div>';
+  if(P.konu.length)h+='<div class="sec" style="margin-top:10px">Konular <span class="mut">· '+R.filter(function(r){return (bbDers(r.ds).konu||[]).indexOf(r.kn)>=0}).length+'/'+R.length+' BireBir konusuyla eşleşti</span></div><div class="bbtw bbimkt"><table class="bbtbl bbimt"><thead><tr><th>PDF’teki konu</th><th>BireBir’de</th><th>D</th><th>Y</th><th>B</th><th>Süre</th></tr></thead><tbody>'+R.map(function(r){var ok=(bbDers(r.ds).konu||[]).indexOf(r.kn)>=0;return '<tr><td>'+bbEsc(r.sk)+'<small>'+bbEsc(r.sd)+'</small></td><td>'+(ok?'<span class="bbimok">✓</span> ':'<span class="bbimnw" title="BireBir konu listesinde yok; bu adla eklenir">＋</span> ')+bbEsc(r.kn)+'<small>'+bbEsc(bbDers(r.ds).n)+'</small></td><td>'+r.D+'</td><td>'+r.Y+'</td><td>'+r.B+'</td><td>'+bbImFmtDk(r.dk)+'</td></tr>'}).join('')+'</tbody></table></div>';
+  if(dup.length)h+='<p class="bbwarn">Bu öğrenciye aynı kaynaktan “'+bbEsc(P.per||'aynı dönem')+'” dökümü daha önce aktarılmış. Aktarınca eskisinin yerine geçer.</p>';
+  h+='<div class="acts"><button class="btn y" data-bbim="save" style="flex:1">✓ '+bbEsc(st?st.name:'Öğrenci')+'’e aktar</button><button class="btn g" data-bbim="cancel">Vazgeç</button></div>';
+  return h}
+function bbImSave(){var X=BBIM;if(!X||!X.P)return;var P=X.P,sid=P.sid,st=bbStu(sid);if(!st)return;var B=bbS(),A=bbImAll(sid),snap=JSON.stringify(A),src=($('bbImSrc')&&$('bbImSrc').value.trim())||P.src;
+  var rep=0;A.forEach(function(x){if(!x.x&&x.src===src&&bbFold(x.per)===bbFold(P.per)){x.x=1;x.at=Date.now();rep++}});
+  A.push({id:uid(),src:src.slice(0,40),per:String(P.per||'').slice(0,40),nm:String(P.nm||'').slice(0,60),pd:P.pd||bbTd(),gun:P.gun||0,fn:String(P.fn||'').slice(0,80),r:bbImRows(P).map(function(r){return {ds:String(r.ds).slice(0,60),kn:String(r.kn).slice(0,80),D:r.D,Y:r.Y,B:r.B,dk:r.dk,sd:String(r.sd).slice(0,60),sk:String(r.sk).slice(0,80)}}),at:Date.now()});
+  BBIM=null;BBU.sid=sid;save();bbRender();var q=bbImSum(A[A.length-1]).q;toast(q.toLocaleString('tr-TR')+' soru '+st.name+'’e aktarıldı'+(rep?' (eskisinin yerine)':''),function(){B.imp[sid]=JSON.parse(snap);save();bbRender()})}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-bbim]');if(!b)return;ev.preventDefault();var a=b.dataset.bbim;
+  if(a==='tab'){BBU.anv=b.dataset.v==='imp'?'imp':'';bbRender();return}
+  if(a==='cancel'){BBIM=null;bbRender();return}
+  if(a==='save'){bbImSave();return}
+  if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misiniz?';return}var sid=BBU.sid,A=bbImAll(sid),snap=JSON.stringify(A),x=A.find(function(z){return z.id===b.dataset.id});if(x){x.x=1;x.at=Date.now();save();bbRender();toast('Aktarılan veri silindi',function(){bbS().imp[sid]=JSON.parse(snap);save();bbRender()})}return}});
+document.addEventListener('change',function(ev){var t=ev.target;if(t.id==='bbImIn'){bbImFile(t.files[0]);return}
+  if(!BBIM||!BBIM.P)return;if(t.id==='bbImSt'){BBIM.P.sid=t.value;bbRender();return}if(t.id==='bbImSrc'){BBIM.P.src=t.value.trim()||BBIM.P.src;return}
+  if(t.dataset&&t.dataset.bbimds!=null){BBIM.P.dsm[t.dataset.bbimds]=t.value;bbRender()}});
+document.addEventListener('dragover',function(ev){var z=ev.target.closest&&ev.target.closest('[data-bbimdrop]');if(z){ev.preventDefault();z.classList.add('ov')}});
+document.addEventListener('dragleave',function(ev){var z=ev.target.closest&&ev.target.closest('[data-bbimdrop]');if(z)z.classList.remove('ov')});
+document.addEventListener('drop',function(ev){var z=ev.target.closest&&ev.target.closest('[data-bbimdrop]');if(!z)return;ev.preventDefault();var f=ev.dataTransfer&&ev.dataTransfer.files[0];if(f)bbImFile(f)});
+(function(){var c=document.createElement('style');c.textContent=
+ '.bbanseg{display:flex;gap:6px;margin:0 0 10px}.bbanseg button{flex:0 0 auto;border:1.5px solid var(--bd);background:var(--card);border-radius:12px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:900;color:var(--mut);cursor:pointer}.bbanseg button.on{border-color:#C9A227;color:var(--tx);background:rgba(201,162,39,.12)}'+
+ '.bbimst{text-align:center;padding:24px 0}.bbimn{margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--mut);font-weight:700;line-height:1.6}.bbdrop.ov{background:rgba(201,162,39,.18)}'+
+ '.bbimr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F1F4F9}.bbimr:first-of-type{border-top:0}.bbimr .bbcn{flex:1;min-width:0}.bbimr small{display:block;color:var(--mut);font-weight:700;font-size:12px;overflow:hidden;text-overflow:ellipsis}'+
+ '.bbimt td small{display:block;color:var(--mut);font-size:11px;font-weight:700}.bbimt select{margin:0;padding:6px 8px;min-width:160px}.bbimkt{max-height:360px;overflow:auto}.bbimok{color:#1F8A5B;font-weight:900}.bbimnw{color:#C98A1B;font-weight:900}.bbimk{margin-top:8px}'+
+ '.bbimnote{font-size:12px;color:var(--mut);font-weight:700;margin:-4px 0 10px}';
+ document.head.appendChild(c)})();
+/* BB-AKTAR-END */
 /* BIREBIR-END */
 
 /* ---- Lig: silme / geri yükleme + lider kutlaması ---- */
