@@ -32,7 +32,7 @@ button,input,textarea{font:inherit;color:inherit}
 <body>
 <div class="wr" id="app"><div class="cd msg"><p class="mut">Yükleniyor…</p></div></div>
 <script src="config.js"></script>
-<script src="rehber/anket.js?v=20261215a"></script>
+<script src="rehber/anket.js?v=20261215b"></script>
 <script>
 /* Ayrılış anketi sayfası: koç bağlantıyı WhatsApp'tan gönderir: anket.html#t=<anahtar>&a=v|o&k=<koç adı>
    Cevap Firestore REST ile bbreq/<anahtar> belgesine {j:{ank:{a,c,bt}},at} olarak yazılır; koç uygulaması bbPull ile alır. */
@@ -40,7 +40,7 @@ button,input,textarea{font:inherit;color:inherit}
 var R=window.RHANKET,app=document.getElementById('app'),CFG=window.SP_FIREBASE||{},P=CFG.projectId||'sinif-pusulasi',K=CFG.apiKey||'';
 var API='https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/';
 var q={};String(location.hash||'').replace(/^#/,'').split('&').forEach(function(p){var i=p.indexOf('=');if(i>0){try{q[p.slice(0,i)]=decodeURIComponent(p.slice(i+1).replace(/\+/g,' '))}catch(e){}}});
-var T=/^[a-z0-9]{16,40}$/.test(q.t||'')?q.t:'',X=R&&R.anket(q.a),koc=String(q.k||'').slice(0,60),esc=R?R.esc:String;
+var T=/^[0-9a-f]{64}$/.test(q.t||'')?q.t:'',X=R&&R.anket(q.a),koc=String(q.k||'').slice(0,60),esc=R?R.esc:String;
 var SK='bb-ank-'+T,c={};
 function msg(ic,t,s){app.innerHTML=head()+'<div class="cd msg"><div class="i">'+ic+'</div><h1>'+esc(t)+'</h1><p class="mut">'+s+'</p></div>'}
 function head(){return '<div class="hd"><img src="icons/birebir-128.png" alt=""><div><b>'+(X?esc(X.ad):'BireBir')+'</b><small>BireBir koçluk'+(koc?' · '+esc(koc):'')+'</small></div></div>'}
@@ -56,6 +56,7 @@ go.addEventListener('click',async function(){var o=R.temizle(X,c);er.style.displ
   if(!R.dolu(X,o)){er.textContent='Lütfen en az bir soruyu cevaplayın.';er.style.display='block';return}
   go.disabled=true;go.textContent='Gönderiliyor…';var at=Date.now(),j=JSON.stringify({ank:{a:X.id,c:o,bt:new Date().toISOString().slice(0,10)},at:at});
   try{var r=await fetch(API+'bbreq/'+T+'?key='+encodeURIComponent(K),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{j:{stringValue:j},at:{integerValue:String(at)}}})});
+    if(r.status===403||r.status===404){go.disabled=false;go.textContent='📨 Gönder';er.textContent='Bu anket bağlantısı artık geçerli değil (daha önce cevaplanmış ya da iptal edilmiş olabilir). Lütfen koçunuzdan yeni bir bağlantı isteyin.';er.style.display='block';return}
     if(!r.ok)throw new Error('HTTP '+r.status);
     try{localStorage.setItem(SK+'-ok','1');localStorage.removeItem(SK)}catch(e){}
     scrollTo(0,0);msg('💛','Teşekkür ederiz!',(X.id==='v'?'Görüş ve önerileriniz koçunuza iletildi. Size ve çocuğunuza başarılar dileriz.':'Görüşlerin koçuna iletildi. Sana başarılar dileriz!'))}

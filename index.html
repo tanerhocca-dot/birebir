@@ -6141,7 +6141,8 @@ function rhMerge(sid,J){var x=J&&J.rh;if(!x||typeof x!=='object')return 0;var n=
    Cevap bbreq/<anahtar> belgesine gelir; bbPull (bbUyePull sarmalandı) alır, S.bb.rh.ay[sid]=[{id,a,d,at,c,bt}] içine yazar, belgeyi siler (bbGone). */
 function rhAk(){return window.RHANKET||null}
 function rhAy(sid){return rhArr('ay',sid)}
-function rhAyTok(){var a=new Uint8Array(16),s='';try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<16;i++)a[i]=Math.random()*256|0}for(var j=0;j<16;j++)s+=('0'+a[j].toString(36)).slice(-2);return s.replace(/[^a-z0-9]/g,'x').slice(0,24)}
+function rhAyTok(){var a=new Uint8Array(32),s='';crypto.getRandomValues(a);for(var j=0;j<32;j++)s+=('0'+a[j].toString(16)).slice(-2);return s}
+function rhAyOk(r){return /^[0-9a-f]{64}$/.test(r&&r.id||'')}
 function rhAyBase(){return ptUrl().replace(/[^\/]*$/,'')+'anket.html'}
 function rhAyLink(r){var k=S.set.teacherFull||S.set.teacher||'';return rhAyBase()+'#t='+r.id+'&a='+r.a+(k?'&k='+encodeURIComponent(k):'')}
 function rhAyCur(sid,a){var L=rhAy(sid).filter(function(r){return r.a===a});return L[L.length-1]||null}
@@ -6151,23 +6152,25 @@ function rhAyMsg(st,r){var k=S.set.teacherFull||S.set.teacher||'',ad=String(st.n
    :'Merhaba '+ad+',\nBirlikte çalıştığımız süre için teşekkürler! Koçluğu daha iyi hâle getirmek için senin fikrin çok önemli. 3 dakikalık şu anketi doldurur musun? Açık açık yazabilirsin:\n'+u+'\n\n'+(k?k:'')}
 function rhAyTb(sid){var L=rhAy(sid),d=L.filter(function(r){return r.bt}).length,w=L.length-d;return L.length?(d?d+' cevap':'')+(d&&w?' · ':'')+(w?w+' bekliyor':''):'Gönderilmedi'}
 function rhAyV(st){var K=rhAk();if(!K)return '<div class="card"><p>Anket kütüphanesi yüklenemedi; sayfayı yenileyin.</p></div>';K.css();
-  var h='<div class="card rhsec"><p class="mut rhint">Koçluktan ayrılan öğrencinin velisine ve kendisine ayrı anket gönderin. Ayrılma nedenleri, memnuniyet, tavsiye puanı, şikâyet ve öneriler sorulur. Bağlantı WhatsApp’tan gider, giriş gerektirmez; cevaplar buraya gelir. <b>Öğrenciyi silmeden önce cevapları bekleyin</b>, çünkü öğrenci silinince cevaplar da silinir.</p></div><div class="rhays">';
+  var h='<div class="card rhsec"><p class="mut rhint">Koçluktan ayrılan öğrencinin velisine ve kendisine ayrı anket gönderin. Ayrılma nedenleri, memnuniyet, tavsiye puanı, şikâyet ve öneriler sorulur. Bağlantı WhatsApp’tan gider, giriş gerektirmez; cevaplar buraya gelir. <b>Öğrenciyi silmeden önce cevapları bekleyin</b>, çünkü öğrenci silinince cevaplar da silinir.</p>'+(st.demo?'<p class="bbwarn">Örnek öğrenci için anket gönderilmez.</p>':!ptOn()?'<p class="bbwarn">Anket göndermek için hesabınızla giriş yapın (bulut eşitleme açık olmalı).</p>':'')+'</div><div class="rhays">';
   ['v','o'].forEach(function(a){var X=K.anket(a),r=rhAyCur(st.id,a),ph=a==='v'?st.ph:st.sph;
+    if(r&&!r.bt&&!rhAyOk(r))r=null;
     h+='<div class="card rhay'+(r&&r.bt?' rhayd':'')+'"><div class="rhetH"><span class="rheti">'+X.ic+'</span><div style="flex:1;min-width:0"><b>'+esc(X.ad)+'</b><small class="mut">'+(r?(r.bt?'✅ Cevaplandı · '+rhDt(r.bt):'⏳ Gönderildi · '+rhDt(r.d)+' · cevap bekleniyor'):X.bol.length+' soru · '+esc(X.sure))+'</small></div></div>';
     if(r&&r.bt)h+='<div class="rhayr">'+K.sonucHtml(X,r.c||{})+'</div><div class="rholb"><button class="btn g s" data-rh="ayPdf" data-id="'+r.id+'">📄 PDF</button><button class="btn g s" data-rh="ayDel" data-id="'+r.id+'">🗑 Sil</button></div>';
     else h+='<div class="rholb"><button class="btn y s" data-rh="ayWa" data-v="'+a+'">💬 WhatsApp’la gönder</button><button class="btn g s" data-rh="ayCp" data-v="'+a+'">🔗 Bağlantıyı kopyala</button>'+(r?'<button class="btn g s" data-rh="ayChk">🔄 Cevabı kontrol et</button><button class="btn g s" data-rh="ayDel" data-id="'+r.id+'">✕ İptal</button>':'')+'</div>'+(!ph?'<p class="mut" style="font-size:12px;margin:6px 0 0">'+(a==='v'?'Veli':'Öğrenci')+' telefonu kayıtlı değil; WhatsApp’ta kişiyi siz seçersiniz.</p>':'');
     h+='</div>'});
   return h+'</div>'}
-function rhAyGo(st,a,how){var r=rhAyCur(st.id,a);if(!r||r.bt)r=rhAyNew(st,a);var t=rhAyMsg(st,r);
+function rhAyGo(st,a,how){if(st.demo){toast('Örnek öğrenci için anket gönderilmez');return}if(!ptOn()){toast('Anket için hesabınızla giriş yapın (bulut eşitleme açık olmalı)');return}var r=rhAyCur(st.id,a);if(r&&!r.bt&&!rhAyOk(r)){var AY=rhAy(st.id);AY.splice(AY.indexOf(r),1);r=null}if(!r||r.bt)r=rhAyNew(st,a);bbSync();var t=rhAyMsg(st,r);
   if(how==='wa'){window.open(bbWaUrl(a==='v'?st.ph:st.sph,t),'_blank');toast('📤 Anket bağlantısı hazırlandı')}else bbCopy(t,'🔗 Mesaj ve bağlantı kopyalandı')
   bbRender0()}
 /* bulut: gelen cevapları al */
 async function rhAyPull(db){var K=rhAk(),n=0;if(!K)return 0;var R=bbRh();
-  for(var sid of Object.keys(R.ay||{})){var st=bbStu(sid);if(!st)continue;for(var r of rhAy(sid)){if(r.bt||!r.id)continue;try{var d=await db.collection('bbreq').doc(r.id).get();if(!d.exists)continue;var x=d.data();if(!x||!x.j)continue;var J=JSON.parse(x.j),A=J&&J.ank;if(!A||A.a!==r.a)continue;
+  for(var sid of Object.keys(R.ay||{})){var st=bbStu(sid);if(!st)continue;for(var r of rhAy(sid)){if(r.bt||!rhAyOk(r))continue;try{var d=await db.collection('bbreq').doc(r.id).get();if(!d.exists)continue;var x=d.data();if(!x||!x.j)continue;var J=JSON.parse(x.j),A=J&&J.ank;if(!A||A.a!==r.a)continue;
     var X=K.anket(r.a);r.c=K.temizle(X,A.c);r.bt=/^\d{4}-\d\d-\d\d$/.test(A.bt||'')?A.bt:bbTd();r.rt=Date.now();bbGone(r.id);n++;
     BBNEW.push({sid:sid,m:{t:'📮 '+(r.a==='v'?'Veli':st.name)+' ayrılış anketini cevapladı'+(r.c.sik?' · şikâyet var':'')}})}catch(e){}}}
   return n}
 var rhAyUP=bbUyePull;bbUyePull=async function(db){var n=await rhAyUP(db);try{n+=await rhAyPull(db)}catch(e){}return n};
+var rhAyBD=bbDocs;bbDocs=function(){var o=rhAyBD(),R=bbS().rh,T=S.set.teacherFull||S.set.teacher||'';if(R&&R.ay)Object.keys(R.ay).forEach(function(sid){var st=bbStu(sid);if(!st||st.demo||st.sim)return;(R.ay[sid]||[]).forEach(function(r){if(!r.bt&&rhAyOk(r))o[r.id]={bb:1,ank:1,a:r.a,teacher:T}})});return o};
 var rhAyHA=bbHasAcc;bbHasAcc=function(){if(rhAyHA())return true;var R=bbS().rh;return !!(R&&R.ay&&Object.keys(R.ay).some(function(k){return (R.ay[k]||[]).some(function(r){return !r.bt})}))};
 function rhAyPdf(st,r){var K=rhAk(),L=rhL(),X=K&&K.anket(r.a);if(!X||!L)return;var B=[];K.satirlar(X,r.c||{}).forEach(function(x){B.push({t:'p',k:1,s:x[0]},{t:'p',s:String(x[1]),ic:20})});
   var q=X.bol.filter(function(z){return z.tur==='likert'})[0],M=(r.c||{})[q.k]||{};if(Object.keys(M).length)B.push({t:'h',s:q.s},{t:'cubuklar',satirlar:q.mad.map(function(m,i){var v=M[i]||0;return {l:m,v:v*20,renk:v>=4?'#2E9E6A':v>=3?'#E0A526':'#D9534F',e:v?q.sec[v-1][1]:'—'}})});
@@ -7154,7 +7157,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='fsn
  function obs(){var n=document.getElementById('nav');if(!n){setTimeout(obs,400);return}new MutationObserver(f).observe(n,{childList:true,subtree:true,characterData:true});fit()}obs();setTimeout(fit,800);setTimeout(fit,2000);try{document.fonts.ready.then(fit)}catch(e){}})();</script>
 <script src="kaynak/embed.js?v=20261211b"></script>
 <script src="rehber/olcekler.js?v=20261213a"></script>
-<script src="rehber/anket.js?v=20261215a"></script>
+<script src="rehber/anket.js?v=20261215b"></script>
 <script src="oyun.js?v=20261212b"></script>
 <script src="mobile.js?v=20261206a"></script>
 <script>/* ana ekrana ekle: uygulama simgesi ve kurulum için service worker her açılışta kaydedilir */
