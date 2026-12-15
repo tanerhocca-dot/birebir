@@ -5864,7 +5864,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-bb
                     on:{sid:'YYYY-AA-GG'} }                  (hassas araçlar için veli onayı tarihi)
    Öğrenci portalı: portal belgesine rh:{as,et,al} eklenir; öğrenci cevapları bbreq J.rh = {as:{id:{c,bt,at}}, et:{id:{ok,n,at}}} ile gelir. */
 var RHU={v:'tn',tm:'',fill:null,rap:null,yzb:{},yzx:{}};
-function bbRh(){var b=bbS();if(!b.rh||typeof b.rh!=='object')b.rh={};['pf','gl','nt','et','as','es','rp','on'].forEach(function(k){if(!b.rh[k]||typeof b.rh[k]!=='object'||Array.isArray(b.rh[k]))b.rh[k]={}});return b.rh}
+function bbRh(){var b=bbS();if(!b.rh||typeof b.rh!=='object')b.rh={};['pf','gl','nt','et','as','es','rp','on','ay'].forEach(function(k){if(!b.rh[k]||typeof b.rh[k]!=='object'||Array.isArray(b.rh[k]))b.rh[k]={}});return b.rh}
 function rhL(){return window.RHLIB||null}
 function rhLise(st){var g=String(st&&st.gr||'8');return g==='M'||+g>=9}
 function rhPf(sid){return bbRh().pf[sid]||null}
@@ -5904,8 +5904,8 @@ function bbRhV(st){var sid=st.id,v=RHU.v,p=rhPf(sid),G=rhGl(sid),N=rhNt(sid),E=r
   var gOpen=G.filter(function(g){return !g.ok}).length,eDone=et.filter(function(e){return E[e.id]}).length,aDone=A.filter(rhDone).length,aWait=A.length-aDone;
   var tb=function(k,ic,lab,sub){return '<button class="rhtb'+(v===k?' on':'')+'" data-rh="v" data-v="'+k+'"><span>'+ic+'</span><b>'+lab+'</b><small>'+sub+'</small></button>'};
   var h='<div class="rhw"><div class="card rhhd"><div class="rhhl"><span class="rhk">REHBERLİK</span><p class="rht">🫶 '+esc(st.name)+'</p><small class="mut">'+esc(bbGrLab(st.gr||'8'))+(p&&p.meslek?' · Hayali: '+esc(p.meslek):'')+'</small></div><button class="btn y s" data-rh="rap">📄 Veli raporu</button></div>'+
-   '<div class="rhtbs">'+tb('tn','🧭','Tanıma',p?'%'+rhFill(st)+' dolu':'Doldurulmadı')+tb('ol','📋','Ölçekler',A.length?aDone+' sonuç'+(aWait?' · '+aWait+' bekliyor':''):'Uygulanmadı')+tb('gl','🎯','Hedefler',G.length?gOpen+' açık · '+(G.length-gOpen)+' tamam':'Hedef yok')+tb('nt','💬','Görüşmeler',N.length?N.length+' not':'Not yok')+tb('et','📘','Etkinlikler',eDone+' / '+et.length+' yapıldı')+'</div>';
-  h+=v==='ol'?rhOlV(st):v==='gl'?rhGlV(st):v==='nt'?rhNtV(st):v==='et'?rhEtV(st):rhTnV(st);
+   '<div class="rhtbs">'+tb('tn','🧭','Tanıma',p?'%'+rhFill(st)+' dolu':'Doldurulmadı')+tb('ol','📋','Ölçekler',A.length?aDone+' sonuç'+(aWait?' · '+aWait+' bekliyor':''):'Uygulanmadı')+tb('gl','🎯','Hedefler',G.length?gOpen+' açık · '+(G.length-gOpen)+' tamam':'Hedef yok')+tb('nt','💬','Görüşmeler',N.length?N.length+' not':'Not yok')+tb('et','📘','Etkinlikler',eDone+' / '+et.length+' yapıldı')+tb('ay','📮','Ayrılış anketi',rhAyTb(sid))+'</div>';
+  h+=v==='ay'?rhAyV(st):v==='ol'?rhOlV(st):v==='gl'?rhGlV(st):v==='nt'?rhNtV(st):v==='et'?rhEtV(st):rhTnV(st);
   return h+'</div>'}
 function rhTnV(st){var p=rhPf(st.id)||{},Q=rhQ(st);
   var h='<div class="card rhsec"><p class="mut rhint">Öğrencinizi tanıdıkça doldurun; bilmediğinizi boş geçin. Seçimler hemen kaydedilir. Yapay zekâ program asistanı bu profili dikkate alır.</p><div class="rhq">';
@@ -6040,6 +6040,10 @@ document.addEventListener('click',function(ev){var L=rhL();
   if(a==='onayGo'){bbRh().on[sid]=bbTd();save();closeM();var o2=L.olcek(v);if(o2){if(b.dataset.k==='send')rhSend(st,o2);else rhFillOpen(st,o2)}return}
   if(a==='olSend'){var o3=L.olcek(v);if(o3&&rhSendOk(st,o3,'send'))rhSend(st,o3);return}
   if(a==='asYz'){var as4=rhAs(sid).find(function(z){return z.id===id});if(as4)rhYzRun(st,as4);return}
+  if(a==='ayWa'||a==='ayCp'){rhAyGo(st,v,a==='ayWa'?'wa':'cp');return}
+  if(a==='ayChk'){bbPull(true);return}
+  if(a==='ayDel'){var AY=rhAy(sid),ri=AY.findIndex(function(z){return z.id===id});if(ri<0)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Emin misiniz? Tekrar dokunun';return}bbGone(AY[ri].id);AY.splice(ri,1);rhSave();return}
+  if(a==='ayPdf'){var ar=rhAy(sid).find(function(z){return z.id===id});if(ar)rhAyPdf(st,ar);return}
   if(a==='olFill'){var o4=L.olcek(v);if(o4&&rhSendOk(st,o4,'fill'))rhFillOpen(st,o4);return}
   if(a==='olYon'){var o5=L.olcek(v);if(o5)openM('<div class="rhfm"><h3>📘 '+esc(o5.ad)+' · uygulama yönergesi</h3>'+rhYonHtml(o5)+'<div class="acts"><button class="btn y" data-rh="olYonPdf" data-v="'+o5.id+'">📄 Yönerge PDF</button><button class="btn g" data-a="close">Kapat</button></div></div>');return}
   if(a==='olYonPdf'){var o6=L.olcek(v);if(o6)rhPdfGo('📘 Yönerge hazır',esc(o6.ad),L.yonergeBloklari(o6),{ust:'Rehberlik · Uygulama yönergesi',baslik:o6.ad,alt:'BireBir · Uygulama yönergesi'},o6.kisa+'_Yonerge');return}
@@ -6100,7 +6104,7 @@ function rhMerge(sid,J){var x=J&&J.rh;if(!x||typeof x!=='object')return 0;var n=
 '.rhw{display:flex;flex-direction:column;gap:12px}'+
 '.rhhd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#FFFDF6,#FFF3D1);border:1px solid #F1DFA8}'+
 '.rhk{font:800 11px/1 Nunito,system-ui,sans-serif;letter-spacing:.12em;color:#A07A12}.rht{font:800 22px/1.2 Nunito,system-ui,sans-serif;margin:4px 0 2px;color:#2B2516}'+
-'.rhtbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}'+
+'.rhtbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}'+
 '.rhtb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid rgba(37,64,107,.12);min-width:0}'+
 '.rhtb span{font-size:18px}.rhtb b{font:800 14px/1.2 Nunito,system-ui,sans-serif;color:#2B2516}.rhtb small{font-size:11.5px;color:#8C8370;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
 '.rhtb.on{background:linear-gradient(135deg,#FFF0BF,#FBDD86);border-color:#E9C454}.rhtb.on small{color:#6E5200}'+
@@ -6116,6 +6120,7 @@ function rhMerge(sid,J){var x=J&&J.rh;if(!x||typeof x!=='object')return 0;var n=
 '.rhols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rhol{margin:0;display:flex;flex-direction:column}.rhol .rhea{flex:1}.rholb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rhhs{color:#8E2C1E;font-weight:800}'+
 '.rhyon p{margin:6px 0;line-height:1.5}.rhyl{margin:4px 0 8px;padding-left:20px;line-height:1.5}.rhyl li{margin:3px 0}.rhdk{margin:8px 0;padding:8px 10px;border-radius:10px;background:#FDEDEB;color:#6E2216;line-height:1.5}'+
 '.rhyz{margin:12px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#FFFBEF,#F4F0FF);border:1px solid #E6DDF5}.rhyz>p{margin:6px 0;line-height:1.5}.rhyzh{display:flex;align-items:center;justify-content:space-between;gap:8px}.rhyzs{margin-top:8px}.rhyzs ul{margin:4px 0 0;padding-left:20px;line-height:1.45}.rhyzs li{margin:2px 0}.rhyzs.ok>b{color:#1F6B4A}.rhyzs.wr>b{color:#8A6D12}'+
+'.rhays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.rhay{margin:0}.rhay.rhayd{border-color:#BFE3CB}.rhayr{margin-top:10px}@media(max-width:760px){.rhays{grid-template-columns:minmax(0,1fr)}}'+
 '.rhoz{margin:12px 0;padding:10px 12px;border-radius:12px;background:#FFF8E1}.rhoz p{margin:4px 0;line-height:1.45}.rhdt{margin:8px 0}.rhdt summary{cursor:pointer;font-weight:800;color:#8A6D12}'+
 '.rhfm{max-width:760px}.rhfa{position:sticky;bottom:-1px;background:var(--card,#fff);padding-top:8px}'+
 '.rhrps{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}.rhrp{display:flex;align-items:flex-start;gap:8px;font-weight:700;font-size:14px}.rhrp input{width:auto;margin:3px 0 0}.rhyz textarea{width:100%;box-sizing:border-box}'+
@@ -6131,6 +6136,42 @@ function rhMerge(sid,J){var x=J&&J.rh;if(!x||typeof x!=='object')return 0;var n=
 '.rhea{margin:8px 0 4px;font-size:13px;color:#5A5340}.rhet ol{margin:4px 0 10px;padding-left:20px;font-size:13px;line-height:1.5;flex:1}.rhet ol li{margin:2px 0}'+
 '@media(max-width:900px){.rhtbs{grid-template-columns:repeat(3,minmax(0,1fr))}}'+
 '@media(max-width:760px){.rhtbs{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px}.rhtbs::-webkit-scrollbar{display:none}.rhtb{flex:none;width:128px;padding:8px 10px}.rhtb span{font-size:16px}.rhq,.rhgls,.rhets,.rhols{grid-template-columns:minmax(0,1fr)}.rht{font-size:19px}.rhas{flex-wrap:wrap}.rhasb{width:100%;justify-content:flex-end}}';document.head.appendChild(s)})();
+/* ---------- Ayrılış anketleri (rehber/anket.js = window.RHANKET) ----------
+   Koç, ayrılan öğrencinin velisine ve öğrencinin kendisine WhatsApp'tan bağlantı gönderir: anket.html#t=<anahtar>&a=v|o&k=<koç>.
+   Cevap bbreq/<anahtar> belgesine gelir; bbPull (bbUyePull sarmalandı) alır, S.bb.rh.ay[sid]=[{id,a,d,at,c,bt}] içine yazar, belgeyi siler (bbGone). */
+function rhAk(){return window.RHANKET||null}
+function rhAy(sid){return rhArr('ay',sid)}
+function rhAyTok(){var a=new Uint8Array(16),s='';try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<16;i++)a[i]=Math.random()*256|0}for(var j=0;j<16;j++)s+=('0'+a[j].toString(36)).slice(-2);return s.replace(/[^a-z0-9]/g,'x').slice(0,24)}
+function rhAyBase(){return ptUrl().replace(/[^\/]*$/,'')+'anket.html'}
+function rhAyLink(r){var k=S.set.teacherFull||S.set.teacher||'';return rhAyBase()+'#t='+r.id+'&a='+r.a+(k?'&k='+encodeURIComponent(k):'')}
+function rhAyCur(sid,a){var L=rhAy(sid).filter(function(r){return r.a===a});return L[L.length-1]||null}
+function rhAyNew(st,a){var r={id:rhAyTok(),a:a,d:bbTd(),at:Date.now()};rhAy(st.id).push(r);save();return r}
+function rhAyMsg(st,r){var k=S.set.teacherFull||S.set.teacher||'',ad=String(st.name||'').split(' ')[0],u=rhAyLink(r);
+  return r.a==='v'?'Merhaba'+(st.parent?' '+st.parent:'')+',\n'+ad+' ile birlikte yürüttüğümüz koçluk süreci için çok teşekkür ederim. Hizmetimi geliştirmek için kısa bir anket hazırladım (3-4 dakika). Görüşlerinizi, önerilerinizi ve varsa şikâyetlerinizi açıkça yazarsanız çok sevinirim:\n'+u+'\n\n'+(k?k:'')
+   :'Merhaba '+ad+',\nBirlikte çalıştığımız süre için teşekkürler! Koçluğu daha iyi hâle getirmek için senin fikrin çok önemli. 3 dakikalık şu anketi doldurur musun? Açık açık yazabilirsin:\n'+u+'\n\n'+(k?k:'')}
+function rhAyTb(sid){var L=rhAy(sid),d=L.filter(function(r){return r.bt}).length,w=L.length-d;return L.length?(d?d+' cevap':'')+(d&&w?' · ':'')+(w?w+' bekliyor':''):'Gönderilmedi'}
+function rhAyV(st){var K=rhAk();if(!K)return '<div class="card"><p>Anket kütüphanesi yüklenemedi; sayfayı yenileyin.</p></div>';K.css();
+  var h='<div class="card rhsec"><p class="mut rhint">Koçluktan ayrılan öğrencinin velisine ve kendisine ayrı anket gönderin. Ayrılma nedenleri, memnuniyet, tavsiye puanı, şikâyet ve öneriler sorulur. Bağlantı WhatsApp’tan gider, giriş gerektirmez; cevaplar buraya gelir. <b>Öğrenciyi silmeden önce cevapları bekleyin</b>, çünkü öğrenci silinince cevaplar da silinir.</p></div><div class="rhays">';
+  ['v','o'].forEach(function(a){var X=K.anket(a),r=rhAyCur(st.id,a),ph=a==='v'?st.ph:st.sph;
+    h+='<div class="card rhay'+(r&&r.bt?' rhayd':'')+'"><div class="rhetH"><span class="rheti">'+X.ic+'</span><div style="flex:1;min-width:0"><b>'+esc(X.ad)+'</b><small class="mut">'+(r?(r.bt?'✅ Cevaplandı · '+rhDt(r.bt):'⏳ Gönderildi · '+rhDt(r.d)+' · cevap bekleniyor'):X.bol.length+' soru · '+esc(X.sure))+'</small></div></div>';
+    if(r&&r.bt)h+='<div class="rhayr">'+K.sonucHtml(X,r.c||{})+'</div><div class="rholb"><button class="btn g s" data-rh="ayPdf" data-id="'+r.id+'">📄 PDF</button><button class="btn g s" data-rh="ayDel" data-id="'+r.id+'">🗑 Sil</button></div>';
+    else h+='<div class="rholb"><button class="btn y s" data-rh="ayWa" data-v="'+a+'">💬 WhatsApp’la gönder</button><button class="btn g s" data-rh="ayCp" data-v="'+a+'">🔗 Bağlantıyı kopyala</button>'+(r?'<button class="btn g s" data-rh="ayChk">🔄 Cevabı kontrol et</button><button class="btn g s" data-rh="ayDel" data-id="'+r.id+'">✕ İptal</button>':'')+'</div>'+(!ph?'<p class="mut" style="font-size:12px;margin:6px 0 0">'+(a==='v'?'Veli':'Öğrenci')+' telefonu kayıtlı değil; WhatsApp’ta kişiyi siz seçersiniz.</p>':'');
+    h+='</div>'});
+  return h+'</div>'}
+function rhAyGo(st,a,how){var r=rhAyCur(st.id,a);if(!r||r.bt)r=rhAyNew(st,a);var t=rhAyMsg(st,r);
+  if(how==='wa'){window.open(bbWaUrl(a==='v'?st.ph:st.sph,t),'_blank');toast('📤 Anket bağlantısı hazırlandı')}else bbCopy(t,'🔗 Mesaj ve bağlantı kopyalandı')
+  bbRender0()}
+/* bulut: gelen cevapları al */
+async function rhAyPull(db){var K=rhAk(),n=0;if(!K)return 0;var R=bbRh();
+  for(var sid of Object.keys(R.ay||{})){var st=bbStu(sid);if(!st)continue;for(var r of rhAy(sid)){if(r.bt||!r.id)continue;try{var d=await db.collection('bbreq').doc(r.id).get();if(!d.exists)continue;var x=d.data();if(!x||!x.j)continue;var J=JSON.parse(x.j),A=J&&J.ank;if(!A||A.a!==r.a)continue;
+    var X=K.anket(r.a);r.c=K.temizle(X,A.c);r.bt=/^\d{4}-\d\d-\d\d$/.test(A.bt||'')?A.bt:bbTd();r.rt=Date.now();bbGone(r.id);n++;
+    BBNEW.push({sid:sid,m:{t:'📮 '+(r.a==='v'?'Veli':st.name)+' ayrılış anketini cevapladı'+(r.c.sik?' · şikâyet var':'')}})}catch(e){}}}
+  return n}
+var rhAyUP=bbUyePull;bbUyePull=async function(db){var n=await rhAyUP(db);try{n+=await rhAyPull(db)}catch(e){}return n};
+var rhAyHA=bbHasAcc;bbHasAcc=function(){if(rhAyHA())return true;var R=bbS().rh;return !!(R&&R.ay&&Object.keys(R.ay).some(function(k){return (R.ay[k]||[]).some(function(r){return !r.bt})}))};
+function rhAyPdf(st,r){var K=rhAk(),L=rhL(),X=K&&K.anket(r.a);if(!X||!L)return;var B=[];K.satirlar(X,r.c||{}).forEach(function(x){B.push({t:'p',k:1,s:x[0]},{t:'p',s:String(x[1]),ic:20})});
+  var q=X.bol.filter(function(z){return z.tur==='likert'})[0],M=(r.c||{})[q.k]||{};if(Object.keys(M).length)B.push({t:'h',s:q.s},{t:'cubuklar',satirlar:q.mad.map(function(m,i){var v=M[i]||0;return {l:m,v:v*20,renk:v>=4?'#2E9E6A':v>=3?'#E0A526':'#D9534F',e:v?q.sec[v-1][1]:'—'}})});
+  rhPdfGo('📄 Anket sonucu',esc(st.name+' · '+X.kisa),B,{ust:'Rehberlik · Ayrılış anketi',baslik:X.ad,bilgi:[['Öğrenci',st.name],['Cevap tarihi',L.trTarih(r.bt)]],alt:'BireBir · '+X.kisa+' · yalnız koç içindir'},st.name+'_'+X.kisa.replace(/\s+/g,'_'))}
 /* BB-REHBERLIK-END */
 /* BB-MODAL-BAR: telefonda açık pencere (#md) alt menünün (#bbbar) altında kalmasın: pencere açıkken alt menü gizlenir */
 (function(){var st=document.createElement('style');st.textContent='body.bbonly.bbmdo #bbbar,body.bbonly.bbmdo #bbsheet{display:none!important}@media(max-width:760px){body.bbonly.bbmdo #md{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}}';document.head.appendChild(st);
@@ -7113,6 +7154,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='fsn
  function obs(){var n=document.getElementById('nav');if(!n){setTimeout(obs,400);return}new MutationObserver(f).observe(n,{childList:true,subtree:true,characterData:true});fit()}obs();setTimeout(fit,800);setTimeout(fit,2000);try{document.fonts.ready.then(fit)}catch(e){}})();</script>
 <script src="kaynak/embed.js?v=20261211b"></script>
 <script src="rehber/olcekler.js?v=20261213a"></script>
+<script src="rehber/anket.js?v=20261215a"></script>
 <script src="oyun.js?v=20261212b"></script>
 <script src="mobile.js?v=20261206a"></script>
 <script>/* ana ekrana ekle: uygulama simgesi ve kurulum için service worker her açılışta kaydedilir */

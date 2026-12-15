@@ -2,7 +2,7 @@
 // Anında açılış: sayfa ve uygulama dosyaları önce önbellekten verilir, aynı anda internetten tazelenir.
 // Sayfanın yeni bir sürümü indiyse açık sekmelere 'bb-update' iletisi gider; sayfa "Yeni sürüm hazır · Yenile" der.
 // Önbellekte yoksa (ilk açılış) doğrudan internetten alınır.
-const V = 'bb-v15';
+const V = 'bb-v16';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/birebir-192.png', 'icons/birebir-512.png', 'icons/birebir-apple.png', 'icons/birebir-maskable.png'];
 const CDN = /^(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
@@ -25,6 +25,7 @@ function swr(e, req, key, nav) {
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
+  if (r.mode === 'navigate' && /\/(anket|gizlilik)\.html$/.test(u.pathname)) return; // bağımsız sayfalar uygulamaya yönlendirilmez
   if (r.mode === 'navigate') { e.respondWith(swr(e, r, /\/kaynak(\/|\/index\.html)?$/.test(u.pathname) ? 'kaynak/index.html' : /birebir(\.html)?\/?$/.test(u.pathname) ? 'birebir.html' : 'index.html', true)); return; }
   if (u.origin === location.origin) { e.respondWith(swr(e, r)); return; }
   if (CDN.test(u.hostname)) {
