@@ -18,6 +18,7 @@
 <script src="push.js?v=20261211b"></script>
 <script src="kaynak/embed.js?v=20261211b"></script>
 <script src="rehber/olcekler.js?v=20261213a"></script>
+<script src="deneme/analiz.js?v=20261215a"></script>
 <script src="oyun.js?v=20261212b"></script>
 <style>
 :root{--bg:#F6F2E8;--card:#fff;--tx:#1F2430;--mut:#6B7180;--bd:#E7E1D2;--g1:#C9A227;--g2:#F3D77A;--k:#161616;--ok:#23845F;--warn:#B9741F;--bad:#C4503F;--okb:#DDF3E9;--warnb:#FCEBCF;--badb:#F9DED9;color-scheme:light}
@@ -1230,15 +1231,19 @@ function vProg(){var ks=weekKeys();if(!WK||ks.indexOf(WK)<0)WK=wk0();var T=tasks
 function vDn(){bbUse(DOC,'dn',SEX);var D=dns(),hn=DOC&&DOC.hn||{},gs=BBD.d.reduce(function(a,d){return a+(+hn[d.k]||0)},0)||null,S=SUB.dn;
   var h='<div class="g2"><button class="btn" data-a="dnNew">＋ Deneme ekle</button><button class="btn g" data-a="dnPdf">📄 PDF’ten ekle</button></div>';
   if(!D.length)return '<div class="vw">'+h+'<div class="card empty">Henüz deneme yok. Çözdüğün denemenin her ders için doğru ve yanlış sayısını gir; netin ve tahmini puanın hesaplansın.</div></div>';
-  h+='<div class="sg" role="tablist">'+[['oz','Özet'],['an','Yanlış analizi'],['ls','Denemeler ('+D.length+')']].map(function(x){return '<button data-a="sub" data-k="dn" data-v="'+x[0]+'" class="'+(S===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
-  var ld=D[D.length-1];
-  if(S==='an')return '<div class="vw">'+h+bbDnAnalysis(D,DSEL,'a')+'</div>';
+  h+='<div class="sg" role="tablist">'+[['oz','Özet'],['an','Yanlış analizi']].concat(window.BBDA&&D.length>1?[['cmp','Karşılaştır']]:[]).concat([['ls','Denemeler ('+D.length+')']]).map(function(x){return '<button data-a="sub" data-k="dn" data-v="'+x[0]+'" class="'+(S===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+  var ld=D[D.length-1],dc=window.BBDA?dnDaCtx(D):null;
+  if(S==='cmp'&&dc)return '<div class="vw">'+h+BBDA.cmp(dc)+'</div>';
+  if(S==='an')return '<div class="vw">'+h+(dc?BBDA.kzCum(dc,{quiet:1}):'')+bbDnAnalysis(D,DSEL,'a')+'</div>';
   if(S==='ls')return '<div class="vw">'+h+'<div class="card">'+D.slice().reverse().map(function(x){return '<div class="dl" data-a="dnEd" data-id="'+x.id+'"><div class="m"><b>'+esc(x.n||'Deneme')+(x.p?'<span class="pend">gönderiliyor</span>':'')+'</b><small>'+fd(x.d,{day:'numeric',month:'long',weekday:'short'})+(x.by==='t'?' · koçun girdi':'')+'</small></div><div class="n">'+bbFmt(bbDnTot(x))+'<small class="mut">'+bbFmt(bbPuan(x))+' puan</small></div></div>'}).join('')+'</div><p class="mut" style="text-align:center;margin:0">Tahmini puan 2026 LGS sonuçlarına göre hesaplanır; gerçek puan farklı olabilir.</p></div>';
   var k='<div class="kp span"><div><b>'+bbFmt(bbDnTot(ld))+'</b><small>Son net</small></div><div><b>'+bbFmt(bbPuan(ld))+'</b><small>Tahmini puan</small></div><div><b>'+bbFmt(Math.max.apply(0,D.map(function(x){return bbDnTot(x)||0})))+'</b><small>En yüksek net</small></div><div><b>'+(gs?bbFmt(gs):'—')+'</b><small>Hedef net</small></div></div>';
   var ln=bbLine(D.map(function(x){return {l:fd(x.d,{day:'numeric',month:'short'}),v:bbDnTot(x)}}),{goal:gs,lab:'Toplam net'});
   var c1=ln?'<div class="card"><h2>📈 Net gelişimim</h2>'+ln+'</div>':'';
   var c2='<div class="card"><h2>📊 Son deneme · '+esc(ld.n||'Deneme')+'</h2>'+BBD.d.map(function(d){var n=bbDnNet(ld,d.k),r=(ld.r||{})[d.k]||[],g=+hn[d.k]||0;return bbHbar(esc(d.n),n==null?null:Math.max(0,Math.round(n/d.q*100)),n==null?'girilmedi':'D '+(r[0]||0)+' · Y '+(r[1]||0)+(r[2]!=null&&r[2]!==''?' · B '+r[2]:'')+' · net '+bbFmt(n)+'/'+d.q+(g?' · hedef '+g:''),d.col)}).join('')+'</div>';
-  return '<div class="vw c2"><div class="span vcol">'+h+'</div>'+k+c1+c2+'</div>'}
+  var sm=dc?BBDA.simple(dc,{hp:DOC&&DOC.hp}):'',gl=dc?BBDA.goal(dc,{hp:DOC&&DOC.hp,hn:hn}):'';
+  return '<div class="vw c2"><div class="span vcol">'+h+'</div>'+k+(sm?'<div class="span">'+sm+'</div>':'')+c1+c2+(gl?'<div class="span">'+gl+'</div>':'')+'</div>'}
+/* deneme/analiz.js (window.BBDA) bağlamı: karşılaştırma, kazanım karnesi, hedefe giden yol, kısa özet */
+function dnDaCtx(D){BBDA.on=function(){draw()};BBDA.toast=toast;return {D:D,ders:BBD.d,net:bbDnNet,tot:bbDnTot,puan:bbPuan,coef:function(d){return +d.c||0},fmt:bbFmt,esc:esc,fd:fd}}
 function vAn(){bbUse(DOC,'dn',SEX);var L=logs(),td=today(),from=bbAdd(td,-27),L4=L.filter(function(l){return l.d>=from}),A=bbAgg(L4),AA=bbAgg(L),kt=DOC&&DOC.kt||{},S=SUB.an;
   var h='<div class="sg span" role="tablist">'+[['gn','Genel'],['ds','Dersler'],['kn','Konular']].map(function(x){return '<button data-a="sub" data-k="an" data-v="'+x[0]+'" class="'+(S===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
   if(S==='ds')return '<div class="vw c2">'+h+'<div class="card"><h2>📚 Ders ders başarım <span class="mut">(4 hafta)</span></h2>'+BBD.d.map(function(d){var a=A.d[d.k];return bbHbar(esc(d.n),a?bbPct(a.D,a.Y,a.B):null,a?a.q+' soru · D '+a.D+' · Y '+a.Y:'kayıt yok',d.col)}).join('')+'</div>'+
