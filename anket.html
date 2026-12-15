@@ -12,27 +12,32 @@
 <style>
 @font-face{font-family:BBUI;src:url(fonts/pjs-400.woff2) format('woff2');font-weight:100 499;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:BBUI;src:url(fonts/pjs-400-ext.woff2) format('woff2');font-weight:100 499;font-display:swap;unicode-range:U+0100-024F}
-@font-face{font-family:BBUI;src:url(fonts/pjs-500.woff2) format('woff2');font-weight:500 1000;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:BBUI;src:url(fonts/pjs-500.woff2) format('woff2');font-weight:500 599;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:BBUI;src:url(fonts/pjs-500-ext.woff2) format('woff2');font-weight:500 599;font-display:swap;unicode-range:U+0100-024F}
+@font-face{font-family:BBUI;src:url(fonts/pjs-600.woff2) format('woff2');font-weight:600 799;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:BBUI;src:url(fonts/pjs-600-ext.woff2) format('woff2');font-weight:600 799;font-display:swap;unicode-range:U+0100-024F}
+@font-face{font-family:BBUI;src:url(fonts/pjs-700.woff2) format('woff2');font-weight:800 1000;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:BBUI;src:url(fonts/pjs-700-ext.woff2) format('woff2');font-weight:800 1000;font-display:swap;unicode-range:U+0100-024F}
 *{box-sizing:border-box}
-html,body{margin:0;background:#F5F2EC;color:#2B2618;font-family:BBUI,Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:#F5F2EC;color:#2B2618;font-family:BBUI,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 button,input,textarea{font:inherit;color:inherit}
 .wr{max-width:680px;margin:0 auto;padding:18px 14px calc(40px + env(safe-area-inset-bottom,0px))}
 .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#1B1B1B,#2E2A1E);color:#F7E7B0;box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
 .hd img{width:46px;height:46px;border-radius:14px;background:#fff;padding:4px}
-.hd b{display:block;font-size:19px;font-weight:900}.hd small{display:block;color:#D9C68D;font-weight:700;font-size:13px;margin-top:2px}
+.hd b{display:block;font-size:19px;font-weight:700}.hd small{display:block;color:#D9C68D;font-weight:500;font-size:13px;margin-top:2px}
 .cd{margin-top:14px;padding:16px 18px;border-radius:20px;background:#FFFDF7;border:1px solid #EFE6D0;box-shadow:0 10px 26px -22px rgba(80,60,10,.5)}
 .cd p{line-height:1.55;margin:0}
 .mut{color:#8C8370;font-size:13px}
-.snd{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin-top:16px;padding:15px;border-radius:16px;background:linear-gradient(180deg,#F8E08E,#C9A227);color:#161616;font-weight:900;font-size:16px;box-shadow:0 10px 22px -12px rgba(160,120,10,.8)}
+.snd{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin-top:16px;padding:15px;border-radius:16px;background:linear-gradient(180deg,#F8E08E,#C9A227);color:#161616;font-weight:700;font-size:16px;box-shadow:0 10px 22px -12px rgba(160,120,10,.8)}
 .snd[disabled]{opacity:.6;cursor:default}
-.msg{text-align:center;padding:34px 18px}.msg .i{font-size:52px}.msg h1{font-size:21px;margin:10px 0 6px}
-.err{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FDEDEB;color:#8E2C1E;font-weight:700;font-size:14px;display:none}
+.msg{text-align:center;padding:34px 18px}.msg .i{font-size:52px}.msg h1{font-size:21px;font-weight:700;margin:10px 0 6px}
+.err{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FDEDEB;color:#8E2C1E;font-weight:600;font-size:14px;display:none}
 </style>
 </head>
 <body>
 <div class="wr" id="app"><div class="cd msg"><p class="mut">Yükleniyor…</p></div></div>
 <script src="config.js"></script>
-<script src="rehber/anket.js?v=20261215c"></script>
+<script src="rehber/anket.js?v=20261216a"></script>
 <script>
 /* Ayrılış anketi sayfası: koç bağlantıyı WhatsApp'tan gönderir: anket.html#t=<anahtar>&a=v|o&k=<koç adı>
    Cevap Firestore REST ile bbreq/<anahtar> belgesine {j:{ank:{a,c,bt}},at} olarak yazılır; koç uygulaması bbPull ile alır. */
