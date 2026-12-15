@@ -6151,7 +6151,7 @@ function rhAyLink(r){var k=S.set.teacherFull||S.set.teacher||'';return rhAyBase(
 function rhAyCur(sid,a){var L=rhAy(sid).filter(function(r){return r.a===a});return L[L.length-1]||null}
 function rhAyNew(st,a){var r={id:rhAyTok(),a:a,d:bbTd(),at:Date.now()};rhAy(st.id).push(r);save();return r}
 function rhAyMsg(st,r){var k=S.set.teacherFull||S.set.teacher||'',ad=String(st.name||'').split(' ')[0],u=rhAyLink(r);
-  return r.a==='v'?'Merhaba'+(st.parent?' '+st.parent:'')+',\n'+ad+' ile birlikte yürüttüğümüz koçluk süreci için çok teşekkür ederim. Hizmetimi geliştirmek için kısa bir anket hazırladım (3-4 dakika). Görüşlerinizi, önerilerinizi ve varsa şikâyetlerinizi açıkça yazarsanız çok sevinirim:\n'+u+'\n\n'+(k?k:'')
+  return r.a==='v'?'Merhaba'+(st.parent?' '+st.parent:'')+',\n'+ad+' ile birlikte yürüttüğümüz koçluk süreci için çok teşekkür ederim. Koçluk sürecini geliştirmek için kısa bir anket hazırladım (3-4 dakika). Görüşlerinizi, önerilerinizi ve varsa şikâyetlerinizi açıkça yazarsanız çok sevinirim:\n'+u+'\n\n'+(k?k:'')
    :'Merhaba '+ad+',\nBirlikte çalıştığımız süre için teşekkürler! Koçluğu daha iyi hâle getirmek için senin fikrin çok önemli. 3 dakikalık şu anketi doldurur musun? Açık açık yazabilirsin:\n'+u+'\n\n'+(k?k:'')}
 function rhAyTb(sid){var L=rhAy(sid),d=L.filter(function(r){return r.bt}).length,w=L.length-d;return L.length?(d?d+' cevap':'')+(d&&w?' · ':'')+(w?w+' bekliyor':''):'Gönderilmedi'}
 function rhAyV(st){var K=rhAk();if(!K)return '<div class="card"><p>Anket kütüphanesi yüklenemedi; sayfayı yenileyin.</p></div>';K.css();
@@ -7174,7 +7174,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='fsn
  function obs(){var n=document.getElementById('nav');if(!n){setTimeout(obs,400);return}new MutationObserver(f).observe(n,{childList:true,subtree:true,characterData:true});fit()}obs();setTimeout(fit,800);setTimeout(fit,2000);try{document.fonts.ready.then(fit)}catch(e){}})();</script>
 <script src="kaynak/embed.js?v=20261211b"></script>
 <script src="rehber/olcekler.js?v=20261213a"></script>
-<script src="rehber/anket.js?v=20261215b"></script>
+<script src="rehber/anket.js?v=20261215c"></script>
 <script src="deneme/analiz.js?v=20261215a"></script>
 <script src="oyun.js?v=20261212b"></script>
 <script src="mobile.js?v=20261206a"></script>
