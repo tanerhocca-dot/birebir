@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BireBir · Görüş ve öneri anketi</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F5F2EC">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/png" href="icons/birebir-128.png">
+<link rel="apple-touch-icon" href="icons/birebir-apple.png">
+<style>
+@font-face{font-family:BBUI;src:url(fonts/pjs-400.woff2) format('woff2');font-weight:100 499;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:BBUI;src:url(fonts/pjs-400-ext.woff2) format('woff2');font-weight:100 499;font-display:swap;unicode-range:U+0100-024F}
+@font-face{font-family:BBUI;src:url(fonts/pjs-500.woff2) format('woff2');font-weight:500 1000;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+*{box-sizing:border-box}
+html,body{margin:0;background:#F5F2EC;color:#2B2618;font-family:BBUI,Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+.wr{max-width:680px;margin:0 auto;padding:18px 14px calc(40px + env(safe-area-inset-bottom,0px))}
+.hd{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#1B1B1B,#2E2A1E);color:#F7E7B0;box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
+.hd img{width:46px;height:46px;border-radius:14px;background:#fff;padding:4px}
+.hd b{display:block;font-size:19px;font-weight:900}.hd small{display:block;color:#D9C68D;font-weight:700;font-size:13px;margin-top:2px}
+.cd{margin-top:14px;padding:16px 18px;border-radius:20px;background:#FFFDF7;border:1px solid #EFE6D0;box-shadow:0 10px 26px -22px rgba(80,60,10,.5)}
+.cd p{line-height:1.55;margin:0}
+.mut{color:#8C8370;font-size:13px}
+.snd{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin-top:16px;padding:15px;border-radius:16px;background:linear-gradient(180deg,#F8E08E,#C9A227);color:#161616;font-weight:900;font-size:16px;box-shadow:0 10px 22px -12px rgba(160,120,10,.8)}
+.snd[disabled]{opacity:.6;cursor:default}
+.msg{text-align:center;padding:34px 18px}.msg .i{font-size:52px}.msg h1{font-size:21px;margin:10px 0 6px}
+.err{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FDEDEB;color:#8E2C1E;font-weight:700;font-size:14px;display:none}
+</style>
+</head>
+<body>
+<div class="wr" id="app"><div class="cd msg"><p class="mut">Yükleniyor…</p></div></div>
+<script src="config.js"></script>
+<script src="rehber/anket.js?v=20261215a"></script>
+<script>
+/* Ayrılış anketi sayfası: koç bağlantıyı WhatsApp'tan gönderir: anket.html#t=<anahtar>&a=v|o&k=<koç adı>
+   Cevap Firestore REST ile bbreq/<anahtar> belgesine {j:{ank:{a,c,bt}},at} olarak yazılır; koç uygulaması bbPull ile alır. */
+(function(){
+var R=window.RHANKET,app=document.getElementById('app'),CFG=window.SP_FIREBASE||{},P=CFG.projectId||'sinif-pusulasi',K=CFG.apiKey||'';
+var API='https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/';
+var q={};String(location.hash||'').replace(/^#/,'').split('&').forEach(function(p){var i=p.indexOf('=');if(i>0){try{q[p.slice(0,i)]=decodeURIComponent(p.slice(i+1).replace(/\+/g,' '))}catch(e){}}});
+var T=/^[a-z0-9]{16,40}$/.test(q.t||'')?q.t:'',X=R&&R.anket(q.a),koc=String(q.k||'').slice(0,60),esc=R?R.esc:String;
+var SK='bb-ank-'+T,c={};
+function msg(ic,t,s){app.innerHTML=head()+'<div class="cd msg"><div class="i">'+ic+'</div><h1>'+esc(t)+'</h1><p class="mut">'+s+'</p></div>'}
+function head(){return '<div class="hd"><img src="icons/birebir-128.png" alt=""><div><b>'+(X?esc(X.ad):'BireBir')+'</b><small>BireBir koçluk'+(koc?' · '+esc(koc):'')+'</small></div></div>'}
+if(!R||!T||!X){msg('🔗','Bağlantı geçersiz','Bu anket bağlantısı eksik ya da hatalı görünüyor. Lütfen koçunuzdan yeni bir bağlantı isteyin.');return}
+try{if(localStorage.getItem(SK+'-ok')){msg('💛','Cevabınız alındı','Bu anketi daha önce doldurdunuz. Görüşleriniz için çok teşekkür ederiz.');return}c=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){c={}}
+R.css();
+app.innerHTML=head()+'<div class="cd"><p>'+esc(X.giris)+'</p><p class="mut" style="margin-top:8px">⏱ Yaklaşık '+esc(X.sure)+' · Tüm sorular isteğe bağlıdır.</p></div><div class="cd">'+R.formHtml(X,c)+'<div class="err" id="er"></div><button class="snd" id="go">📨 Gönder</button></div><p class="mut" style="text-align:center;margin-top:14px">Cevaplarınız yalnızca koçunuza iletilir.</p>';
+function keep(){try{localStorage.setItem(SK,JSON.stringify(c))}catch(e){}}
+app.addEventListener('click',function(ev){if(R.tikla(ev,X,c))keep()});
+app.addEventListener('input',function(ev){if(R.yaz(ev,X,c))keep()});
+var go=document.getElementById('go'),er=document.getElementById('er');
+go.addEventListener('click',async function(){var o=R.temizle(X,c);er.style.display='none';
+  if(!R.dolu(X,o)){er.textContent='Lütfen en az bir soruyu cevaplayın.';er.style.display='block';return}
+  go.disabled=true;go.textContent='Gönderiliyor…';var at=Date.now(),j=JSON.stringify({ank:{a:X.id,c:o,bt:new Date().toISOString().slice(0,10)},at:at});
+  try{var r=await fetch(API+'bbreq/'+T+'?key='+encodeURIComponent(K),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{j:{stringValue:j},at:{integerValue:String(at)}}})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    try{localStorage.setItem(SK+'-ok','1');localStorage.removeItem(SK)}catch(e){}
+    scrollTo(0,0);msg('💛','Teşekkür ederiz!',(X.id==='v'?'Görüş ve önerileriniz koçunuza iletildi. Size ve çocuğunuza başarılar dileriz.':'Görüşlerin koçuna iletildi. Sana başarılar dileriz!'))}
+  catch(e){go.disabled=false;go.textContent='📨 Tekrar dene';er.textContent='Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.';er.style.display='block'}});
+})();
+</script>
+</body>
+</html>
