@@ -9,14 +9,14 @@ var L5=[[1,'Hiç memnun değilim'],[2,'Memnun değilim'],[3,'Kararsızım'],[4,'
 var L5o=[[1,'Hiç katılmıyorum'],[2,'Katılmıyorum'],[3,'Kararsızım'],[4,'Katılıyorum'],[5,'Tamamen katılıyorum']];
 var A={
  v:{id:'v',ad:'Veli görüş ve öneri anketi',kisa:'Veli anketi',ic:'👪',sure:'3-4 dakika',
-  giris:'Çocuğunuzla birlikte yürüttüğümüz koçluk süreci için teşekkür ederiz. Hizmetimizi geliştirmek için görüşlerinizi, önerilerinizi ve varsa şikâyetlerinizi açıkça yazmanızı rica ederiz. Cevaplarınız yalnızca koçunuza ulaşır.',
+  giris:'Çocuğunuzla birlikte yürüttüğümüz koçluk süreci için teşekkür ederiz. Koçluk sürecini geliştirmek için görüşlerinizi, önerilerinizi ve varsa şikâyetlerinizi açıkça yazmanızı rica ederiz. Cevaplarınız yalnızca koçunuza ulaşır.',
   bol:[
    {k:'neden',tur:'coklu',s:'Koçluk sürecini sonlandırma nedenleriniz nelerdi?',not:'Birden fazla seçebilirsiniz.',diger:1,sec:['Maddi nedenler','Beklediğimiz akademik gelişme olmadı','Zaman ve program uyumu zorlaştı','Çocuğumun motivasyonu ve isteği azaldı','Başka bir kuruma, dershaneye ya da özel derse geçtik','Sınav dönemi bitti / hedefe ulaşıldı','İletişimden memnun kalmadık','Taşınma ya da ailevi nedenler','Koçluğa artık ihtiyaç duymuyoruz']},
    {k:'mem',tur:'likert',s:'Aşağıdaki konulardan ne kadar memnun kaldınız?',sec:L5,mad:['Koçla iletişim ve ulaşılabilirlik','Çalışma programının çocuğuma uygunluğu','Gelişimin takip edilmesi ve size raporlanması','Çocuğumun motivasyonuna ve özgüvenine katkı','Akademik başarıya (net, not) katkı','Uygulamanın (BireBir) kullanım kolaylığı','Ücret ve hizmet dengesi']},
    {k:'nps',tur:'nps',s:'Bu koçluk hizmetini bir arkadaşınıza ya da yakınınıza tavsiye etme olasılığınız nedir?',uc:['Hiç tavsiye etmem','Kesinlikle tavsiye ederim']},
    {k:'beg',tur:'acik',s:'Süreçte en çok neyi beğendiniz? En faydalı bulduğunuz şey neydi?'},
    {k:'sik',tur:'acik',s:'Şikâyetleriniz: Sizi rahatsız eden, eksik ya da yanlış bulduğunuz durumlar oldu mu?',sik:1},
-   {k:'one',tur:'acik',s:'Önerileriniz: Hizmetin daha iyi olması için neyi değiştirmemizi, eklememizi ya da bırakmamızı önerirsiniz?'},
+   {k:'one',tur:'acik',s:'Önerileriniz: Koçluk sürecinin daha iyi olması için neyi değiştirmemizi, eklememizi ya da bırakmamızı önerirsiniz?'},
    {k:'don',tur:'tek',s:'İleride koçluk hizmetine yeniden başlamayı düşünür müsünüz?',sec:['Evet','Belki','Hayır']},
    {k:'ara',tur:'onay',s:'Görüşlerim hakkında koçun benimle iletişime geçmesini isterim.'}
   ]},
