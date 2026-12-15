@@ -3305,7 +3305,7 @@ function bbDnChart(pts,o){o=o||{};var V=pts.filter(function(p){return p.v!=null}
   if(!mini){var every=Math.max(1,Math.ceil(n/7));h+='<div class="bbxl">';pts.forEach(function(p,i){if(i%every&&i!==n-1)return;if(i!==n-1&&n-1-i<every*.6)return;h+='<span style="left:'+X(i)+'%">'+esc(p.l)+'</span>'});h+='</div>'}
   return h+'</div>'}
 function bbDnV(st){var D=bbDns(st.id),hn=st.hn||{},gs=BBD.dnT==='ayt'?0:BBD.d.reduce(function(a,d){return a+(+hn[d.k]||0)},0),goal=gs?Math.round(gs*100)/100:null;
-  var h=bbDnTypeBar('data-bb')+'<div class="bbact2"><button class="btn y" data-bb="dnNew">＋ Deneme ekle</button><button class="btn g" data-bb="dnPdf">📥 PDF’ten ekle</button><button class="btn g" data-bb="bbrPdf" data-v="dn">📄 PDF döküm</button></div>';
+  var h=bbDnTypeBar('data-bb')+'<div class="bbact2"><button class="btn y" data-bb="dnNew">＋ Deneme ekle</button><button class="btn g" data-bb="dnPdf">📥 PDF’ten ekle</button><button class="btn g" data-bb="bbrPdf" data-v="dn">📄 PDF döküm</button>'+(D.length&&window.BBDA?'<button class="btn g" data-bb="dnWa">💬 WhatsApp özeti</button>':'')+'</div>';
   if(!D.length)return h+'<div class="card bbempty"><p class="mut">Henüz deneme yok. Deneme sonuçlarını siz ya da öğrenci girebilir: her ders için doğru ve yanlış sayısı, net ('+(BBD.nd===4?4:3)+' yanlış 1 doğruyu götürür) ve tahmini puan kendiliğinden hesaplanır.</p></div>';
   var DT=D.filter(function(x){return bbDnTot(x)!=null}),ld=DT[DT.length-1]||D[D.length-1],pv=DT[DT.length-2],lt=bbDnTot(ld),mxn=Math.max.apply(0,DT.map(function(x){return bbDnTot(x)}));
   /* özet şeridi */
@@ -3327,7 +3327,9 @@ function bbDnV(st){var D=bbDns(st.id),hn=st.hn||{},gs=BBD.dnT==='ayt'?0:BBD.d.re
     BBD.d.map(function(d){var r=(ld.r||{})[d.k],n=bbDnNet(ld,d.k),pn=pv?bbDnNet(pv,d.k):null;if(!r)return '<div class="bbdnr"><span class="bbdnrn" style="--c:'+d.col+'">'+esc(d.s)+'</span><span class="mut" style="grid-column:2/-1;font-size:12px">girilmedi</span></div>';var Dd=+r[0]||0,Yy=+r[1]||0,Bb=r[2]===''||r[2]==null?Math.max(0,d.q-Dd-Yy):+r[2];
       return '<div class="bbdnr"><span class="bbdnrn" style="--c:'+d.col+'">'+esc(d.s)+'</span><span class="bbdnrb" title="Doğru '+Dd+' · Yanlış '+Yy+' · Boş '+Bb+'"><i class="d" style="width:'+Dd/d.q*100+'%"></i><i class="y" style="width:'+Yy/d.q*100+'%"></i><i class="b" style="width:'+Bb/d.q*100+'%"></i></span><span class="bbdnry">'+Dd+'<em>D</em> '+Yy+'<em>Y</em> '+Bb+'<em>B</em></span><b class="bbdnrv">'+bbFmt(n)+'</b>'+(pn!=null?bbDlt(n-pn):'<span></span>')+'</div>'}).join('')+
     '<div class="bbdlg"><span><i class="d"></i>Doğru</span><span><i class="y"></i>Yanlış</span><span><i class="b"></i>Boş</span>'+(pv?'<span class="mut">▲▼ önceki denemeye göre</span>':'')+'</div></div>';
+  var dc=window.BBDA?bbDaCtx(D):null;if(dc)h+=BBDA.goal(dc,{hp:st.hp,hn:BBD.dnT==='ayt'?{}:hn,edit:1,lab:bbPuanLab()?bbPuanLab()+' puanı':''});
   var lq=D.slice().reverse().find(function(x){return x.q&&x.q.length});if(lq)h+='<div class="card">'+bbKzCard(lq.q,0,lq)+'</div>';
+  if(dc)h+=BBDA.cmp(dc)+BBDA.kzCum(dc);
   h+=bbDnAnalysis(D,BBU.dsel||{m:'5'},'bb',{plan:1});
   h+='<details class="card bbdtl"><summary><b>Tüm denemeler</b><span class="mut">'+D.length+' deneme · satıra dokunarak düzenleyin</span></summary><div class="bbtw"><table class="bbtbl"><thead><tr><th>Deneme</th>'+BBD.d.map(function(d){return '<th>'+esc(d.s)+'</th>'}).join('')+'<th>Net</th><th>Puan</th></tr></thead><tbody>'+D.slice().reverse().map(function(x){return '<tr data-bb="dnEdit" data-id="'+x.id+'"><td><b>'+esc(x.n||'Deneme')+'</b><small>'+fd(x.d,{day:'numeric',month:'short'})+(x.by==='o'?' · öğrenci':'')+'</small></td>'+BBD.d.map(function(d){return '<td>'+bbFmt(bbDnNet(x,d.k))+'</td>'}).join('')+'<td><b>'+bbFmt(bbDnTot(x))+'</b></td><td>'+bbFmt(bbPuan(x))+'</td></tr>'}).join('')+'</tbody></table></div></details>';
   return h+'<p class="mut bbfoot">Tahmini puan, '+(bbIsLise()?'2025 YKS katsayılarıyla hesaplanır (diploma puanı dahil değil)':'2026 LGS sonuçlarından çıkarılan net katsayılarıyla hesaplanır')+'; gerçek puan sınav yılının ortalama ve standart sapmasına göre değişir. Kesikli çizgi eğilimi gösterir.</p>'}
@@ -3575,6 +3577,7 @@ document.addEventListener('click',function(ev){if(!ev.target.closest('.bbmw'))do
   if(a==='wkTxt'){bbCopy(bbWkTxt(st,wk),'Program kopyalandı ✓');return}
   if(a==='wkClr'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misiniz?';return}bbWkSet(sid2,wk,[]);save();bbRender();toast('Hafta temizlendi');return}
   if(a==='dnNew'){bbDnForm();return}
+  if(a==='dnWa'){bbDnWa(st);return}
   if(a==='dnPdf'){openM('<h3>📄 PDF’ten deneme ekle</h3><p class="mut">Yayınevinin öğrenci sonuç karnesini (PDF) seçin. Deneme adı, tarih ve her dersin doğru / yanlış / boş sayısı otomatik doldurulur; soru soru konu (kazanım) tablosu varsa tüm kazanımlar ve hatalı sorular da eklenir. Kaydetmeden önce kontrol edebilirsiniz.</p><label class="bbdrop" data-dndrop="1"><input type="file" accept="application/pdf,.pdf" id="bbPdfIn"><b>📄 PDF seç ya da buraya sürükle</b><small>Tek öğrencinin sonuç karnesi · metin içeren PDF</small></label><div id="bbPdfSt" class="mut"></div><div class="acts"><button class="btn g" data-a="close">Vazgeç</button></div>');$('bbPdfIn').onchange=function(){var f=this.files[0];if(f)bbPdfImport(f)};return}
   if(a==='dnEdit'){var x0=(B.dn[sid2]||[]).find(function(x){return x.id===id});if(x0)bbDnForm(JSON.parse(JSON.stringify(x0)));return}
   if(a==='dnT'){BBU.dt=v;BBDN.ds='all';bbRender();return}
@@ -6637,6 +6640,20 @@ document.addEventListener('drop',function(ev){var z=ev.target.closest&&ev.target
  '.bbkzd .bbkzr{padding:3px 0}.bbkzd .bbkzr.e .bbkzk{color:#B0402F}.bbkzd .bbkzk{font-size:12px}.bbkzq{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}.bbkzq i{font-style:normal;font-size:10px;font-weight:900;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:5px;background:#3BAF7E;color:#fff}.bbkzq i.y{background:#E7766A}.bbkzq i.b{background:#CBD5E1;color:#334}'+
  '.bbdrop.ov{background:rgba(201,162,39,.18)}';document.head.appendChild(c)})();
 /* BB-KAZANIM-END */
+/* BB-DENEME-PLUS · karşılaştırma, kazanım karnesi, hedefe giden yol, WhatsApp özeti (deneme/analiz.js = window.BBDA) */
+function bbDaCoef(d){if(bbIsLise()){var t=BBD.dnT||'tyt';return t==='tyt'?(BB_YK.tyt[d.g]||0):((BB_YK[BBD.al||'say']||{})[d.g]||0)}return BBD.gr==='8'?(+d.c||0):0}
+function bbDaCtx(D){var B=window.BBDA;if(B){B.on=function(){bbRender()};B.toast=toast;B.onHp=function(v){var st=BBU.sid&&bbStu(BBU.sid);if(!st)return;st.hp=v===''?'':Math.max(100,Math.min(500,v));save();bbRender();toast(st.hp?'Hedef puan kaydedildi ✓':'Hedef puan silindi')}}
+  return {D:D,ders:BBD.d,net:bbDnNet,tot:bbDnTot,puan:bbPuan,coef:bbDaCoef,fmt:bbFmt,esc:bbEsc,fd:fd}}
+function bbDnWa(st){if(!window.BBDA)return;var c=bbDaCtx(bbDns(st.id)),V=c.D.filter(function(x){return bbDnTot(x)!=null});if(!V.length){toast('Önce bir deneme girin');return}
+  var R=[];if(st.ph)R.push(['v0','👪 Veli · '+bbPhFmt(st.ph),st.ph,'v']);bbAcc(st).v.forEach(function(v,i){if(v.ph&&bbPh(v.ph)!==bbPh(st.ph||''))R.push(['v'+(i+1),'👪 '+(v.name||'Veli')+' · '+bbPhFmt(v.ph),v.ph,'v'])});
+  if(st.sph)R.push(['o','🎓 Öğrenci · '+bbPhFmt(st.sph),st.sph,'o']);R.push(['xv','👪 Veli (WhatsApp’ta kişi seçerim)','','v'],['xo','🎓 Öğrenci (WhatsApp’ta kişi seçerim)','','o']);
+  openM('<h3>💬 Deneme özeti gönder</h3><p class="mut">Özet metni aşağıda; isterseniz düzenleyip WhatsApp’ta açın ya da kopyalayın.</p>'+
+    '<div class="g2"><div><label>Deneme</label><select id="bbWaD">'+V.slice().reverse().map(function(x){return '<option value="'+x.id+'">'+esc(x.n||'Deneme')+' · '+fd(x.d,{day:'numeric',month:'short'})+'</option>'}).join('')+'</select></div><div><label>Kime</label><select id="bbWaTo">'+R.map(function(r){return '<option value="'+r[0]+'">'+esc(r[1])+'</option>'}).join('')+'</select></div></div>'+
+    '<label>Mesaj</label><textarea id="bbWaT" rows="14" style="width:100%;font:inherit;font-size:13px;line-height:1.45"></textarea>'+
+    '<div class="acts"><button class="btn g" data-a="close">Kapat</button><button class="btn g" id="bbWaC">📋 Kopyala</button><a class="btn wa" id="bbWaGo" target="_blank" rel="noopener" href="#">💬 WhatsApp’ta aç</a></div>');
+  var cur=function(){var k=$('bbWaTo').value;return R.find(function(r){return r[0]===k})||R[0]},go=function(){$('bbWaGo').href=bbWaUrl(cur()[2],$('bbWaT').value)},
+    fill=function(){var x=V.find(function(y){return y.id===$('bbWaD').value})||V[V.length-1];$('bbWaT').value=BBDA.waText(c,x,{to:cur()[3],name:st.name,hp:st.hp,coach:S.set.teacherFull||S.set.teacher||''});go()};
+  $('bbWaD').onchange=fill;$('bbWaTo').onchange=fill;$('bbWaT').oninput=go;$('bbWaC').onclick=function(){bbCopy($('bbWaT').value,'Özet kopyalandı ✓')};fill();setTimeout(function(){var t=$('bbWaT');if(t){t.scrollTop=0;t.setSelectionRange(0,0)}},120)}
 /* BIREBIR-END */
 
 /* ---- Lig: silme / geri yükleme + lider kutlaması ---- */
@@ -7158,6 +7175,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='fsn
 <script src="kaynak/embed.js?v=20261211b"></script>
 <script src="rehber/olcekler.js?v=20261213a"></script>
 <script src="rehber/anket.js?v=20261215b"></script>
+<script src="deneme/analiz.js?v=20261215a"></script>
 <script src="oyun.js?v=20261212b"></script>
 <script src="mobile.js?v=20261206a"></script>
 <script>/* ana ekrana ekle: uygulama simgesi ve kurulum için service worker her açılışta kaydedilir */
