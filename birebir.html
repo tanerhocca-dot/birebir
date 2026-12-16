@@ -19,6 +19,7 @@
 <script src="kaynak/embed.js?v=20261216a"></script>
 <script src="rehber/olcekler.js?v=20261213a"></script>
 <script src="deneme/analiz.js?v=20261215a"></script>
+<script src="konu/ilerleme.js?v=20261216a"></script>
 <script src="oyun.js?v=20261212b"></script>
 <style>
 :root{--bg:#F6F2E8;--card:#fff;--tx:#1F2430;--mut:#6B7180;--bd:#E7E1D2;--g1:#C9A227;--g2:#F3D77A;--k:#161616;--ok:#23845F;--warn:#B9741F;--bad:#C4503F;--okb:#DDF3E9;--warnb:#FCEBCF;--badb:#F9DED9;color-scheme:light}
@@ -1248,6 +1249,8 @@ function vAn(){bbUse(DOC,'dn',SEX);var L=logs(),td=today(),from=bbAdd(td,-27),L4
   var h='<div class="sg span" role="tablist">'+[['gn','Genel'],['ds','Dersler'],['kn','Konular']].map(function(x){return '<button data-a="sub" data-k="an" data-v="'+x[0]+'" class="'+(S===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
   if(S==='ds')return '<div class="vw c2">'+h+'<div class="card"><h2>📚 Ders ders başarım <span class="mut">(4 hafta)</span></h2>'+BBD.d.map(function(d){var a=A.d[d.k];return bbHbar(esc(d.n),a?bbPct(a.D,a.Y,a.B):null,a?a.q+' soru · D '+a.D+' · Y '+a.Y:'kayıt yok',d.col)}).join('')+'</div>'+
     '<div class="card"><h2>🧭 Konu haritam</h2>'+BBD.d.map(function(d){var n=d.konu.filter(function(k){return kt[d.k+'|'+k]===2}).length;return bbHbar(esc(d.n),Math.round(n/d.konu.length*100),n+'/'+d.konu.length+' konu tamam',d.col)}).join('')+'</div></div>';
+  if(S==='kn'&&window.BBKI){bbUse(DOC);var P=[];BBKI.on=function(){draw()};[wk0(),bbAdd(wk0(),7)].forEach(function(w){tasks(w).forEach(function(t){if(!t.kn)return;var d=bbAdd(w,t.g),l=bbTaskLog(L,t.id);if(d>=td&&!(l&&l.s==='y'))P.push({d:d,ds:t.ds,kn:t.kn})})});
+    return '<div class="vw">'+h+BBKI.view({ders:BBD.d.filter(function(x){return x.konu&&x.konu.length}),kt:kt,logs:L,dn:DOC&&DOC.dn||[],plan:P,td:td,esc:esc,yt:bbYt,me:PDOC?0:1})+'</div>'}
   if(S==='kn'){var Kk=Object.keys(AA.k).map(function(k){return AA.k[k]}).filter(function(k){return k.q>=5}).sort(function(a,b){return bbPct(a.D,a.Y,a.B)-bbPct(b.D,b.Y,b.B)});
     return '<div class="vw">'+h+'<div class="card"><h2>🎯 Konu konu başarım</h2>'+(Kk.length?Kk.slice(0,20).map(function(k){var d=bbDers(k.ds);return '<div class="kr">'+bbHbar(esc(k.kn)+' <span class="mut">· '+esc(d.s)+'</span>',bbPct(k.D,k.Y,k.B),k.q+' soru',d.col)+'<a class="yt" href="'+bbYt(k.ds,k.kn)+'" target="_blank" rel="noopener" title="Konu anlatım videoları">▶</a></div>'}).join(''):'<div class="empty">Konusunu seçerek soru girdikçe en zayıf konuların burada üstte görünür. ▶ ile konu anlatım videolarını açabilirsin.</div>')+'</div></div>'}
   var k='<div class="kp"><div><b>'+A.q+'</b><small>Soru · 4 hafta</small></div><div><b class="'+(A.q?(bbPct(A.D,A.Y,A.B)<50?'lo':bbPct(A.D,A.Y,A.B)<70?'mi':'hi'):'')+'">'+(A.q?'%'+bbPct(A.D,A.Y,A.B):'—')+'</b><small>Başarı</small></div><div><b>'+AA.q+'</b><small>Toplam soru</small></div><div><b>'+(A.dk>=60?Math.floor(A.dk/60)+' sa':A.dk+' dk')+'</b><small>Süre · 4 hafta</small></div></div>';
