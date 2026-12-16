@@ -9,7 +9,7 @@ Sınıf Pusulası'ndaki BireBir koçluk modülünün ayrı sitesi.
 
 ## LGS Kaynak Rehberi (`kaynak/`)
 
-- `kaynak/index.html`: rehberin BireBir tasarımıyla yazılmış salt okunur sayfası (elle düzenlenir). Koç uygulamasında BireBir → Kaynak Rehberi, öğrenci/veli sayfasında Kaynaklar sekmesinden açılır; doğrudan açılınca uyarı gösterir. Sınıf seçimi, Test/Okuma ayrımı, arama, ders ve zorluk filtreleri, çok satanlar, cihazda saklanan "Listem" (yazdır/paylaş) ve yapay zekâ önerileri (`bbai.js`) içerir.
+- `kaynak/index.html`: rehberin BireBir tasarımıyla yazılmış salt okunur sayfası (elle düzenlenir). Koç uygulamasında BireBir → Kaynak Rehberi, öğrenci/veli sayfasında Kaynaklar sekmesinden açılır; doğrudan açılınca uyarı gösterir. Sınıf seçimi, Test/Okuma ayrımı, arama, açılır filtreler (yayın türü, ders, yayınevi, zorluk), açılıp kapanan ders grupları, çok satanlar, cihazda saklanan "Listem" (yazdır/paylaş) ve yapay zekâ önerileri (`bbai.js`) içerir.
 - Veri: rehber önce `kaynak-veri` dalındaki `data.json`'u (raw.githubusercontent.com) okur, `kaynak/data.json` yedektir; ikisinden yenisi kullanılır. Haftalık güncelleme: Claude'daki veritabanı dökülür ve `bash tools/kaynak/sync.sh DOKUM_KLASORU` çalıştırılır (yalnızca `kaynak-veri` dalına yazar, main'e dokunmaz).
 - `kaynak/embed.js`: sekmeyi açan sayfalara rehberi tek, sabit bir iframe olarak yerleştirir; öğrencinin sınıfı değişince sayfaya bildirir.
 - Onaylar, silme ve haftalık tarama Claude'daki uygulamada yapılır.
