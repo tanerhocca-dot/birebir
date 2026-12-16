@@ -3395,8 +3395,14 @@ function bbAnV(st){var seg='<div class="bbanseg"><button class="'+(BBU.anv==='im
   return h}
 function chipsBB(items,cur,k){return '<div class="chips">'+items.map(function(i){return '<button class="chip'+(cur===i[0]?' on':'')+'" data-bb="'+k+'" data-v="'+i[0]+'">'+i[1]+'</button>'}).join('')+'</div>'}
 
-/* ---------- konu haritası ---------- */
-function bbKnV(st){var sid=st.id,ds=bbDsAll().some(function(d){return d.k===BBU.ds})?BBU.ds:BBD.d[0].k,kt=bbS().kt[sid]||{},A=bbAgg(bbLogs(sid).concat(bbImLogs(sid))),d=bbDers(ds);
+/* ---------- konu ilerlemesi (konu/ilerleme.js = window.BBKI; yoksa eski konu haritası) ---------- */
+function bbKnV(st){if(window.BBKI)return bbKiV(st);return bbKnV0(st)}
+function bbKiV(st){var sid=st.id,td=bbTd(),L=bbLogs(sid),w0=bbW0(st),P=[];BBKI.on=bbRender;
+  [w0,bbAdd(w0,7)].forEach(function(w){bbTasks(sid,w).forEach(function(t){if(!t.kn)return;var d=bbAdd(w,t.g),l=bbTaskLog(L,t.id);if(d>=td&&!(l&&l.s==='y'))P.push({d:d,ds:t.ds,kn:t.kn})})});
+  return BBKI.view({ders:bbDsAll().filter(function(x){return x.konu&&x.konu.length}),kt:bbS().kt[sid]||{},logs:L.concat(bbImLogs(sid)),dn:bbS().dn[sid]||[],plan:P,td:td,esc:esc,yt:bbYt,
+    tg:function(k){return ' data-bb="ktTg" data-k="'+esc(k)+'"'},plan2:function(ds,kn){return ' data-bb="kPlan" data-ds="'+esc(ds)+'" data-kn="'+esc(kn)+'"'}})}
+/* ---------- eski konu haritası ---------- */
+function bbKnV0(st){var sid=st.id,ds=bbDsAll().some(function(d){return d.k===BBU.ds})?BBU.ds:BBD.d[0].k,kt=bbS().kt[sid]||{},A=bbAgg(bbLogs(sid).concat(bbImLogs(sid))),d=bbDers(ds);
   var h=chipsBB(bbDsAll().filter(function(x){return x.konu&&x.konu.length}).map(function(x){return [x.k,x.s]}),ds,'kds');
   var done=d.konu.filter(function(k){return kt[ds+'|'+k]===2}).length;
   h+='<div class="card"><div class="sec" style="--dc:'+d.col+'">🧭 '+esc(d.n)+' konu haritası <span class="mut">· '+done+'/'+d.konu.length+' tamam</span></div><div class="bbbar"><i style="width:'+Math.round(done/d.konu.length*100)+'%;background:'+d.col+'"></i></div><p class="mut" style="margin:8px 0">Durumu değiştirmek için dairelere dokunun: ○ başlanmadı · ◐ çalışılıyor · ● tamamlandı. kırmızı düğme konu anlatım videolarını açar.</p>'+
@@ -3597,7 +3603,7 @@ document.addEventListener('click',function(ev){if(!ev.target.closest('.bbmw'))do
   if(a==='bkLog'){var bk6=bbBkFind(sid2,id);if(!bk6)return;var dd=b.dataset.d||bbTd(),done6=0;bbRls(sid2).forEach(function(l){if(l.b===bk6.id&&l.d===dd)done6+=+l.p||0});openM('<div id="bbLg2"><h3>📚 '+esc(bk6.t)+'</h3><p class="mut">'+fd(dd,{weekday:'long',day:'numeric',month:'long'})+(done6?' · bu gün '+done6+' sayfa kayıtlı':'')+'</p><label>Kaç sayfa okudu?</label><div class="bbstp"><button type="button" data-kst="-5">−</button><input id="bkLP" type="number" inputmode="numeric" min="1" max="500" value="'+bk6.g+'"><button type="button" data-kst="5">＋</button></div><div class="acts"><button class="btn y" data-bb="bkLogSave" data-id="'+bk6.id+'" data-d="'+dd+'" style="flex:1">Kaydet</button><button class="btn g" data-a="close">Vazgeç</button></div></div>');$('bbLg2').addEventListener('click',function(e){var s=e.target.closest('[data-kst]');if(s){var i=$('bkLP');i.value=Math.max(1,Math.min(500,(+i.value||0)+(+s.dataset.kst)))}});return}
   if(a==='bkLogSave'){var bk7=bbBkFind(sid2,id);if(!bk7)return;var pp=Math.max(1,Math.min(500,parseInt($('bkLP').value,10)||0));(B.rl[sid2]=B.rl[sid2]||[]).push({id:uid(),b:bk7.id,d:b.dataset.d||bbTd(),p:pp,at:Date.now()});var fin=bbBkAutoDone(sid2,bk7);save();closeM();bbRender();toast(fin?'Kitap bitti! 🎉':pp+' sayfa kaydedildi 📚');return}
   if(a==='dnr'){BBU.dsel=Object.assign({},BBU.dsel||{},{m:v});bbRender();return}
-  if(a==='kPlan'){var tm=bbAdd(bbTd(),1),wk2=bbW0(st,tm),g2=Math.round((new Date(tm)-new Date(wk2))/864e5),ar=bbTasks(sid2,wk2);ar.push({id:uid(),g:g2,o:ar.filter(function(t){return t.g===g2}).length,ds:b.dataset.ds,kn:b.dataset.kn,tp:'konu',q:20,dk:40,nt:'Denemede eksik çıkan konu'});bbWkSet(sid2,wk2,ar);save();toast(b.dataset.kn+' → '+bbGunL(wk2,g2)+' programına eklendi');return}
+  if(a==='kPlan'){var tm=bbAdd(bbTd(),1),wk2=bbW0(st,tm),g2=Math.round((new Date(tm)-new Date(wk2))/864e5),ar=bbTasks(sid2,wk2);ar.push({id:uid(),g:g2,o:ar.filter(function(t){return t.g===g2}).length,ds:b.dataset.ds,kn:b.dataset.kn,tp:'konu',q:20,dk:40,nt:b.closest('.bki')?'Konu tekrarı':'Denemede eksik çıkan konu'});bbWkSet(sid2,wk2,ar);save();toast(b.dataset.kn+' → '+bbGunL(wk2,g2)+' programına eklendi');if(b.closest('.bki'))bbRender();return}
   if(a==='kds'){BBU.ds=v;bbRender();return}
   if(a==='ktTg'){var K=B.kt[sid2]=B.kt[sid2]||{},k=b.dataset.k;K[k]=((K[k]||0)+1)%3;save();bbRender();return}
   if(a==='lgNew'){if(st.lg&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Eski şifre çalışmaz olacak · tekrar dokunun';return}bbLgMake(st);return}
@@ -7181,6 +7187,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='fsn
 <script src="rehber/olcekler.js?v=20261213a"></script>
 <script src="rehber/anket.js?v=20261216a"></script>
 <script src="deneme/analiz.js?v=20261215a"></script>
+<script src="konu/ilerleme.js?v=20261216a"></script>
 <script src="oyun.js?v=20261212b"></script>
 <script src="mobile.js?v=20261206a"></script>
 <script>/* ana ekrana ekle: uygulama simgesi ve kurulum için service worker her açılışta kaydedilir */
