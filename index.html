@@ -7172,7 +7172,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='fsn
  function fit(){var n=document.getElementById('nav');if(!n)return;var B=document.body;n.classList.remove('nshort');B.classList.remove('navtight');if(!cut(n))return;B.classList.add('navtight');if(!cut(n))return;n.classList.add('nshort')}
  var q=0,f=function(){if(q)return;q=requestAnimationFrame(function(){q=0;fit()})};addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(fit,350)});
  function obs(){var n=document.getElementById('nav');if(!n){setTimeout(obs,400);return}new MutationObserver(f).observe(n,{childList:true,subtree:true,characterData:true});fit()}obs();setTimeout(fit,800);setTimeout(fit,2000);try{document.fonts.ready.then(fit)}catch(e){}})();</script>
-<script src="kaynak/embed.js?v=20261211b"></script>
+<script src="kaynak/embed.js?v=20261216a"></script>
 <script src="rehber/olcekler.js?v=20261213a"></script>
 <script src="rehber/anket.js?v=20261216a"></script>
 <script src="deneme/analiz.js?v=20261215a"></script>
