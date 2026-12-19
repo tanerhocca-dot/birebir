@@ -3096,7 +3096,7 @@ function vBB(v){bbCss();bbV3Css();if(window.bbSetCss)bbSetCss();if(typeof kutAut
   if(BBU.sid&&!bbStu(BBU.sid))BBU.sid=null;if(!BBU.sid&&b.st.length)BBU.sid=b.st[0].id;if(!BBU.tab||(!BBU.sid&&BBU.tab!=='msg'&&BBU.tab!=='mh'&&BBU.tab!=='lig'&&BBU.tab!=='vid'&&BBU.tab!=='kut'&&BBU.tab!=='kay'&&BBU.tab!=='set'&&BBU.tab!=='dp'))BBU.tab='dash';
   var st=BBU.sid&&bbStu(BBU.sid),c;bbSetGr(st?st.gr:'8',window.bbCustFor?bbCustFor(st?st.gr:'8'):null);BBD.al=st&&st.al||'say';BBD.allDn=function(){return st?(bbS().dn[st.id]||[]):[]};if(BBU.tab==='dn'||BBU.tab==='inf')bbSetDn(BBU.tab==='dn'?BBU.dt:'tyt');
   if(BBU.tab==='set'&&window.bbSetV)c=bbSetV();else if(BBU.tab==='kut')c=kutView(b);else if(BBU.tab==='mh')c=dtView();else if(BBU.tab==='vid')c=bbVidV();else if(BBU.tab==='lig')c=bbLegV();else if(BBU.tab==='zo')c=zoV(b);else if(BBU.tab==='dp')c=bdpV(b);else if(BBU.tab==='kay')c=window.KAY?KAY.slot(st&&st.gr):'<div class="card">Kaynak Rehberi yüklenemedi; sayfayı yenileyin.</div>';else if(BBU.tab==='dash')c=(b.st.length?'':bbHomeHead(b))+bbDash2(b);else if(BBU.tab==='msg')c=bbMsgPage(b);else c=bbDetail(st);
-  v._h=null;v.innerHTML='<div class="bbL'+(bbSideOpen()?'':' col')+'">'+bbSide(b,st)+'<div class="bbmain">'+c+'</div></div>';bbSideFit();try{bbMobBar(b,st)}catch(e){console.warn(e)}
+  v._h=null;v.innerHTML='<div class="bbL'+(bbSideOpen()?'':' col')+'">'+bbSide(b,st)+'<div class="bbmain">'+c+'</div></div>';bbSideFit();try{bbMobBar(b,st)}catch(e){console.warn(e)}try{bbNkFab()}catch(e){console.warn(e)}
   if(foc){var m=$('bbMt');if(m){m.focus();m.setSelectionRange(m.value.length,m.value.length)}}}
 /* yan menü: ekranın altına kadar uzanır, öğeler eşit aralıklı */
 function bbSideFit(){var sd=document.querySelector('.bbside');if(!sd)return;var r=sd.getBoundingClientRect(),cs=getComputedStyle(sd),st=parseFloat(cs.top)||78,t=Math.max(r.top,st),h=Math.round(innerHeight-t-12);if(h<360){sd.classList.remove('fit');sd.style.height='';return}sd.classList.add('fit');sd.style.height=h+'px'}
@@ -6665,6 +6665,65 @@ function bbDnWa(st){if(!window.BBDA)return;var c=bbDaCtx(bbDns(st.id)),V=c.D.fil
   var cur=function(){var k=$('bbWaTo').value;return R.find(function(r){return r[0]===k})||R[0]},go=function(){$('bbWaGo').href=bbWaUrl(cur()[2],$('bbWaT').value)},
     fill=function(){var x=V.find(function(y){return y.id===$('bbWaD').value})||V[V.length-1];$('bbWaT').value=BBDA.waText(c,x,{to:cur()[3],name:st.name,hp:st.hp,coach:S.set.teacherFull||S.set.teacher||''});go()};
   $('bbWaD').onchange=fill;$('bbWaTo').onchange=fill;$('bbWaT').oninput=go;$('bbWaC').onclick=function(){bbCopy($('bbWaT').value,'Özet kopyalandı ✓')};fill();setTimeout(function(){var t=$('bbWaT');if(t){t.scrollTop=0;t.setSelectionRange(0,0)}},120)}
+/* BB-NEREDE-START */
+/* ================= Birebir · Nerede kalmıştık? (19 Aralık 2026) =================
+   Ana Sayfa ve Program ekranında sağ altta yüzen düğme. Açılan pencerede öğrenci seçilir, ders sonu notu yazılır;
+   tarih ve saat otomatik eklenir. Öğrencinin önceki notları (en yenisi üstte) aynı pencerede görünür.
+   Yalnız koç görür; öğrenci ve veli sayfasına gitmez. Veri: S.bb.nk = {sid:[{id,d:'YYYY-MM-DD',at:ms,t}]} */
+var BBNK={sid:null,t:'',all:0};
+function bbNkD(){var b=bbS();if(!b.nk||typeof b.nk!=='object'||Array.isArray(b.nk))b.nk={};return b.nk}
+function bbNkL(sid){var N=bbNkD(),L=N[sid];return Array.isArray(L)?L:[]}
+function bbNkToday(){var b=bbS(),td=bbTd(),g=(new Date(td+'T12:00').getDay()+6)%7,d=new Date(),now=d.getHours()*60+d.getMinutes(),sl=(b.dp&&Array.isArray(b.dp.sl)?b.dp.sl:[]).filter(function(s){return s.g===g&&s.sid&&bbStu(s.sid)});
+  sl.sort(function(a,c){return (bdpMin(a.b)||0)-(bdpMin(c.b)||0)});return {sl:sl,now:now}}
+function bbNkPick(){var T=bbNkToday(),best=null;T.sl.forEach(function(s){var a=bdpMin(s.b);if(a!=null&&a<=T.now+10)best=s});return best?best.sid:null}
+function bbNkFab(){var f=document.getElementById('bbNkF'),on=typeof UI!=='undefined'&&UI.tab==='bb'&&(BBU.tab==='dash'||BBU.tab==='prog')&&bbS().st.length>0;
+  if(!on){if(f)f.hidden=true;return}
+  if(!f){f=document.createElement('button');f.id='bbNkF';f.type='button';f.setAttribute('data-bbn','open');f.setAttribute('aria-label','Nerede kalmıştık? Ders sonu notu al');f.title='Nerede kalmıştık? · ders sonu notu';
+    f.innerHTML='<span class="bbnki"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5V20a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/><path d="M9 10h6M9 14h4"/><path d="m14.5 17.5 1.4 1.4 3-3"/></svg></span><span class="bbnkl">Nerede kalmıştık?</span>';document.body.appendChild(f)}
+  f.hidden=false}
+function bbNkAgo(d){var n=Math.round((new Date(bbTd()+'T12:00')-new Date(d+'T12:00'))/864e5);return n<=0?'bugün':n===1?'dün':n<7?n+' gün önce':n<30?Math.floor(n/7)+' hafta önce':Math.floor(n/30)+' ay önce'}
+function bbNkHm(at){if(!at)return '';var d=new Date(at);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function bbNkTx(t){return esc(t).replace(/\n/g,'<br>')}
+function bbNkOpen(){var b=bbS();if(!b.st.length)return;var sid=(BBU.tab==='prog'&&BBU.sid)||bbNkPick()||BBU.sid||b.st[0].id;if(!bbStu(sid))sid=b.st[0].id;BBNK={sid:sid,t:'',all:0};bbNkM(true)}
+function bbNkM(foc){var b=bbS(),st=bbStu(BBNK.sid);if(!st)return;var td=bbTd(),T=bbNkToday(),tod={};T.sl.forEach(function(s){tod[s.sid]=s.b});
+  var L=bbNkL(st.id).slice().sort(function(a,c){return (c.d<a.d?-1:c.d>a.d?1:0)||(c.at||0)-(a.at||0)}),last=L[0],rest=L.slice(1),sh=BBNK.all?rest:rest.slice(0,4);
+  var S2=b.st.slice().sort(function(a,c){var x=tod[a.id],y=tod[c.id];return x&&y?(x<y?-1:1):x?-1:y?1:0});
+  var pick=S2.length>8?'<select id="bbNkS" class="bbnks">'+S2.map(function(s){return '<option value="'+s.id+'"'+(s.id===st.id?' selected':'')+'>'+esc(s.name)+(tod[s.id]?' · bugün '+tod[s.id]:'')+'</option>'}).join('')+'</select>'
+    :'<div class="bbnkc" role="radiogroup" aria-label="Öğrenci">'+S2.map(function(s){var n=bbNkL(s.id).length;return '<button type="button" role="radio" aria-checked="'+(s.id===st.id)+'" class="'+(s.id===st.id?'on':'')+'" data-bbn="stu" data-sid="'+s.id+'"><span class="bbav sm">'+esc(ini(s.name))+'</span><b>'+esc(s.name.split(' ')[0])+'</b>'+(tod[s.id]?'<small>bugün '+esc(tod[s.id])+'</small>':n?'<small>'+n+' not</small>':'')+'</button>'}).join('')+'</div>';
+  var item=function(n,big){return '<div class="bbnkn'+(big?' big':'')+'"><div class="bbnknh"><b>🗓 '+esc(fd(n.d,{day:'numeric',month:'long',year:'numeric',weekday:'long'}))+'</b><small>'+(n.at?bbNkHm(n.at)+' · ':'')+bbNkAgo(n.d)+'</small><button type="button" class="bbnkx" data-bbn="del" data-id="'+n.id+'" title="Notu sil" aria-label="Notu sil">✕</button></div><p>'+bbNkTx(n.t)+'</p></div>'};
+  openM('<div class="bbnkm"><h3>📌 Nerede kalmıştık?</h3>'+pick+
+    (last?'<div class="bbnksec">En son ders notu</div>'+item(last,1):'<p class="mut bbnk0">'+esc(st.name)+' için henüz not yok. İlk notu aşağıya yazın.</p>')+
+    '<div class="bbnkw"><div class="bbnkwh"><span>✍️ Bugünün notu</span><span class="bbnkdt">🗓 '+esc(fd(td,{day:'numeric',month:'long',year:'numeric',weekday:'long'}))+' · otomatik</span></div>'+
+    '<textarea id="bbNkT" rows="4" maxlength="2000" placeholder="Bugün ne yaptık, hangi konuda kaldık? Örn: Üslü ifadeler kurallarını bitirdik, 2. testte 14. soruda kaldık. Gelecek ders: köklü ifadelere giriş.">'+esc(BBNK.t)+'</textarea></div>'+
+    '<div class="acts"><button type="button" class="btn y" data-bbn="save" style="flex:1">💾 Kaydet</button><button type="button" class="btn g" data-a="close">Kapat</button></div>'+
+    (rest.length?'<div class="bbnksec">Önceki notlar <span class="mut">('+rest.length+')</span></div><div class="bbnkls">'+sh.map(function(n){return item(n)}).join('')+'</div>'+(rest.length>sh.length?'<button type="button" class="btn g s bbnkmore" data-bbn="all">Tümünü göster (+'+(rest.length-sh.length)+')</button>':''):'')+'</div>');
+  var t=$('bbNkT');if(t){t.oninput=function(){BBNK.t=t.value};t.onkeydown=function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();bbNkSave()}};if(!foc){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
+  var s=$('bbNkS');if(s)s.onchange=function(){BBNK.sid=s.value;BBNK.all=0;bbNkM()}}
+function bbNkSave(){var t=($('bbNkT')||{}).value||'';t=t.trim();if(!t){toast('Önce notu yazın');var x=$('bbNkT');if(x)x.focus();return}
+  var N=bbNkD(),sid=BBNK.sid,st=bbStu(sid);if(!st)return;if(!Array.isArray(N[sid]))N[sid]=[];N[sid].push({id:uid(),d:bbTd(),at:Date.now(),t:t.slice(0,2000)});BBNK.t='';save();bbNkM();toast('📌 Not kaydedildi · '+st.name.split(' ')[0])}
+function bbNkDel(id){var N=bbNkD(),sid=BBNK.sid,L=bbNkL(sid),i=L.findIndex(function(n){return n.id===id});if(i<0)return;var n=L[i];L.splice(i,1);save();bbNkM();
+  toast('Not silindi',function(){var A=bbNkD();if(!Array.isArray(A[sid]))A[sid]=[];A[sid].push(n);save();if(!$('md').hidden&&document.querySelector('#mb .bbnkm')&&BBNK.sid===sid)bbNkM()})}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-bbn]');if(!b)return;ev.preventDefault();var a=b.dataset.bbn;
+  if(a==='open')bbNkOpen();else if(a==='stu'){BBNK.sid=b.dataset.sid;BBNK.all=0;bbNkM()}else if(a==='save')bbNkSave();else if(a==='del')bbNkDel(b.dataset.id);else if(a==='all'){BBNK.all=1;bbNkM()}});
+(function(){var c=document.createElement('style');c.id='bbNkCss';c.textContent=
+ '#bbNkF{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:8900;display:inline-flex;align-items:center;gap:8px;height:54px;padding:0 20px 0 8px;border:0;border-radius:999px;cursor:pointer;font:800 14.5px/1 Nunito,system-ui,sans-serif;color:#5B4708;background:linear-gradient(135deg,#FFE48A,#F5C74A);box-shadow:0 12px 28px -10px rgba(120,85,0,.55),0 0 0 1px rgba(200,160,40,.45) inset;-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .2s}'+
+ '#bbNkF[hidden]{display:none}#bbNkF:hover{transform:translateY(-2px);box-shadow:0 16px 32px -10px rgba(120,85,0,.6),0 0 0 1px rgba(200,160,40,.5) inset}#bbNkF:active{transform:scale(.96)}'+
+ '#bbNkF .bbnki{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.65);color:#7A5C00}'+
+ 'body.bbmdo #bbNkF,body:has(#bbsheet.in) #bbNkF{display:none}'+
+ '@media(max-width:760px){#bbNkF{right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:56px;height:56px;padding:0;justify-content:center}#bbNkF .bbnkl{display:none}#bbNkF .bbnki{background:none;width:auto;height:auto}#bbNkF .bbnki svg{width:26px;height:26px}}'+
+ '@media print{#bbNkF{display:none!important}}'+
+ '.bbnkm h3{margin-bottom:10px}.bbnkc{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}'+
+ '.bbnkc button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 5px;border-radius:999px;border:1px solid var(--bd,#E5E7EB);background:var(--card,#fff);font-size:13.5px}.bbnkc button b{font-weight:800}.bbnkc button small{font-size:11px;color:var(--mut,#6B7280);font-weight:700}'+
+ '.bbnkc button.on{background:#FFF3C4;border-color:#E0B53A;box-shadow:0 0 0 2px rgba(224,181,58,.35)}.bbnkc button:focus-visible{outline:2px solid #C9A227;outline-offset:2px}'+
+ '.bbnks{width:100%;margin:0 0 12px}.bbnksec{font-weight:800;font-size:12.5px;letter-spacing:.02em;color:var(--mut,#6B7280);margin:14px 0 6px;text-transform:uppercase}.bbnk0{margin:4px 0 10px}'+
+ '.bbnkn{border:1px solid var(--bd,#E5E7EB);border-radius:12px;padding:8px 12px;background:var(--card,#fff);margin-bottom:6px}.bbnkn.big{background:#FFFBEA;border-color:#EBD48A;border-left:4px solid #E0B53A}'+
+ '.bbnknh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bbnknh b{font-size:13px}.bbnknh small{font-size:12px;color:var(--mut,#6B7280)}'+
+ '.bbnkx{all:unset;cursor:pointer;margin-left:auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#9CA3AF;font-size:13px}.bbnkx:hover{background:#FDECEC;color:#C0392B}'+
+ '.bbnkn p{margin:5px 0 2px;font-size:14px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}.bbnkn.big p{font-size:15px}'+
+ '.bbnkw{margin-top:12px}.bbnkwh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-weight:800;font-size:14px;margin-bottom:6px}.bbnkdt{font-size:12px;font-weight:700;color:#8A6D12;background:#FFF3C4;padding:3px 9px;border-radius:999px}'+
+ '#bbNkT{width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;line-height:1.5;min-height:96px;resize:vertical}'+
+ '.bbnkls{max-height:34vh;overflow:auto}.bbnkmore{margin-top:4px}';document.head.appendChild(c)})();
+/* BB-NEREDE-END */
 /* BIREBIR-END */
 
 /* ---- Lig: silme / geri yükleme + lider kutlaması ---- */
