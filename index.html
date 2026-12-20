@@ -3549,7 +3549,7 @@ document.addEventListener('click',function(ev){if(!ev.target.closest('.bbmw'))do
   if(a==='back'){BBU.tab='dash';scrollTo(0,0);render();return}
   if(a==='mlist'){BBU.mlist=1;render();return}
   if(a==='tab'){BBU.tab=v;if(v==='msg')BBU.mlist=0;scrollTo(0,0);render();setTimeout(function(){bbAnimate($('view'))},0);return}
-  if(a==='menu'){var mn=b.parentNode.querySelector('.bbmenu');if(mn){mn.hidden=!mn.hidden;if(!mn.hidden&&mn.classList.contains('bbsl')&&b.closest('.bbside')){var r=b.getBoundingClientRect();mn.style.left=(r.right+8)+'px';mn.style.top=Math.max(8,Math.min(r.top,innerHeight-mn.offsetHeight-8))+'px';mn.style.right='auto';mn.style.maxWidth='calc(100vw - '+(r.right+16)+'px)';mn.style.minWidth=Math.min(280,innerWidth-r.right-16)+'px'}}return}
+  if(a==='menu'){var mn=b.parentNode.querySelector('.bbmenu');if(mn){mn.hidden=!mn.hidden;if(!mn.hidden&&!mn.classList.contains('bbsl'))bbMenuFit(mn,b);if(!mn.hidden&&mn.classList.contains('bbsl')&&b.closest('.bbside')){var r=b.getBoundingClientRect();mn.style.left=(r.right+8)+'px';mn.style.top=Math.max(8,Math.min(r.top,innerHeight-mn.offsetHeight-8))+'px';mn.style.right='auto';mn.style.maxWidth='calc(100vw - '+(r.right+16)+'px)';mn.style.minWidth=Math.min(280,innerWidth-r.right-16)+'px'}}return}
   if(a==='openMsg'){BBU.sid=b.dataset.sid;BBU.tab='msg';BBU.mlist=0;render();return}
   if(a==='ntPerm'){try{Notification.requestPermission().then(function(){render()})}catch(x){}return}
   if(a==='pull'){toast('Öğrenci girişleri alınıyor…');bbPull(true);return}
@@ -6254,6 +6254,16 @@ function rhAyPdf(st,r){var K=rhAk(),L=rhL(),X=K&&K.anket(r.a);if(!X||!L)return;v
   var q=X.bol.filter(function(z){return z.tur==='likert'})[0],M=(r.c||{})[q.k]||{};if(Object.keys(M).length)B.push({t:'h',s:q.s},{t:'cubuklar',satirlar:q.mad.map(function(m,i){var v=M[i]||0;return {l:m,v:v*20,renk:v>=4?'#2E9E6A':v>=3?'#E0A526':'#D9534F',e:v?q.sec[v-1][1]:'—'}})});
   rhPdfGo('📄 Anket sonucu',esc(st.name+' · '+X.kisa),B,{ust:'Rehberlik · Ayrılış anketi',baslik:X.ad,bilgi:[['Öğrenci',st.name],['Cevap tarihi',L.trTarih(r.bt)]],alt:'BireBir · '+X.kisa+' · yalnız koç içindir'},st.name+'_'+X.kisa.replace(/\s+/g,'_'))}
 /* BB-REHBERLIK-END */
+/* BB-MENU-FIT: açılır menü (⋯ Diğer vb.) ekranın altına, telefonda alt menünün (#bbbar) altına taşmasın.
+   Altta yer yoksa ve üstte daha çok yer varsa menü düğmenin üstüne açılır; sığmazsa kendi içinde kaydırılır. */
+function bbMenuBottom(){var b=0,bar=document.getElementById('bbbar');if(bar){var cs=getComputedStyle(bar);if(cs.display!=='none'&&cs.visibility!=='hidden'){var r=bar.getBoundingClientRect();if(r.height&&r.top>innerHeight/2)b=innerHeight-r.top}}
+ if(!b){var t=document.createElement('div');t.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);visibility:hidden';document.body.appendChild(t);b=t.offsetHeight;t.remove()}return b}
+function bbMenuFit(mn,btn){if(!mn)return;mn.classList.remove('bbmup');mn.style.maxHeight='';mn.style.overflowY='';
+ var r=mn.getBoundingClientRect(),br=(btn||mn.parentNode).getBoundingClientRect(),H=window.visualViewport?visualViewport.height:innerHeight,lim=Math.min(innerHeight,H)-bbMenuBottom()-10;
+ if(r.bottom<=lim)return;var top=10,below=lim-r.top,above=br.top-6-top-10,need=mn.scrollHeight;
+ if(below<Math.min(need,220)&&above>below){mn.classList.add('bbmup');if(need>above){mn.style.maxHeight=Math.max(120,above)+'px';mn.style.overflowY='auto'}}
+ else{mn.style.maxHeight=Math.max(120,below)+'px';mn.style.overflowY='auto'}}
+(function(){var st=document.createElement('style');st.textContent='.bbmenu.bbmup{top:auto!important;bottom:calc(100% + 6px)!important}.bbmenu{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}body:has(#bbFanBd) #bbNkF{display:none!important}.bbmw:has(>.bbmenu.bbmup:not([hidden])){z-index:50!important}';document.head.appendChild(st)})();
 /* BB-MODAL-BAR: telefonda açık pencere (#md) alt menünün (#bbbar) altında kalmasın: pencere açıkken alt menü gizlenir */
 (function(){var st=document.createElement('style');st.textContent='body.bbonly.bbmdo #bbbar,body.bbonly.bbmdo #bbsheet{display:none!important}@media(max-width:760px){body.bbonly.bbmdo #md{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}}';document.head.appendChild(st);
 function sync(){var m=document.getElementById('md');document.body.classList.toggle('bbmdo',!!(m&&!m.hidden))}
