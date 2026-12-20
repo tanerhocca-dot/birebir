@@ -14,7 +14,8 @@ function r2(v){return Math.round(v*100)/100}
 function avg(a){return a.length?a.reduce(function(s,v){return s+v},0)/a.length:null}
 function fold(s){return String(s||'').toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]+/g,' ').trim()}
 function dlt(c,v){if(v==null||isNaN(v))return '';v=r2(v);return '<span class="bda-d '+(v>0?'up':v<0?'dn':'eq')+'">'+(v>0?'▲ ':v<0?'▼ ':'±')+c.fmt(Math.abs(v))+'</span>'}
-function dyb(x,d){var r=(x.r||{})[d.k];if(!r||(r[0]===''&&r[1]===''))return null;var D=+r[0]||0,Y=+r[1]||0,B=r[2]===''||r[2]==null?Math.max(0,d.q-D-Y):+r[2];return [D,Y,B]}
+/* 75 soruluk denemede (x.f=75) ham doğru/yanlış/boş x.r75'te; net ve puan x.r'deki 90'lık karşılıktan */
+function dyb(x,d){var f=x.f===75&&x.r75,r=(f?x.r75:x.r||{})[d.k];if(!r||(r[0]===''&&r[1]===''))return null;var q=f?({tr:15,mat:15,fen:15}[d.k]||d.q):d.q,D=+r[0]||0,Y=+r[1]||0,B=r[2]===''||r[2]==null?Math.max(0,q-D-Y):+r[2];return [D,Y,B]}
 function valid(c){return c.D.filter(function(x){return c.tot(x)!=null})}
 function sh(c,x){return c.fd(x.d,{day:'numeric',month:'short'})}
 
@@ -87,7 +88,7 @@ BBDA.goal=function(c,o){o=o||{};var V=valid(c);if(!V.length)return '';var L3=V.s
 
 /* ---------- 4) WhatsApp için deneme özeti ---------- */
 BBDA.waText=function(c,x,o){o=o||{};var V=valid(c),i=V.indexOf(x),pv=i>0?V[i-1]:null,t=c.tot(x),p=c.puan(x),fn=String(o.name||'').split(' ')[0],ve=o.to!=='o';
-  var s=(ve?'Sayın velimiz,\n'+(o.name||'')+' · deneme sonucu':'Merhaba '+fn+' 👋\nDeneme sonucun')+'\n📝 '+(x.n||'Deneme')+' · '+c.fd(x.d,{day:'numeric',month:'long',year:'numeric'})+'\n\n';
+  var s=(ve?'Sayın velimiz,\n'+(o.name||'')+' · deneme sonucu':'Merhaba '+fn+' 👋\nDeneme sonucun')+'\n📝 '+(x.n||'Deneme')+' · '+c.fd(x.d,{day:'numeric',month:'long',year:'numeric'})+(x.f===75?'\n(75 soruluk deneme; net ve puan 90 soruluk denemeye oranlandı)':'')+'\n\n';
   s+='Toplam: '+c.fmt(t)+' net';if(pv){var dd=r2(t-c.tot(pv));s+=' ('+(dd>0?'▲ +'+c.fmt(dd):dd<0?'▼ '+c.fmt(-dd):'±0')+' önceki denemeye göre)'}if(p!=null)s+='\nTahmini puan: '+c.fmt(p);s+='\n\n';
   var best=null,worst=null;c.ders.forEach(function(d){var r=dyb(x,d),n=c.net(x,d.k);if(!r)return;var pn=pv?c.net(pv,d.k):null,pc=n/d.q;s+='• '+d.n+': '+c.fmt(n)+' net (D '+r[0]+' · Y '+r[1]+' · B '+r[2]+')'+(pn!=null&&r2(n-pn)?' '+(n>pn?'▲':'▼')+c.fmt(Math.abs(r2(n-pn))):'')+'\n';if(d.q>=5){if(!best||pc>best[1])best=[d,pc];if(!worst||pc<worst[1])worst=[d,pc]}});
   if(best&&worst&&best[0]!==worst[0])s+='\n💪 En güçlü ders: '+best[0].n+' (%'+Math.round(best[1]*100)+')\n🎯 Üzerinde duracağımız ders: '+worst[0].n+' (%'+Math.max(0,Math.round(worst[1]*100))+')\n';
