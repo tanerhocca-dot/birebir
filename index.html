@@ -1463,7 +1463,7 @@ function bbRole(d){var tb=d.querySelector('.sptabs'),tf=d.querySelector('#spTF')
 new MutationObserver(function(){var d=document.getElementById('spL');if(d){fix(d);bbRole(d)}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
-<script src="cloud.js?v=20261227a"></script>
+<script src="cloud.js?v=20261227b"></script>
 <script>
 /* ================= SINIF PUSULASI · AVATAR ÇİZİCİ (fotoğraf kullanmaz) ================= */
 (function(){
@@ -1681,17 +1681,17 @@ function baseGet(){if(BASE)return typeof BASE==='string'?noSync(JSON.parse(BASE)
 function adopt(o){SJS=null;Object.keys(S).forEach(function(k){delete S[k]});Object.assign(S,o);fix()}
 function withTo(p,ms){return Promise.race([p,new Promise(function(_,no){setTimeout(function(){no('to')},ms)})])}
 /* CSIG: buluttaki kaydın son bilinen imzası; değişmediyse büyük veri yeniden indirilmez ve çözülmez */
-var CSIG='',CDIRTY=false,CFAIL=0,CBAD=0,CWARN=0,CRACE=0;
-async function cloudMergeIn(){var snap=await withTo(ref.get({known:RW?CSIG:''}),15000);if(!snap)throw new Error('okunamadı');if(snap.cached)throw new Error('çevrimdışı');CBAD=0;if(!snap.exists||snap.same)return null;var d=snap.data();if(!d||!d.data)return null;var Rm=JSON.parse(d.data),rs=Rm._sync||{};
+var CSIG='',CDIRTY=false,CFAIL=0,CBAD=0,CWARN=0,CRACE=0,CAV=0;/* CAV: buluttaki kaydın Sınıf Pusulası sürüm işareti (_sync.av); düşürülürse eski Pusula uygulamaları yeni veriyi ezebilir */
+async function cloudMergeIn(){var snap=await withTo(ref.get({known:RW?CSIG:''}),15000);if(!snap)throw new Error('okunamadı');if(snap.cached)throw new Error('çevrimdışı');CBAD=0;if(!snap.exists||snap.same)return null;var d=snap.data();if(!d||!d.data)return null;var Rm=JSON.parse(d.data),rs=Rm._sync||{};CAV=Math.max(CAV,+rs.av||0);
   if(rs.w&&rs.w===RW){CSIG=snap.sig||'';return null}var L0=noSync(S),R0=noSync(Rm),sm=safeMerge(baseGet(),L0,R0,true,!rs.w),M=sm.M,dirty=!m3eq(M,R0),chg=!m3eq(M,L0);if(chg)adopt(M);RW=rs.w||('eski.'+Date.now());CSIG=snap.sig||'';baseSetJs(d.data);if(sm.g)console.warn('eşitleme koruması',sm.g);return {dirty:dirty,chg:chg,g:sm.g}}
 /* buluttaki kayıt üst üste okunamayacak kadar bozuksa: son günlük yedekle birleştirip onar */
 async function cloudRepair(){var B=null;try{B=(await cbakList())[0]}catch(e){}if(B){var x=JSON.parse((await phRef.doc('bak'+B.i).get()).data().data);adopt(merge3(m3def(),noSync(S),noSync(x)))}if(!m3n(S))throw new Error('onarılacak veri yok');console.warn('bulut kaydı onarıldı',B&&B.at)}
-function cloudLater(e){CDIRTY=true;clearTimeout(tm);if(e&&e.code==='failed-precondition'&&CRACE<6){CRACE++;tm=setTimeout(cloudWrite,300+Math.random()*900*CRACE);return}CFAIL++;tm=setTimeout(cloudWrite,Math.min(12e4,4000*Math.pow(2,Math.min(CFAIL,5))));if(CFAIL>1&&Date.now()-CWARN>3e5){CWARN=Date.now();toast('☁️ Buluta ulaşılamıyor · değişiklikler cihazda, bağlantı gelince kaydedilecek')}console.warn('bulut kaydı bekliyor',e&&(e.code||e.message)||e)}
+function cloudLater(e){CDIRTY=true;clearTimeout(tm);if(e&&(e.code==='failed-precondition'||e.code==='permission-denied')&&CRACE<6){CRACE++;tm=setTimeout(cloudWrite,300+Math.random()*900*CRACE);return}CFAIL++;tm=setTimeout(cloudWrite,Math.min(12e4,4000*Math.pow(2,Math.min(CFAIL,5))));if(CFAIL>1&&Date.now()-CWARN>3e5){CWARN=Date.now();toast('☁️ Buluta ulaşılamıyor · değişiklikler cihazda, bağlantı gelince kaydedilecek')}console.warn('bulut kaydı bekliyor',e&&(e.code||e.message)||e)}
 async function cloudWrite(){if(!ref)return;clearTimeout(tm);if(SYNCB){tm=setTimeout(cloudWrite,500);return}SYNCB=true;CDIRTY=true;
   try{if(navigator.onLine===false)throw new Error('çevrimdışı');
     /* önce buluttakini oku ve birleştir; okunamadıysa ASLA üstüne yazma, sonra yeniden dene */
     try{var mi=await cloudMergeIn();if(mi&&mi.chg)render()}catch(e){if(!e||e.code!=='bozuk'||++CBAD<3)throw e;await cloudRepair();render()}
-    S._sync={at:Date.now(),dev:DEVID,w:DEVID+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};var w=S._sync.w,j0=sJs(),js=j0.slice(0,-1)+(j0.length>2?',':'')+'"_sync":'+JSON.stringify(S._sync)+'}';CDIRTY=false;sLs();
+    S._sync={at:Date.now(),dev:DEVID,av:CAV||undefined,w:DEVID+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};var w=S._sync.w,j0=sJs(),js=j0.slice(0,-1)+(j0.length>2?',':'')+'"_sync":'+JSON.stringify(S._sync)+'}';CDIRTY=false;sLs();
     var r=await withTo(ref.set({data:js},{strict:1}),45000);RW=w;CSIG=(r&&r.sig)||'';CFAIL=0;CBAD=0;CRACE=0;baseSetJs(js);cbakMaybe(js)}
   catch(e){cloudLater(e)}SYNCB=false}
 addEventListener('online',function(){if(CDIRTY&&ref){CFAIL=0;clearTimeout(tm);tm=setTimeout(cloudWrite,1500)}});
@@ -3106,7 +3106,7 @@ function bbFix(b){var ob=function(x){return x!==null&&typeof x==='object'&&!Arra
   b.st=arr(b.st,function(s){tx(s,'name','Adsız öğrenci');if(!s.name.trim())s.name='Adsız öğrenci';if(s.gr!=null)tx(s,'gr','8');if(s.hn!=null&&!ob(s.hn))delete s.hn;if(s.lg!=null&&!ob(s.lg))delete s.lg;if(s.acc!=null){if(!ob(s.acc))delete s.acc;else ['v','inv'].forEach(function(k){if(s.acc[k]!=null)s.acc[k]=Array.isArray(s.acc[k])?s.acc[k].filter(ob):[]})}});
   each('log',function(l){if(!gd(l.d))l.d=iso(l.at);tx(l,'ds');tx(l,'kn');tx(l,'nt');nm(l,'at')});
   each('dn',function(x){if(!gd(x.d))x.d=iso(x.at);tx(x,'n');nm(x,'at');if(!ob(x.r))x.r={};Object.keys(x.r).forEach(function(k){if(!Array.isArray(x.r[k]))delete x.r[k]});['k','q'].forEach(function(k){if(x[k]!=null)x[k]=Array.isArray(x[k])?x[k].filter(ob):[]})});
-  each('bk',function(x){tx(x,'t');if(x.a!=null)tx(x,'a');nm(x,'at')});each('rl',function(x){if(!gd(x.d))x.d=iso(x.at);nm(x,'at')});
+  each('bk',function(x){tx(x,'t');if(x.a!=null)tx(x,'a');nm(x,'at')});each('rl',function(x){if(!gd(x.d))x.d=iso(x.at);nm(x,'at')});each('ku',function(x){if(!gd(x.d))x.d=iso(x.at);nm(x,'dk');nm(x,'at')});
   ['ch','vch'].forEach(function(k){each(k,function(m){tx(m,'t');m.at=+m.at||0})});
   Object.keys(b.wk).forEach(function(sid){var W=b.wk[sid];if(!ob(W)){delete b.wk[sid];return}Object.keys(W).forEach(function(w){if(!Array.isArray(W[w])||!gd(w)){delete W[w];return}W[w]=arr(W[w],function(t){t.g=Math.max(0,Math.min(6,parseInt(t.g,10)||0));tx(t,'ds');tx(t,'kn')})})});
   ['kt','vw'].forEach(function(k){Object.keys(b[k]).forEach(function(s){if(!ob(b[k][s]))delete b[k][s]})})}
