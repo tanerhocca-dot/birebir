@@ -17,6 +17,6 @@ Sınıf Pusulası'ndaki BireBir koçluk modülünün ayrı sitesi.
 ## Eşitleme ve veri güvenliği (27 Aralık 2026)
 
 - `cloud.js` esbuild çıktısıdır (kaynak `sinif-pusulasi/tools/src/cloud.js`), ama içindeki `BB-ATOMIK` bloğu ve çıkıştaki `SPFlush` denetimi burada elle eklendi: parçalı kayıt tek işlemde yazılır, okurken bütünlük denetlenir, okunan sürümün üstüne yazılır (arada başka cihaz yazdıysa kayıt reddedilir). Dosya yeniden derlenirse bu iki ek korunmalı.
-- Kayıt biçimi Sınıf Pusulası ile aynı olmak ZORUNDA (iki site aynı `data/users/{uid}/main` belgesini yazar): parçalar `main__<v>_<i>`, aynı yazımda eski adlı `main__<i>`, ana belgede `v`, `fv: 2`, `_sync.av` korunur. `fv` olmadan yazılan kaydı `firestore.rules` reddeder. Orada biçim değişirse burada da aynı gün değişmeli.
+- Kayıt biçimi Sınıf Pusulası ile aynı olmak ZORUNDA (iki site aynı `data/users/{uid}/main` belgesini yazar): parçalar `main__<v>_<i>`, aynı yazımda eski adlı `main__<i>`, ana belgede `v` (küçük kayıtta da), `pv` (en son okunan `v`), `fv: 2`; `_sync.av` korunur. Günlük yedekler (`bak0-6`) de `fv: 2` taşır. `fv` ya da doğru `pv` olmadan yazılan kaydı `firestore.rules` reddeder. Orada biçim değişirse burada da aynı gün değişmeli.
 - `index.html` kayıt kuralı: buluttaki veri okunup birleştirilemediyse üstüne ASLA yazılmaz; değişiklik cihazda bekler, bağlantı gelince yeniden denenir.
 - `BB-ONARIM` (index.html `bbFix`, birebir.html `docFix`) bozuk satırları açılışta düzeltir; `bbSafe` hata veren modülü tek başına yalıtır.
