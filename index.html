@@ -1463,7 +1463,7 @@ function bbRole(d){var tb=d.querySelector('.sptabs'),tf=d.querySelector('#spTF')
 new MutationObserver(function(){var d=document.getElementById('spL');if(d){fix(d);bbRole(d)}}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
-<script src="cloud.js?v=20261205b"></script>
+<script src="cloud.js?v=20261227a"></script>
 <script>
 /* ================= SINIF PUSULASI · AVATAR ÇİZİCİ (fotoğraf kullanmaz) ================= */
 (function(){
@@ -1595,7 +1595,8 @@ function snap(L){UNDO.push({lid:L.id,m:JSON.stringify(L.m||{})});if(UNDO.length>
 
 var $=function(i){return document.getElementById(i)};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
-var esc=function(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML.replace(/"/g,'&quot;')};
+var ESCM={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
+var esc=function(s){s=s==null?'':String(s);return /[&<>"]/.test(s)?s.replace(/[&<>"]/g,function(c){return ESCM[c]}):s};
 var today=function(){try{var sm=localStorage.getItem('sp-sim');if(sm)return sm}catch(e){}var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 var fd=function(s,o){try{return new Date(s+'T00:00').toLocaleDateString('tr-TR',o||{day:'numeric',month:'long',weekday:'short'})}catch(e){return s}};
 var cls=function(id){return S.classes.find(function(c){return c.id===id})};
@@ -1637,44 +1638,67 @@ function merge3(b,l,r){
       else v=(hb&&m3eq(bo[k],r[k]))?undefined:r[k];
       if(v!==undefined)o[k]=v});return o}
   return l}
-function m3n(o){return ((o&&o.classes)||[]).length+((o&&o.lists)||[]).length}
+function m3st(o){var b=o&&o.bb;return b&&Array.isArray(b.st)?b.st.length:0}
+function m3n(o){return ((o&&o.classes)||[]).length+((o&&o.lists)||[]).length+m3st(o)+(((o&&o.dt)||{}).students||[]).length}
+/* ortak taban yoksa: varsayılan ayarlar "değişiklik" sayılmaz, buluttaki gerçek ayarları ezmez */
+function m3def(){return {set:JSON.parse(JSON.stringify(DEF.set))}}
 /* Veri kaybı koruması: boş/eksik görünen taraf hiçbir zaman dolu tarafı silemez */
 function safeMerge(b,L0,R0,hadLocal,legacy){var nl=m3n(L0),nr=m3n(R0);
   if(nr===0&&nl>0)return {M:L0,g:'bos-bulut'};
-  if(!hadLocal||nl===0)return {M:R0};
-  if(legacy||!b)return {M:merge3(undefined,L0,R0),g:legacy?'eski':''};
+  if(!hadLocal||(nl===0&&(nr>0||!b)))return {M:R0};
+  if(legacy||!b)return {M:merge3(m3def(),L0,R0),g:legacy?'eski':''};
   var M=merge3(b,L0,R0),nm=m3n(M),rc=((R0&&R0.classes)||[]).length,mc=((M&&M.classes)||[]).length;
-  if((rc>0&&mc===0)||(nr>=10&&nm<nr*0.2))return {M:merge3(undefined,L0,R0),g:'toplu-silme'};
+  if((rc>0&&mc===0)||(m3st(R0)>0&&m3st(M)===0)||(nr>=10&&nm<nr*0.2))return {M:merge3(m3def(),L0,R0),g:'toplu-silme'};
   return {M:M}}
 /* Yerel kopya: tarayıcı belleği (≈5 MB) dolarsa veri IndexedDB'ye yazılır, localStorage'da yalnız küçük bir işaret ('{"__idb":1}') kalır.
    Hesap değişince cloud.js bu işareti sildiği için eski hesabın IndexedDB kopyası okunmaz. */
 var LSIDB='{"__idb":1}';
 function lsPut(js){LSQ=null;try{localStorage.setItem(LS,js);return true}catch(e){try{['sp-base','sp-supvid','sp-supimg'].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem(LS,js);return true}catch(x){
-  try{idbOp('readwrite',function(st){return st.put(js,'S')});localStorage.setItem(LS,LSIDB);return true}catch(y){try{localStorage.removeItem(LS)}catch(z){}return false}}}}
+  try{idbOp('readwrite',function(st){return st.put(js,'S')}).then(function(r){if(r===null)lsFull()});localStorage.setItem(LS,LSIDB);return true}catch(y){try{localStorage.removeItem(LS)}catch(z){}return false}}}}
+var LSFT=0;function lsFull(){if(Date.now()-LSFT<6e5)return;LSFT=Date.now();toast(ref?'⚠️ Cihaz hafızası dolu: veriler yalnız buluta kaydediliyor':'⚠️ Cihaz hafızası dolu, son değişiklikler kaydedilemedi. Giriş yaparsanız veriler buluta kaydedilir')}
 async function lsGet(){var r=null;try{r=localStorage.getItem(LS)}catch(e){}if(r===LSIDB){try{r=await idbOp('readonly',function(st){return st.get('S')})}catch(e){r=null}}return r||null}
 /* kayıt biriktirme: art arda işlemlerde veri her seferinde değil, kısa bir aradan sonra bir kez yazılır; sayfa gizlenirken hemen yazılır */
 var LSQ=null,LST=0;
-function lsSoon(){LSQ=1;if(LST)return;LST=setTimeout(lsFlush,350)}
-function lsFlush(){if(LST){clearTimeout(LST);LST=0}if(LSQ)lsPut(JSON.stringify(S))}
+/* büyük veri her kayıtta bir kez metne çevrilir; cihaz ve bulut kaydı aynı metni paylaşır (telefonda takılmayı azaltır) */
+var SJS=null,SJT=0,SLS=null;
+function sJs(){if(!SJS||Date.now()-SJT>1500){SJS=JSON.stringify(noSync(S));SJT=Date.now()}return SJS}
+function sLs(){LSQ=null;var j=sJs();if(j!==SLS){SLS=null;if(lsPut(j))SLS=j}}
+function lsSoon(){LSQ=1;SJS=null;if(LST)return;LST=setTimeout(lsFlush,350)}
+function lsFlush(){if(LST){clearTimeout(LST);LST=0}if(LSQ)sLs()}
 addEventListener('pagehide',lsFlush);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')lsFlush()});
 var DEVID=(function(){try{var d=localStorage.getItem('sp-devid');if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('sp-devid',d)}return d}catch(e){return 'x'+Math.random()}})();
 var BASE=null,CUID=null,RW='',SYNCB=false;
 function noSync(o){var c={};Object.keys(o||{}).forEach(function(k){if(k!=='_sync')c[k]=o[k]});return c}
-function idbOp(mode,fn){return new Promise(function(res){try{var q=indexedDB.open('sp-sync',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onsuccess=function(){try{var tx=q.result.transaction('kv',mode),st=tx.objectStore('kv'),r=fn(st);tx.oncomplete=function(){res(r&&r.result)};tx.onerror=function(){res(null)}}catch(e){res(null)}};q.onerror=function(){res(null)}}catch(e){res(null)}})}
-function baseSet(o){BASE=JSON.parse(JSON.stringify(noSync(o)));var v={u:CUID,s:BASE};idbOp('readwrite',function(st){return st.put(v,'base')});try{localStorage.removeItem('sp-base')}catch(e){}}
-async function baseLoad(){if(BASE)return;try{var x=await idbOp('readonly',function(st){return st.get('base')});if(x&&CUID&&x.u===CUID){BASE=x.s;return}var y=JSON.parse(localStorage.getItem('sp-base')||'null');if(y&&CUID&&y.u===CUID)BASE=y.s}catch(e){}}
-function baseGet(){if(BASE)return BASE;try{var x=JSON.parse(localStorage.getItem('sp-base')||'null');if(x&&CUID&&x.u===CUID)return x.s}catch(e){}return null}
-function adopt(o){Object.keys(S).forEach(function(k){delete S[k]});Object.assign(S,o);fix()}
+/* tek bağlantı açık tutulur; işlem yarıda kalırsa (hafıza dolu vb.) null döner, asla askıda kalmaz */
+var IDBC=null;function idbOpen(){if(!IDBC)IDBC=new Promise(function(res,rej){var q=indexedDB.open('sp-sync',1);q.onupgradeneeded=function(){q.result.createObjectStore('kv')};q.onsuccess=function(){var d=q.result;d.onversionchange=function(){try{d.close()}catch(e){}IDBC=null};d.onclose=function(){IDBC=null};res(d)};q.onerror=function(){rej(q.error)}}).catch(function(e){IDBC=null;throw e});return IDBC}
+function idbOp(mode,fn){var go=function(){return idbOpen().then(function(d){return new Promise(function(res){var tx=d.transaction('kv',mode),r=fn(tx.objectStore('kv'));tx.oncomplete=function(){res(r?r.result:undefined)};tx.onerror=tx.onabort=function(){res(null)}})})};
+  try{return go().catch(function(){IDBC=null;return go()}).catch(function(){return null})}catch(e){return Promise.resolve(null)}}
+/* taban her zaman buluta gerçekten yazılan metinden alınır (yazma sürerken yapılan değişiklik tabana karışmasın); yalnız birleştirme gerektiğinde çözülür */
+function baseSetJs(js){BASE=js;var v={u:CUID,j:js};idbOp('readwrite',function(st){return st.put(v,'base')});try{localStorage.removeItem('sp-base')}catch(e){}}
+function baseDrop(){BASE=null;idbOp('readwrite',function(st){return st.delete('base')});try{localStorage.removeItem('sp-base')}catch(e){}}
+async function baseLoad(){if(BASE)return;try{var x=await idbOp('readonly',function(st){return st.get('base')});if(x&&CUID&&x.u===CUID){BASE=x.j||x.s;return}var y=JSON.parse(localStorage.getItem('sp-base')||'null');if(y&&CUID&&y.u===CUID)BASE=y.s}catch(e){}}
+function baseGet(){if(BASE)return typeof BASE==='string'?noSync(JSON.parse(BASE)):BASE;try{var x=JSON.parse(localStorage.getItem('sp-base')||'null');if(x&&CUID&&x.u===CUID)return x.s}catch(e){}return null}
+function adopt(o){SJS=null;Object.keys(S).forEach(function(k){delete S[k]});Object.assign(S,o);fix()}
 function withTo(p,ms){return Promise.race([p,new Promise(function(_,no){setTimeout(function(){no('to')},ms)})])}
-async function cloudMergeIn(){var snap=await withTo(ref.get(),6000);if(!snap||!snap.exists)return null;var d=snap.data();if(!d||!d.data)return null;var Rm=JSON.parse(d.data),rs=Rm._sync||{};
-  if(rs.w&&rs.w===RW)return null;var R0=noSync(Rm),sm=safeMerge(baseGet(),noSync(S),R0,true,!rs.w),M=sm.M;RW=rs.w||('eski.'+Date.now());var dirty=!m3eq(M,R0);if(M!==noSync(S)||!m3eq(M,noSync(S)))adopt(M);baseSet(Rm);if(sm.g)console.warn('eşitleme koruması',sm.g);return {dirty:dirty,g:sm.g}}
-async function cloudWrite(){if(!ref)return;if(SYNCB){clearTimeout(tm);tm=setTimeout(cloudWrite,500);return}SYNCB=true;
-  try{try{var mi=await cloudMergeIn();if(mi)render()}catch(e){}
-    S._sync={at:Date.now(),dev:DEVID,w:DEVID+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};RW=S._sync.w;var js=JSON.stringify(S);lsPut(js);
-    await ref.set({data:js});baseSet(S);cbakMaybe(js)}
-  catch(e){toast('Buluta kaydedilemedi, cihazda duruyor')}SYNCB=false}
-async function cloudPull(){if(!ref||SYNCB||!$('md').hidden||document.querySelector('#tb:not([hidden])')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;SYNCB=true;var mi=null;try{mi=await cloudMergeIn()}catch(e){}SYNCB=false;
-  if(mi){lsPut(JSON.stringify(S));render();toast(mi.g==='bos-bulut'?'☁️ Bulut boş görünüyordu, bu cihazdaki veriler geri yüklendi':'☁️ Diğer cihazdaki değişiklikler alındı');if(mi.dirty)save()}}
+/* CSIG: buluttaki kaydın son bilinen imzası; değişmediyse büyük veri yeniden indirilmez ve çözülmez */
+var CSIG='',CDIRTY=false,CFAIL=0,CBAD=0,CWARN=0,CRACE=0;
+async function cloudMergeIn(){var snap=await withTo(ref.get({known:RW?CSIG:''}),15000);if(!snap)throw new Error('okunamadı');if(snap.cached)throw new Error('çevrimdışı');CBAD=0;if(!snap.exists||snap.same)return null;var d=snap.data();if(!d||!d.data)return null;var Rm=JSON.parse(d.data),rs=Rm._sync||{};
+  if(rs.w&&rs.w===RW){CSIG=snap.sig||'';return null}var L0=noSync(S),R0=noSync(Rm),sm=safeMerge(baseGet(),L0,R0,true,!rs.w),M=sm.M,dirty=!m3eq(M,R0),chg=!m3eq(M,L0);if(chg)adopt(M);RW=rs.w||('eski.'+Date.now());CSIG=snap.sig||'';baseSetJs(d.data);if(sm.g)console.warn('eşitleme koruması',sm.g);return {dirty:dirty,chg:chg,g:sm.g}}
+/* buluttaki kayıt üst üste okunamayacak kadar bozuksa: son günlük yedekle birleştirip onar */
+async function cloudRepair(){var B=null;try{B=(await cbakList())[0]}catch(e){}if(B){var x=JSON.parse((await phRef.doc('bak'+B.i).get()).data().data);adopt(merge3(m3def(),noSync(S),noSync(x)))}if(!m3n(S))throw new Error('onarılacak veri yok');console.warn('bulut kaydı onarıldı',B&&B.at)}
+function cloudLater(e){CDIRTY=true;clearTimeout(tm);if(e&&e.code==='failed-precondition'&&CRACE<6){CRACE++;tm=setTimeout(cloudWrite,300+Math.random()*900*CRACE);return}CFAIL++;tm=setTimeout(cloudWrite,Math.min(12e4,4000*Math.pow(2,Math.min(CFAIL,5))));if(CFAIL>1&&Date.now()-CWARN>3e5){CWARN=Date.now();toast('☁️ Buluta ulaşılamıyor · değişiklikler cihazda, bağlantı gelince kaydedilecek')}console.warn('bulut kaydı bekliyor',e&&(e.code||e.message)||e)}
+async function cloudWrite(){if(!ref)return;clearTimeout(tm);if(SYNCB){tm=setTimeout(cloudWrite,500);return}SYNCB=true;CDIRTY=true;
+  try{if(navigator.onLine===false)throw new Error('çevrimdışı');
+    /* önce buluttakini oku ve birleştir; okunamadıysa ASLA üstüne yazma, sonra yeniden dene */
+    try{var mi=await cloudMergeIn();if(mi&&mi.chg)render()}catch(e){if(!e||e.code!=='bozuk'||++CBAD<3)throw e;await cloudRepair();render()}
+    S._sync={at:Date.now(),dev:DEVID,w:DEVID+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};var w=S._sync.w,j0=sJs(),js=j0.slice(0,-1)+(j0.length>2?',':'')+'"_sync":'+JSON.stringify(S._sync)+'}';CDIRTY=false;sLs();
+    var r=await withTo(ref.set({data:js},{strict:1}),45000);RW=w;CSIG=(r&&r.sig)||'';CFAIL=0;CBAD=0;CRACE=0;baseSetJs(js);cbakMaybe(js)}
+  catch(e){cloudLater(e)}SYNCB=false}
+addEventListener('online',function(){if(CDIRTY&&ref){CFAIL=0;clearTimeout(tm);tm=setTimeout(cloudWrite,1500)}});
+/* çıkıştan önce: bekleyen her şey buluta yazıldı mı? */
+window.SPFlush=async function(){lsFlush();if(!ref)return true;for(var i=0;i<12&&(CDIRTY||SYNCB);i++){if(!SYNCB)await withTo(cloudWrite(),8000).catch(function(){});if(!CDIRTY&&!SYNCB)break;if(CFAIL>1)break;await new Promise(function(r){setTimeout(r,500)})}return !CDIRTY&&!SYNCB};
+async function cloudPull(){if(!ref||SYNCB||!$('md').hidden||document.querySelector('#tb:not([hidden])')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;SYNCB=true;var mi=null;try{mi=await cloudMergeIn();CFAIL=0}catch(e){}SYNCB=false;
+  if(mi){if(mi.dirty)save();if(!mi.chg)return;SJS=null;sLs();render();toast(mi.g==='bos-bulut'?'☁️ Bulut boş görünüyordu, bu cihazdaki veriler geri yüklendi':'☁️ Diğer cihazdaki değişiklikler alındı')}}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(cloudPull,800)});
 /* Otomatik bulut yedeği: günde bir kez, haftanın günü adıyla (7 günlük döngü) */
 function cbakMaybe(js){try{if(!phRef||m3n(S)===0)return;var t=+(localStorage.getItem('sp-bakat')||0);if(Date.now()-t<6*3600e3)return;localStorage.setItem('sp-bakat',String(Date.now()));
@@ -1686,17 +1710,17 @@ document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev
     $('mb').innerHTML='<h3>☁️ Otomatik bulut yedekleri</h3><p class="mut">Uygulama her gün verilerinizin bir kopyasını hesabınıza saklar (son 7 gün). Geri yüklediğiniz yedek şu anki verilerle birleştirilir; hiçbir şey silinmez.</p>'+(L.length?'<div class="qpick">'+L.map(function(x){return '<button class="qpb" data-cbr="'+x.i+'"><span class="qpe">🗂️</span><span class="qpt"><b>'+(x.at?new Date(x.at).toLocaleString('tr-TR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Tarihsiz')+'</b><small>'+x.c+' sınıf · '+x.st+' öğrenci · '+x.l+' kayıt</small></span><span class="qpa">›</span></button>'}).join('')+'</div>':'<p>Henüz otomatik yedek yok. İlk yedek bugünkü ilk kayıttan sonra oluşur.</p>')+'<div class="mf"><button class="btn g" data-a="close">Kapat</button></div>';return}
   var i=b.dataset.cbr;if(!confirm('Bu yedek şu anki verilerinizle birleştirilsin mi? Silinen kayıtlar geri gelir, yeni kayıtlarınız korunur.'))return;
   try{var d=await phRef.doc('bak'+i).get();var x=JSON.parse(d.data().data);var M=merge3(undefined,noSync(S),noSync(x));adopt(M);save();closeM();render();toast('✓ Yedek birleştirildi: '+(S.classes||[]).length+' sınıf, '+(S.lists||[]).length+' kayıt')}catch(e){toast('Yedek yüklenemedi')}},true);
-window.SPSyncNow=async function(){if(!ref){toast('Giriş yapılmamış: veriler sadece bu cihazda');return}if(SYNCB){toast('Eşitleniyor…');return}SYNCB=true;var mi=null;try{mi=await cloudMergeIn()}catch(e){SYNCB=false;toast('Buluta ulaşılamadı, internet bağlantını kontrol et');return}SYNCB=false;if(mi){lsPut(JSON.stringify(S));render();toast('☁️ Güncel veriler alındı');if(mi.dirty)save()}else toast('✓ Bu cihaz güncel')};
+window.SPSyncNow=async function(){if(!ref){toast('Giriş yapılmamış: veriler sadece bu cihazda');return}if(SYNCB){toast('Eşitleniyor…');return}SYNCB=true;var mi=null;try{mi=await cloudMergeIn()}catch(e){SYNCB=false;toast('Buluta ulaşılamadı, internet bağlantını kontrol et');return}SYNCB=false;CFAIL=0;if(mi&&mi.dirty||CDIRTY)save();if(mi&&mi.chg){SJS=null;sLs();render();toast('☁️ Güncel veriler alındı')}else toast('✓ Bu cihaz güncel')};
 setInterval(function(){if(document.visibilityState==='visible')cloudPull()},90000);
 function save(){
   lsSoon();
-  if(!ref)return;clearTimeout(tm);
-  tm=setTimeout(cloudWrite,600);
+  if(!ref)return;CDIRTY=true;clearTimeout(tm);
+  tm=setTimeout(cloudWrite,Math.max(600,CFAIL?Math.min(12e4,4000*Math.pow(2,Math.min(CFAIL,5))):0));
 }
 function migrateTrk(){S.lists.forEach(function(l){if(l.trk&&S.trackers.some(function(t){return t.id===l.trk}))return;var tt=typ(l.tid),t=S.trackers.find(function(z){return z.cid===l.cid&&z.tid===l.tid});if(!t){t={id:uid(),cid:l.cid,tid:l.tid,title:(tt.name&&tt.name!=='?'?tt.name:l.title),cr:Date.now()};S.trackers.push(t)}l.trk=t.id;if(l.saved==null)l.saved=true})}
 function fix(){if(S.set&&!S.set.pbMig){S.set.perfBase=100;S.set.pbMig=1}if(!Array.isArray(S.pts))S.pts=[];var strip=function(x){return typeof x==='string'?x.replace(/\s*\(\+\/[−-]\)/g,'').trim():x};(S.types||[]).forEach(function(t){t.name=strip(t.name)});(S.trackers||[]).forEach(function(t){t.title=strip(t.title)});(S.lists||[]).forEach(function(l){l.title=strip(l.title)});['classes','lists','types','exams','trackers'].forEach(function(k){if(!Array.isArray(S[k]))S[k]=DEF[k].slice()});if(!S.types.length)S.types=JSON.parse(JSON.stringify(DEF.types));if(!S.types.some(function(t){return t.id==='kitappm'}))S.types.unshift(Object.assign({},DEF.types[1]));if(!S.types.some(function(t){return t.mode==='att'}))S.types.push({id:'yoklama',name:'Yoklama',emoji:'🗓',mode:'att'});S.set=Object.assign({},DEF.set,S.set||{});migrateTrk()}
 async function load(){
-  var hadLocal=false;try{var r=localStorage.getItem(LS);if(r===LSIDB)r=await lsGet();if(r){S=JSON.parse(r);fix();hadLocal=true}}catch(e){}
+  var hadLocal=false;try{var r=localStorage.getItem(LS);if(r===LSIDB)r=await lsGet();if(r){S=JSON.parse(r);fix();hadLocal=true}}catch(e){console.warn('yerel veri okunamadı',e);S=JSON.parse(JSON.stringify(DEF));fix()}
   applyTheme();render();
   try{
     var db=await claude.use('db'),user=await claude.use('user');
@@ -1710,11 +1734,11 @@ async function load(){
       var localOnly=Object.keys(PH).some(function(k){return !o[k]});Object.keys(PH).forEach(function(k){if(!o[k])o[k]=PH[k]});
       var changed=Object.keys(o).length!==Object.keys(PH).length||Object.keys(o).some(function(k){return PH[k]!==o[k]});PH=o;
       try{localStorage.setItem(LSP,JSON.stringify(PH))}catch(e){}if(changed)render();if(localOnly)phPush()}).catch(function(e){console.warn('foto yükle',e)});
-    CUID=id;await baseLoad();
+    CUID=id;if(hadLocal)await baseLoad();else baseDrop();
     var snap=await ref.get();
-    if(snap.exists){var d=snap.data();if(d&&d.data){var Rm=JSON.parse(d.data),R0=noSync(Rm),sm=safeMerge(baseGet(),noSync(S),R0,hadLocal,!(Rm._sync&&Rm._sync.w)),M=sm.M;RW=(Rm._sync&&Rm._sync.w)||'';var dirty=!m3eq(M,R0)&&m3n(M)>0;S=M;fix();lsPut(JSON.stringify(S));baseSet(Rm);applyTheme();render();if(sm.g==='bos-bulut')setTimeout(function(){toast('☁️ Bulut boş görünüyordu, bu cihazdaki veriler geri yüklendi')},1500);if(dirty)save()}}
-    else if(S.classes.length){save()}
-  }catch(e){}
+    if(snap.exists){var d=snap.data();if(d&&d.data){var Rm=JSON.parse(d.data),R0=noSync(Rm),sm=safeMerge(baseGet(),noSync(S),R0,hadLocal,!(Rm._sync&&Rm._sync.w)),M=sm.M;RW=(Rm._sync&&Rm._sync.w)||'';CSIG=snap.sig||'';var dirty=!m3eq(M,R0)&&m3n(M)>0,chg=!m3eq(M,noSync(S));if(chg){S=M;fix()}SJS=null;sLs();baseSetJs(d.data);applyTheme();if(chg)render();if(sm.g==='bos-bulut')setTimeout(function(){toast('☁️ Bulut boş görünüyordu, bu cihazdaki veriler geri yüklendi')},1500);if(dirty)save()}}
+    else if(m3n(S)){save()}
+  }catch(e){console.warn('buluttan yüklenemedi',e&&(e.code||e.message)||e);if(ref&&hadLocal)CDIRTY=true;if(ref){CFAIL=1;setTimeout(cloudPull,6000)}}
 }
 function applyTheme(){var t=S.set.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)}
 
@@ -3072,7 +3096,23 @@ function bbAnimate(el){if(!el)return;el.classList.remove('bbanim');void el.offse
    Veri: S.bb = {st:[öğrenci], wk:{sid:{pazartesi:[görev]}}, log:{sid:[kayıt]}, dn:{sid:[deneme]}, kt:{sid:{'ders|konu':0-2}}}
    Öğrenci kendi sayfasından (birebir.html) girdiklerini Firestore "bbreq/{giriş kimliği}" belgesine yazar; öğretmen bbPull() ile alır.
    Öğretmen her öğrencinin özetini "portal/{giriş kimliği}" (role:'b') belgesine yazar (bbSync). */
-function bbS(){if(bbSimOn()){window.BB_SIM=BB_SIMD;if(!BBSIM)BBSIM=bbSimMake();return BBSIM}window.BB_SIM=null;if(!S.bb||typeof S.bb!=='object')S.bb={};var b=S.bb;['wk','log','dn','kt','ch','bk','rl','tp','vw'].forEach(function(k){if(!b[k]||typeof b[k]!=='object'||Array.isArray(b[k]))b[k]={}});if(!Array.isArray(b.st))b.st=[];if(!b._bkm){b._bkm=1;b.st.forEach(function(x){if(x.demo&&!x.sim&&!(b.bk[x.id]||[]).length)bbDemoBooks(b,x.id,bbTd())})}return b}
+/* BB-ONARIM: veri her yenilendiğinde bir kez denetlenir. Eksik/bozuk alan taşıyan tek bir kayıt bütün ekranı çökertmesin:
+   nesne olmayan ya da kimliksiz satırlar atlanır, eksik alanlar boş değerle tamamlanır; sağlam kayıtlara dokunulmaz. */
+var bbFixd=null;
+function bbFix(b){var ob=function(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)},tx=function(o,k,d){if(typeof o[k]!=='string')o[k]=o[k]==null||typeof o[k]==='object'?d||'':String(o[k])},gd=function(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)},
+   nm=function(o,k){if(o[k]!=null&&(typeof o[k]!=='number'||isNaN(o[k])))o[k]=+o[k]||0},iso=function(t){return +t>0?bbIso(new Date(+t)):bbTd()};
+  var arr=function(A,f){var O=A.filter(function(x){return ob(x)&&x.id!=null});O.forEach(f);return O.length===A.length?A:O};
+  var each=function(k,f){var M=b[k];if(!ob(M)){if(M!==undefined)b[k]={};return}Object.keys(M).forEach(function(s){if(!Array.isArray(M[s]))delete M[s];else M[s]=arr(M[s],f)})};
+  b.st=arr(b.st,function(s){tx(s,'name','Adsız öğrenci');if(!s.name.trim())s.name='Adsız öğrenci';if(s.gr!=null)tx(s,'gr','8');if(s.hn!=null&&!ob(s.hn))delete s.hn;if(s.lg!=null&&!ob(s.lg))delete s.lg;if(s.acc!=null){if(!ob(s.acc))delete s.acc;else ['v','inv'].forEach(function(k){if(s.acc[k]!=null)s.acc[k]=Array.isArray(s.acc[k])?s.acc[k].filter(ob):[]})}});
+  each('log',function(l){if(!gd(l.d))l.d=iso(l.at);tx(l,'ds');tx(l,'kn');tx(l,'nt');nm(l,'at')});
+  each('dn',function(x){if(!gd(x.d))x.d=iso(x.at);tx(x,'n');nm(x,'at');if(!ob(x.r))x.r={};Object.keys(x.r).forEach(function(k){if(!Array.isArray(x.r[k]))delete x.r[k]});['k','q'].forEach(function(k){if(x[k]!=null)x[k]=Array.isArray(x[k])?x[k].filter(ob):[]})});
+  each('bk',function(x){tx(x,'t');if(x.a!=null)tx(x,'a');nm(x,'at')});each('rl',function(x){if(!gd(x.d))x.d=iso(x.at);nm(x,'at')});
+  ['ch','vch'].forEach(function(k){each(k,function(m){tx(m,'t');m.at=+m.at||0})});
+  Object.keys(b.wk).forEach(function(sid){var W=b.wk[sid];if(!ob(W)){delete b.wk[sid];return}Object.keys(W).forEach(function(w){if(!Array.isArray(W[w])||!gd(w)){delete W[w];return}W[w]=arr(W[w],function(t){t.g=Math.max(0,Math.min(6,parseInt(t.g,10)||0));tx(t,'ds');tx(t,'kn')})})});
+  ['kt','vw'].forEach(function(k){Object.keys(b[k]).forEach(function(s){if(!ob(b[k][s]))delete b[k][s]})})}
+/* bir modül hata verirse yalnız o bölümde uyarı görünür; menü ve diğer modüller çalışmaya devam eder */
+function bbSafe(ad,fn){try{return fn()}catch(e){console.error('[BireBir · '+ad+']',e);return '<div class="card bbempty bberr"><p style="font-size:30px;margin:0">🛠️</p><h3>Bu bölüm açılamadı</h3><p class="mut">Verileriniz güvende. Sayfayı yenilemeyi deneyin; diğer bölümler çalışmaya devam ediyor.</p><p><button class="btn y s" data-bb="reload">⟳ Sayfayı yenile</button></p><p class="mut" style="font-size:11px">'+esc(ad+' · '+(e&&e.message||e)).slice(0,160)+'</p></div>'}}
+function bbS(){if(bbSimOn()){window.BB_SIM=BB_SIMD;if(!BBSIM)BBSIM=bbSimMake();return BBSIM}window.BB_SIM=null;if(!S.bb||typeof S.bb!=='object')S.bb={};var b=S.bb;['wk','log','dn','kt','ch','bk','rl','tp','vw'].forEach(function(k){if(!b[k]||typeof b[k]!=='object'||Array.isArray(b[k]))b[k]={}});if(!Array.isArray(b.st))b.st=[];if(bbFixd!==b){bbFixd=b;try{bbFix(b)}catch(e){console.warn('veri denetimi',e)}}if(!b._bkm){b._bkm=1;b.st.forEach(function(x){if(x.demo&&!x.sim&&!(b.bk[x.id]||[]).length)bbDemoBooks(b,x.id,bbTd())})}return b}
 var BBU={sid:null,tab:'dash',wk:null,per:'4w',ds:'',lgDs:'',draft:{}};
 function bbW0(st,d){return bbCyc(d||bbTd(),st&&st.ws)}
 function bbStu(id){return bbS().st.find(function(s){return s.id===id})}
@@ -3101,8 +3141,8 @@ function bbHead(sub){return '<div class="bbhd">'+bbLogo(40)+'<div class="bbht0">
 function vBB(v){bbCss();bbV3Css();if(window.bbSetCss)bbSetCss();if(typeof kutAutoMembers==='function')setTimeout(kutAutoMembers,500);var b=bbS(),h,foc=document.activeElement&&document.activeElement.id==='bbMt';v.className='bbv';
   if(BBU.sid&&!bbStu(BBU.sid))BBU.sid=null;if(!BBU.sid&&b.st.length)BBU.sid=b.st[0].id;if(!BBU.tab||(!BBU.sid&&BBU.tab!=='msg'&&BBU.tab!=='mh'&&BBU.tab!=='lig'&&BBU.tab!=='vid'&&BBU.tab!=='kut'&&BBU.tab!=='kay'&&BBU.tab!=='set'&&BBU.tab!=='dp'))BBU.tab='dash';
   var st=BBU.sid&&bbStu(BBU.sid),c;bbSetGr(st?st.gr:'8',window.bbCustFor?bbCustFor(st?st.gr:'8'):null);BBD.al=st&&st.al||'say';BBD.allDn=function(){return st?(bbS().dn[st.id]||[]):[]};if(BBU.tab==='dn'||BBU.tab==='inf')bbSetDn(BBU.tab==='dn'?BBU.dt:'tyt');
-  if(BBU.tab==='set'&&window.bbSetV)c=bbSetV();else if(BBU.tab==='kut')c=kutView(b);else if(BBU.tab==='mh')c=dtView();else if(BBU.tab==='vid')c=bbVidV();else if(BBU.tab==='lig')c=bbLegV();else if(BBU.tab==='zo')c=zoV(b);else if(BBU.tab==='dp')c=bdpV(b);else if(BBU.tab==='kay')c=window.KAY?KAY.slot(st&&st.gr):'<div class="card">Kaynak Rehberi yüklenemedi; sayfayı yenileyin.</div>';else if(BBU.tab==='dash')c=(b.st.length?'':bbHomeHead(b))+bbDash2(b);else if(BBU.tab==='msg')c=bbMsgPage(b);else c=bbDetail(st);
-  v._h=null;v.innerHTML='<div class="bbL'+(bbSideOpen()?'':' col')+'">'+bbSide(b,st)+'<div class="bbmain">'+c+'</div></div>';bbSideFit();try{bbMobBar(b,st)}catch(e){console.warn(e)}try{bbNkFab()}catch(e){console.warn(e)}
+  c=bbSafe(BBU.tab,function(){var c;if(BBU.tab==='set'&&window.bbSetV)c=bbSetV();else if(BBU.tab==='kut')c=kutView(b);else if(BBU.tab==='mh')c=dtView();else if(BBU.tab==='vid')c=bbVidV();else if(BBU.tab==='lig')c=bbLegV();else if(BBU.tab==='zo')c=zoV(b);else if(BBU.tab==='dp')c=bdpV(b);else if(BBU.tab==='kay')c=window.KAY?KAY.slot(st&&st.gr):'<div class="card">Kaynak Rehberi yüklenemedi; sayfayı yenileyin.</div>';else if(BBU.tab==='dash')c=(b.st.length?'':bbHomeHead(b))+bbDash2(b);else if(BBU.tab==='msg')c=bbMsgPage(b);else c=bbDetail(st);return c});
+  v._h=null;v.innerHTML='<div class="bbL'+(bbSideOpen()?'':' col')+'">'+bbSafe('menü',function(){return bbSide(b,st)})+'<div class="bbmain">'+c+'</div></div>';bbSideFit();try{bbMobBar(b,st)}catch(e){console.warn(e)}try{bbNkFab()}catch(e){console.warn(e)}
   if(foc){var m=$('bbMt');if(m){m.focus();m.setSelectionRange(m.value.length,m.value.length)}}}
 /* yan menü: ekranın altına kadar uzanır, öğeler eşit aralıklı */
 function bbSideFit(){var sd=document.querySelector('.bbside');if(!sd)return;var r=sd.getBoundingClientRect(),cs=getComputedStyle(sd),st=parseFloat(cs.top)||78,t=Math.max(r.top,st),h=Math.round(innerHeight-t-12);if(h<360){sd.classList.remove('fit');sd.style.height='';return}sd.classList.add('fit');sd.style.height=h+'px'}
@@ -3278,7 +3318,7 @@ function bbDybSum(D,Y,B){var q=(+D||0)+(+Y||0)+(+B||0);return q?q+' soru · net 
 function bbLogV(st){var L=(bbS().log[st.id]||[]).slice().sort(function(a,b){return (b.d||'').localeCompare(a.d||'')||(b.at||0)-(a.at||0)}),T={};Object.keys(bbS().wk[st.id]||{}).forEach(function(w){(bbS().wk[st.id][w]||[]).forEach(function(t){T[t.id]=t})});
   var h='<div class="bbact"><button class="btn y s" data-bb="logNew">＋ Çalışma kaydı ekle</button><button class="btn g s" data-bb="pull">📥 Öğrenci girişlerini al</button></div>';
   var vis=L.filter(function(l){return !l.x});if(!vis.length)return h+'<div class="card bbempty"><p class="mut">Henüz kayıt yok. Öğrenci kendi sayfasından görevlerini işaretledikçe ve soru sayılarını girdikçe burada zaman damgasıyla listelenir.</p></div>';
-  var days={},order=[];vis.slice(0,300).forEach(function(l){if(!days[l.d]){days[l.d]=[];order.push(l.d)}days[l.d].push(l)});
+  var LN=BBU.logS===st.id&&BBU.logN||80;var days={},order=[];vis.slice(0,LN).forEach(function(l){if(!days[l.d]){days[l.d]=[];order.push(l.d)}days[l.d].push(l)});
   h+='<div class="card bblog">';order.forEach(function(dy){var R=days[dy],dq=0,ddk=0;R.forEach(function(l){dq+=(+l.D||0)+(+l.Y||0)+(+l.B||0);ddk+=+l.dk||0});
     h+='<div class="bbld"><span>'+fd(dy,{weekday:'long',day:'numeric',month:'long'})+'</span><em>'+R.length+' kayıt'+(dq?' · '+dq+' soru':'')+(ddk?' · '+ddk+' dk':'')+'</em></div>';
     R.forEach(function(l){var d=bbDers(l.ds),q=(+l.D||0)+(+l.Y||0)+(+l.B||0),t=l.t&&T[l.t],p=q?bbPct(l.D,l.Y,l.B):null,tp=bbTp(t?t.tp:l.tp),st2={y:['✓','Yaptı','ok'],e:['½','Yarım','wt'],n:['✕','Yapmadı','no']}[l.s]||['·','—','']; 
@@ -3287,7 +3327,7 @@ function bbLogV(st){var L=(bbS().log[st.id]||[]).slice().sort(function(a,b){retu
        '<div class="bblb"><div class="bblkv">'+kv('Tür',(t?'📅 Programdaki görev':'✏️ Serbest çalışma')+' · '+esc(tp[1]))+kv('Durum',st2[1])+(t&&t.q?kv('Hedef',t.q+' soru'+(t.dk?' · '+t.dk+' dk':'')):'')+
        (q?kv('Sonuç','D '+(+l.D||0)+' · Y '+(+l.Y||0)+' · B '+(+l.B||0)+' · net '+bbFmt(bbNet(l.D,l.Y))):'')+kv('Süre',l.dk?l.dk+' dk':'')+kv('Kaynak',t&&t.src?esc(t.src):'')+kv('Not',l.nt?esc(l.nt):'')+
        kv('Giren',(l.by==='o'?'👤 Öğrenci':'🏫 Siz')+' · '+new Date(l.at||Date.now()).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</div><button class="btn g s" data-bb="logEdit" data-id="'+l.id+'">✎ Düzenle</button></div></details>'})});
-  return h+'</div>'}
+  return h+'</div>'+(vis.length>LN?'<div class="acts" style="justify-content:center"><button class="btn g" data-bb="logMore">Daha eski kayıtları göster · '+(vis.length-LN)+' kayıt daha</button></div>':'')}
 document.addEventListener('toggle',function(e){var d=e.target;if(!d||!d.classList||!d.classList.contains('bblx'))return;if(d.open){BBU.logOpen=d.dataset.lid;document.querySelectorAll('.bblx[open]').forEach(function(x){if(x!==d)x.open=false})}else if(BBU.logOpen===d.dataset.lid)BBU.logOpen=null},true);
 /* ---------- denemeler (modern grafik, ders ders küçük grafikler) ---------- */
 var BBDN={n:10,ds:'all'},BBDNG=0;
@@ -3481,22 +3521,28 @@ function bbHasAcc(){return bbS().st.some(function(s){return (s.lg&&s.lg.id)||(s.
 function bbHsGet(){try{return JSON.parse(localStorage.getItem('bb-hs')||'{}')||{}}catch(e){return {}}}
 function bbHsSet(H){try{localStorage.setItem('bb-hs',JSON.stringify(H))}catch(e){}}
 function bbGone(id){if(!id)return;var b=bbS();b.gone=b.gone||[];if(b.gone.indexOf(id)<0)b.gone.push(id)}
-async function bbPutDoc(db,uidv,id,d){d.at=Date.now();await db.collection('portal').doc(id).set({owner:uidv,role:'b',d:JSON.stringify(d),at:Date.now()})}
+/* Firestore belge sınırı 1 MB: çok dolu öğrencide önce eski ayrıntılar kısaltılır ki sayfa yayınlanmaya devam etsin (koçtaki asıl veri değişmez) */
+function bbSlim(d){var sz=function(x){return new Blob([JSON.stringify(x)]).size},M=95e4,n=sz(d);if(n<=M)return d;d=Object.assign({},d);
+  var one=function(o){o=Object.assign({},o);var D=(o.dn||[]).slice().sort(function(a,b){return (a.d||'')<(b.d||'')?-1:1}),i=0;while(n>M&&i<D.length){var g=0;for(;i<D.length&&g<10;i++)if(D[i].q){D[i]=Object.assign({},D[i]);delete D[i].q;g++}o.dn=D;if(!g)break;n=szAll(o)}
+    [['rl',600],['log',300],['ch',120],['rl',200],['log',150]].forEach(function(k){if(n>M&&(o[k[0]]||[]).length>k[1]){o[k[0]]=o[k[0]].slice(-k[1]);n=szAll(o)}});return o};
+  var szAll;if(d.par&&Array.isArray(d.kids)){var K=d.kids.slice();K.forEach(function(k,i){szAll=function(o){K[i]=o;return sz(Object.assign({},d,{kids:K}))};if(n>M)K[i]=one(k)});d.kids=K;return d}
+  szAll=sz;return one(d)}
+async function bbPutDoc(db,uidv,id,d){d=bbSlim(d);d.at=Date.now();await db.collection('portal').doc(id).set({owner:uidv,role:'b',d:JSON.stringify(d),at:Date.now()})}
 async function bbSync(force){if(!ptOn()||bbSimOn())return;if(bbBusy){bbAgain=true;return}bbBusy=true;var n=0,bad=0,b=bbS();
   try{var db=await claude.use('db'),user=await claude.use('user');if(!db||!user)throw 0;var uidv=await user.id();if(!uidv)throw 0;
     var D=bbDocs(),H=bbHsGet(),ids=Object.keys(D).sort(function(a,c){return (D[c].inv?1:0)-(D[a].inv?1:0)});
-    for(var id of ids){var d=D[id],h=ptHash(JSON.stringify(Object.assign({},d,{at:0})));if(!force&&H[id]===h)continue;
-      try{await bbPutDoc(db,uidv,id,d);H[id]=h;n++;b.st.forEach(function(st){if(st.lg&&st.lg.id===id)st.at=Date.now()})}catch(er){bad++;console.warn('birebir yazılamadı',id.slice(0,8),er)}}
+    for(var id of ids){await new Promise(function(r){setTimeout(r,0)});var d=D[id],h=ptHash(JSON.stringify(Object.assign({},d,{at:0})));if(!force&&H[id]===h)continue;
+      try{await withTo(bbPutDoc(db,uidv,id,d),20000);H[id]=h;n++;b.st.forEach(function(st){if(st.lg&&st.lg.id===id)st.at=Date.now()})}catch(er){bad++;console.warn('birebir yazılamadı',id.slice(0,8),er)}}
     var G=(b.gone||[]).slice(),keep=[];for(var g of G){if(D[g])continue;try{await db.collection('portal').doc(g).delete();delete H[g];n++}catch(er){keep.push(g)}}
     if(G.length){b.gone=keep;n++}bbHsSet(H);if(b.hs){delete b.hs;n++}
     if(n){bbQuiet=true;save();bbQuiet=false}if(bad&&force)toast('⚠ '+bad+' sayfa yayınlanamadı · bağlantıyı kontrol edin')}
   catch(er){if(er)console.warn('birebir',er);if(force)toast('Öğrenci sayfası güncellenemedi · bağlantıyı kontrol edin')}
-  bbBusy=false;if(bbAgain){bbAgain=false;bbSync()}return n}
+  bbBusy=false;if(bad&&!force){clearTimeout(bbTm);bbTm=setTimeout(bbSync,6e4)}if(bbAgain){bbAgain=false;bbSync()}return n}
 var _bbSave=save;save=function(){_bbSave.apply(this,arguments);if(!bbQuiet)bbSoon()};
 function bbClean(e,dn){var s=function(v,m){return typeof v==='string'?v.slice(0,m):''},n=function(v,m){v=parseInt(v,10);return isNaN(v)||v<0?'':Math.min(m,v)};
   if(dn){var r={},f75=e.f===75&&e.r75&&typeof e.r75==='object',src=f75?e.r75:e.r;bbAllD().forEach(function(d){var x=src&&src[d.k],q=f75?(BB_Q75[d.k]||BB_Q90[d.k]):d.q;if(f75&&!BB_Q90[d.k])return;if(Array.isArray(x)){var D=n(x[0],q)||0,Y=n(x[1],q)||0;if(D+Y>q)Y=q-D;var Bq=x[2]===''||x[2]==null?q-D-Y:Math.min(n(x[2],q)||0,q-D-Y);r[d.k]=[D,Y,Bq]}});return {id:s(e.id,24),t:e.t==='tyt'||e.t==='ayt'?e.t:undefined,f:f75?75:undefined,r75:f75?r:undefined,n:s(e.n,60),d:/^\d{4}-\d\d-\d\d$/.test(e.d)?e.d:bbTd(),r:f75?bbTo90(r):r,k:bbKClean(e.k),wr:s(e.wr,200),by:'o',at:+e.at||Date.now(),x:e.x?1:undefined}}
   return {id:s(e.id,24),t:s(e.t,24),w:s(e.w,10),d:/^\d{4}-\d\d-\d\d$/.test(e.d)?e.d:bbTd(),ds:bbAllD().some(function(d){return d.k===e.ds})||(window.bbCustKeys&&bbCustKeys().indexOf(e.ds)>=0)?e.ds:'',kn:s(e.kn,80),tp:s(e.tp,10),s:['y','e','n'].indexOf(e.s)>=0?e.s:'y',D:n(e.D,999),Y:n(e.Y,999),B:n(e.B,999),dk:n(e.dk,600),nt:s(e.nt,160),by:'o',at:+e.at||Date.now(),x:e.x?1:undefined}}
-function bbMerge(sid,J){var b=bbS(),n=0;var put=function(arr,e){var i=arr.findIndex(function(z){return z.id===e.id});if(i<0){if(e.x)return;arr.push(e);n++}else if((e.at||0)>(arr[i].at||0)){arr[i]=e;n++}};
+function bbMerge(sid,J){var b=bbS(),n=0;var put=function(arr,e){var i=arr.findIndex(function(z){return z.id===e.id});if(i<0){if(e.x)return;arr.push(e);n++}else if((e.at||0)>(arr[i].at||0)){if(arr[i].q&&!e.q&&!e.x&&m3eq(arr[i].r,e.r))e.q=arr[i].q;arr[i]=e;n++}};
   (J.e||[]).forEach(function(e){if(!e||!e.id)return;var c=bbClean(e);if(c.x===undefined)delete c.x;put(b.log[sid]=b.log[sid]||[],c)});
   (J.bk||[]).forEach(function(e){if(!e||!e.id||typeof e.t!=='string')return;put(b.bk[sid]=b.bk[sid]||[],bbBkClean(e))});
   (J.rl||[]).forEach(function(e){if(!e||!e.id||!e.b)return;put(b.rl[sid]=b.rl[sid]||[],bbRlClean(e))});
@@ -3507,7 +3553,7 @@ function bbMerge(sid,J){var b=bbS(),n=0;var put=function(arr,e){var i=arr.findIn
   return n}
 var bbPulling=false;
 async function bbPull(manual){if(bbPulling)return 0;if(bbSimOn()){if(S.set.bbSimLg&&Object.keys(S.set.bbSimLg).length&&ptOn())return bbSimPull(manual);if(manual)toast('Sanal öğrenci modunda bulut kapalı');return 0}if(!ptOn()||!window.claude){if(manual)toast('Öğrenci girişleri için hesabınızla giriş yapın');return 0}bbPulling=true;var n=0,lsc=0;
-  try{var db=await claude.use('db');if(!db)throw 0;for(var st of bbS().st){if(!st.lg||!st.lg.id)continue;try{var d=await db.collection('bbreq').doc(st.lg.id).get();if(!d.exists)continue;var x=d.data();if(!x||!x.j||!(x.at>(st.rq||0)))continue;var J0=JSON.parse(x.j);if(+J0.ls>(st.ls||0)){st.ls=+J0.ls;lsc=1}n+=bbMerge(st.id,J0);st.rq=x.at}catch(er){}}try{n+=await bbUyePull(db)}catch(er){}}catch(er){}
+  try{var db=await claude.use('db');if(!db)throw 0;for(var st of bbS().st){if(!st.lg||!st.lg.id)continue;try{var d=await withTo(db.collection('bbreq').doc(st.lg.id).get(),12000);if(!d.exists)continue;var x=d.data();if(!x||!x.j||!(x.at>(st.rq||0)))continue;var J0=JSON.parse(x.j);if(+J0.ls>(st.ls||0)){st.ls=+J0.ls;lsc=1}n+=bbMerge(st.id,J0);var s9=bbStu(st.id);if(s9&&s9!==st){s9.rq=x.at;if(st.ls>(s9.ls||0))s9.ls=st.ls}st.rq=x.at}catch(er){console.warn('öğrenci kaydı alınamadı',er&&er.message||er)}}try{n+=await bbUyePull(db)}catch(er){}}catch(er){}
   bbPulling=false;if(lsc&&!n)save();var NW=BBNEW.splice(0);if(n){var chatOpen=UI.tab==='bb'&&BBU.tab==='msg'&&!BBU.mlist&&document.visibilityState==='visible';NW.forEach(function(x){if(chatOpen&&BBU.sid===x.sid){var s0=bbStu(x.sid);if(s0)s0.mr=Date.now()}});save();if(UI.tab==='bb'&&$('md').hidden)render();else renderNav();
     var shown=NW.filter(function(x){return !(chatOpen&&BBU.sid===x.sid)});if(shown.length)bbNotify(shown);else if(!NW.length||manual)toast('📥 Yeni öğrenci kaydı alındı');bbSync()}else if(manual)toast('Yeni öğrenci kaydı yok · hepsi güncel ✓');return n}
 var bbTick=0;setInterval(function(){bbTick++;if(!bbHasAcc()&&!(bbSimOn()&&S.set.bbSimLg&&Object.keys(S.set.bbSimLg).length))return;var chat=UI.tab==='bb'&&BBU.tab==='msg'&&BBU.sid;if(chat&&document.visibilityState==='visible'){bbPull();return}if(bbTick%4===0)bbPull()},12000);
@@ -3545,6 +3591,8 @@ function bbRender(){var y=scrollY;render();scrollTo(0,y)}
 function bbRender0(){var md=$('md');if(md&&!md.hidden){var y=scrollY;var v=$('view');if(v&&UI.tab==='bb')vBB(v);scrollTo(0,y)}else bbRender()}
 document.addEventListener('click',function(ev){if(!ev.target.closest('.bbmw'))document.querySelectorAll('.bbmenu').forEach(function(m){m.hidden=true});var b=ev.target.closest('[data-bb]');if(!b)return;var a=b.dataset.bb,B=bbS(),st=BBU.sid&&bbStu(BBU.sid),v=b.dataset.v,id=b.dataset.id;
   if(a==='open'){BBU.sid=b.dataset.sid;if(!b.dataset.keep||BBU.tab==='dash')BBU.tab='prog';BBU.mlist=0;BBU.wk=null;scrollTo(0,0);render();setTimeout(function(){bbAnimate($('view'))},0);return}
+  if(a==='logMore'){BBU.logN=(BBU.logS===BBU.sid&&BBU.logN||80)+200;BBU.logS=BBU.sid;bbRender();return}
+  if(a==='reload'){lsFlush();location.reload();return}
   if(a==='side'){try{localStorage.setItem('bb-side',bbSideOpen()?'c':'o')}catch(x){}render();return}
   if(a==='back'){BBU.tab='dash';scrollTo(0,0);render();return}
   if(a==='mlist'){BBU.mlist=1;render();return}
@@ -4279,7 +4327,7 @@ function bbPortalDataV(st,v){var P=bbPerm(st),b=bbS(),full=bbPortalData(st),o={s
   if(P.msg){o.vch=(b.vch&&b.vch[st.id]||[]).slice(-300);o.vmr=st.vmr||0}if(P.pay)o.pay=bbPayInfo(st);if(P.lig)o.lg=bbLegPortal(st.id);return o}
 function bbDocs(){var b=bbS(),out={},T=S.set.teacherFull||S.set.teacher||'',now=Date.now();b.st.forEach(function(st){if(st.acc&&st.acc.inv)st.acc.inv.forEach(function(i){if(i.exp<now&&!i.gx){i.gx=1;bbGone(i.id)}})});
   b.st.forEach(function(st){if(st.demo||st.sim)return;var A=bbAcc(st);
-    if(st.lg&&st.lg.id)out[st.lg.id]=bbPortalData(st);
+    if(st.lg&&st.lg.id)try{out[st.lg.id]=bbPortalData(st)}catch(e){console.error('öğrenci sayfası hazırlanamadı',st.id,e)}
     A.v.forEach(function(v){if(!v.id)return;var d=out[v.id];if(!d||!d.par)d=out[v.id]={par:1,bb:1,name:v.name||'',teacher:T,kids:[]};d.kids.push(bbPortalDataV(st,v))});
     A.inv.forEach(function(i){if(i.exp<now)return;var vv=i.vid?A.v.find(function(x){return x.vid===i.vid}):null,meta={kind:i.kind,stu:st.name,rel:vv?vv.rel:i.rel,name:vv?vv.name:i.name,u:i.kind==='r'&&!i.vid&&st.lg?st.lg.u:i.u,ph:vv?vv.ph:i.ph,teacher:T,exp:i.exp,par:i.kind==='v'||!!i.vid?1:0};
       if(meta.par)out[i.id]={par:1,bb:1,inv:meta,name:meta.name||'',teacher:T,kids:[bbPortalDataV(st,vv||{rel:i.rel})]};else out[i.id]=Object.assign(bbPortalData(st),{inv:meta})})});
@@ -4297,10 +4345,10 @@ function bbVMerge(J,v){var b=bbS(),n=0;b.vch=b.vch||{};(J.vm||[]).forEach(functi
   if(+J.mr){bbS().st.forEach(function(st){bbAcc(st).v.forEach(function(x){if(x.id===v.id&&+J.mr>(x.omr||0)){x.omr=Math.min(Date.now(),+J.mr);n++}})})}return n}
 async function bbUyePull(db){var n=0,b=bbS(),seen={};
   for(var st of b.st){if(st.demo||st.sim)continue;var A=bbAcc(st);
-    for(var inv of A.inv.slice()){try{var d=await db.collection('bbreq').doc(inv.id).get();if(!d.exists)continue;var x=d.data();if(!x||!x.j||!(x.at>(inv.rq||0)))continue;inv.rq=x.at;var J=JSON.parse(x.j);
+    for(var inv of A.inv.slice()){try{var d=await withTo(db.collection('bbreq').doc(inv.id).get(),12000);if(!d.exists)continue;var x=d.data();if(!x||!x.j||!(x.at>(inv.rq||0)))continue;inv.rq=x.at;var J=JSON.parse(x.j);
       if(!inv.vid&&inv.kind!=='v')n+=bbMerge(st.id,J);else n+=bbVMerge(J,{id:inv.id,name:J.claim&&J.claim.name||inv.name});
       if(J.claim&&J.claim.pid&&inv.exp>Date.now())n+=bbClaim(st,inv,J.claim)}catch(e){}}
-    for(var v of A.v){if(!v.id||seen[v.id])continue;seen[v.id]=1;try{var d2=await db.collection('bbreq').doc(v.id).get();if(!d2.exists)continue;var x2=d2.data();if(!x2||!x2.j||!(x2.at>(v.rq||0)))continue;v.rq=x2.at;n+=bbVMerge(JSON.parse(x2.j),v)+0}catch(e){}}}
+    for(var v of A.v){if(!v.id||seen[v.id])continue;seen[v.id]=1;try{var d2=await withTo(db.collection('bbreq').doc(v.id).get(),12000);if(!d2.exists)continue;var x2=d2.data();if(!x2||!x2.j||!(x2.at>(v.rq||0)))continue;v.rq=x2.at;n+=bbVMerge(JSON.parse(x2.j),v)+0}catch(e){}}}
   return n}
 
 /* ---------- veli mesajları (öğretmen) ---------- */
@@ -5013,7 +5061,8 @@ document.addEventListener('click',function(e){var x=e.target.closest('[data-kt="
                  payments:[{id,sid,date,amount,note?}], expenses:[{id,date,amount,note,cat}]}
    İşleme: ders "yapıldı" olunca öğrencinin o anki ücreti derse yazılır (hak edilen). Ödemeler eskiden yeniye derslere
    dağıtılır; kalan tutar o dersin "açık" (alacak) kısmıdır. Ana uygulamanın kaydı/bulut eşitlemesi S.dt'yi de taşır. */
-function dtS(){var d;if(typeof bbSimOn==='function'&&bbSimOn()){bbS();d=BBSIM.dt}else{if(!S.dt||typeof S.dt!=='object'||Array.isArray(S.dt))S.dt={};d=S.dt}['students','lessons','payments','expenses'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[]});return d}
+function dtS(){var d;if(typeof bbSimOn==='function'&&bbSimOn()){bbS();d=BBSIM.dt}else{if(!S.dt||typeof S.dt!=='object'||Array.isArray(S.dt))S.dt={};d=S.dt}['students','lessons','payments','expenses'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[]});if(dtFixd!==d){dtFixd=d;try{dtFix(d)}catch(e){console.warn('muhasebe denetimi',e)}}return d}
+var dtFixd=null;function dtFix(d){var gd=function(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d/.test(s)};['students','lessons','payments','expenses'].forEach(function(k){var A=d[k].filter(function(x){return x&&typeof x==='object'&&x.id!=null});if(A.length!==d[k].length)d[k]=A;if(k!=='students')A.forEach(function(x){if(!gd(x.date))x.date=dtToday();var m=k==='lessons'?'fee':'amount';if(typeof x[m]!=='number'||isNaN(x[m]))x[m]=parseFloat(x[m])||0})});d.students.forEach(function(s){if(s.rate==null||isNaN(+s.rate))s.rate=0;if(typeof s.name!=='string'||!s.name)s.name='Adsız öğrenci'})}
 var DT={tab:'ozet',payStu:'',bbrStu:'',bbrMo:'',wk:0,mo:'',wo:'',sim:null,gd:0};
 function dtToday(){if(typeof bbSimOn==='function'&&bbSimOn())return BB_SIMD;var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dtSync(){var sm=typeof bbSimOn==='function'&&bbSimOn();if(DT.sim!==sm||!DT.mo){DT.sim=sm;DT.mo=dtToday().slice(0,7);DT.bbrMo=DT.mo;DT.wk=0;DT.wo=''}}
@@ -6814,7 +6863,7 @@ function bbPmV(st){var sid=st.id,M=bbMsgs(sid),ad=st.name.split(' ')[0];if(bbUnr
   h+='</div><div class="bbqk bbpmq">'+(bbPmTodayMsg(st)?'<button class="chip" data-bbpm="today">📋 Bugünün görevleri</button>':'')+(bbPmMissMsg(st)?'<button class="chip" data-bbpm="miss">⏳ Yapılmayanlar</button>':'')+
    ['Programın hazır, bir göz at 👀','Bugünkü görevlerini unutma.','Aferin, harika gidiyorsun!','Programda değişiklik yaptım, kontrol et.'].map(function(q){return '<button class="chip" data-bbpm="q" data-v="'+esc(q)+'">'+esc(q)+'</button>'}).join('')+'</div>'+
    '<textarea id="bbPmT" rows="3" maxlength="1000" placeholder="'+esc(ad)+' için mesaj yaz… (Enter gönderir, Shift+Enter yeni satır)">'+esc(BBU.draft[sid]||'')+'</textarea>'+
-   '<div class="acts"><button class="btn g" data-bbpm="all">Tüm sohbet</button><button class="btn" onclick="closeM()">Kapat</button><button class="btn y" data-bbpm="send">➤ Gönder</button></div>';
+   '<div class="acts"><button class="btn g" data-bbpm="all">Tüm sohbet</button><button class="btn" data-a="close">Kapat</button><button class="btn y" data-bbpm="send">➤ Gönder</button></div>';
   return h}
 function bbPmOpen(){var st=BBU.sid&&bbStu(BBU.sid);if(!st)return;openM(bbPmV(st));setTimeout(function(){var c=$('bbPmC');if(c)c.scrollTop=c.scrollHeight},0)}
 function bbPmSend(st,tx){tx=(tx||'').trim();if(!tx){toast('Önce mesajı yaz');return}var B=bbS(),C=B.ch[st.id]=B.ch[st.id]||[];C.push({id:uid(),f:'t',t:tx.slice(0,1000),at:Date.now()});st.mr=Date.now();BBU.draft[st.id]='';save();clearTimeout(bbTm);bbSync();
@@ -7357,7 +7406,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||t.id!=='fsn
 <script src="rehber/anket.js?v=20261216a"></script>
 <script src="deneme/analiz.js?v=20261220a"></script>
 <script src="konu/ilerleme.js?v=20261217a"></script>
-<script src="oyun.js?v=20261212b"></script>
+<script src="oyun.js?v=20261227a"></script>
 <script src="mobile.js?v=20261206a"></script>
 <script>/* ana ekrana ekle: uygulama simgesi ve kurulum için service worker her açılışta kaydedilir */
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})});
