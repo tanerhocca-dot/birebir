@@ -13,3 +13,9 @@ Sınıf Pusulası'ndaki BireBir koçluk modülünün ayrı sitesi.
 - Veri: rehber önce `kaynak-veri` dalındaki `data.json`'u (raw.githubusercontent.com) okur, `kaynak/data.json` yedektir; ikisinden yenisi kullanılır. Haftalık güncelleme: Claude'daki veritabanı dökülür ve `bash tools/kaynak/sync.sh DOKUM_KLASORU` çalıştırılır (yalnızca `kaynak-veri` dalına yazar, main'e dokunmaz).
 - `kaynak/embed.js`: sekmeyi açan sayfalara rehberi tek, sabit bir iframe olarak yerleştirir; öğrencinin sınıfı değişince sayfaya bildirir.
 - Onaylar, silme ve haftalık tarama Claude'daki uygulamada yapılır.
+
+## Eşitleme ve veri güvenliği (27 Aralık 2026)
+
+- `cloud.js` esbuild çıktısıdır (kaynak `sinif-pusulasi/tools/src/cloud.js`), ama içindeki `BB-ATOMIK` bloğu ve çıkıştaki `SPFlush` denetimi burada elle eklendi: parçalı kayıt tek işlemde yazılır, okurken bütünlük denetlenir, okunan sürümün üstüne yazılır (arada başka cihaz yazdıysa kayıt reddedilir). Dosya yeniden derlenirse bu iki ek korunmalı.
+- `index.html` kayıt kuralı: buluttaki veri okunup birleştirilemediyse üstüne ASLA yazılmaz; değişiklik cihazda bekler, bağlantı gelince yeniden denenir.
+- `BB-ONARIM` (index.html `bbFix`, birebir.html `docFix`) bozuk satırları açılışta düzeltir; `bbSafe` hata veren modülü tek başına yalıtır.

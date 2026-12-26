@@ -66,7 +66,8 @@
   async function rq(m, path, body, tok) {
     var B = base(); if (!B.k) throw new Error('nocfg');
     var h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
-    var r = await fetch(B.u + path + '?key=' + B.k, { method: m, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    var ac = window.AbortController ? new AbortController() : null, tm = ac && setTimeout(function () { ac.abort(); }, 20000), r; // yanıt gelmezse 20 sn'de bırak
+    try { r = await fetch(B.u + path + '?key=' + B.k, { method: m, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: ac ? ac.signal : undefined }); } finally { clearTimeout(tm); }
     if (r.status === 404) return null; if (!r.ok) { var e = new Error('http ' + r.status); e.status = r.status; throw e; }
     return r.json();
   }
@@ -95,7 +96,7 @@
     ME.busy = (async function () {
       var L = lread(pid), loc = L && L.r, rem = null;
       try { ME.h = await hid(pid); } catch (e) {}
-      try { var d = await dget('oyunreq/' + pid); rem = d && d.j; } catch (e) {}
+      try { var d = await dget('oyunreq/' + pid); rem = d && d.j; ME.rok = 1; } catch (e) {}
       ME.rec = mergeRec(rem, loc);
       lwrite(pid, ME.rec, L && L.p);
       if (L && L.p) pushMine().catch(function () {});
@@ -105,6 +106,8 @@
   }
   async function pushMine() {
     if (!ME.pid || !ME.rec) return; lwrite(ME.pid, ME.rec, 1);
+    // buluttaki kayıt henüz okunamadıysa önce oku ve birleştir; eski haftaların üstüne yazma
+    if (!ME.rok) { var who = ME.pid; try { var d0 = await dget('oyunreq/' + who); if (ME.pid !== who) return false; ME.rec = mergeRec(d0 && d0.j, ME.rec); ME.rok = 1; lwrite(ME.pid, ME.rec, 1); } catch (e) { return false; } }
     try { await dput('oyunreq/' + ME.pid, ME.rec); lwrite(ME.pid, ME.rec, 0); return true; } catch (e) { return false; }
   }
   async function loadLig(own, force) {
