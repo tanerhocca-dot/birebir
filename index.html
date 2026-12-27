@@ -3521,7 +3521,10 @@ function bbDemo(){var b=bbS();if(b.st.some(function(s){return s.demo}))return;va
 function bbPortalData(st){var b=bbS(),sid=st.id,w0=bbW0(st),W={};[-7,0,7].forEach(function(o){var w=bbAdd(w0,o),T=bbTasks(sid,w);if(T.length)W[w]=T});
   var hn=st.hn||{};return {v:1,bb:1,ws:+st.ws||0,name:st.name,gr:st.gr||'',al:st.al||'',cu:window.bbCustFor?bbCustFor(st.gr):null,sc:st.sc||'',teacher:S.set.teacherFull||S.set.teacher||'',hl:st.hl||'',hp:st.hp||'',hn:hn,msg:st.msg||'',wk:W,log:(b.log[sid]||[]).slice(-600),dn:b.dn[sid]||[],kt:b.kt[sid]||{},bk:b.bk[sid]||[],rl:(b.rl[sid]||[]).slice(-1500),ku:((b.ku||{})[sid]||[]).slice(-300),kud:kutDays(sid),vw:(b.vw&&b.vw[sid])||{},ch:(b.ch[sid]||[]).slice(-300),mr:st.mr||0,lg:bbLegPortal(sid),np:npOff(),kl:(b.kroom&&st.kl&&st.klm===b.kroom)?{r:b.kroom,i:st.kl}:null,at:Date.now()}}
 var bbTm=null,bbBusy=false,bbAgain=false,bbQuiet=false;
-function bbSoon(){if(!ptOn()||!bbHasAcc())return;clearTimeout(bbTm);bbTm=setTimeout(bbSync,10000)}
+/* program değişikliği öğrenciye hemen gitsin: 1,5 sn bekleyip yayınla; sürekli düzenlemede en geç 6 sn'de bir yayınla; uygulama arka plana geçerken bekleyeni hemen gönder */
+var bbDue=0;function bbSoon(){if(!ptOn()||!bbHasAcc())return;var now=Date.now();if(!bbDue)bbDue=now+6000;clearTimeout(bbTm);bbTm=setTimeout(bbSyncNow,Math.max(0,Math.min(1500,bbDue-now)))}
+function bbSyncNow(){bbDue=0;clearTimeout(bbTm);bbTm=null;bbSync()}
+function bbFlushOut(){if(bbDue)bbSyncNow()}addEventListener('pagehide',bbFlushOut);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bbFlushOut()});
 function bbHasAcc(){return bbS().st.some(function(s){return (s.lg&&s.lg.id)||(s.acc&&((s.acc.v||[]).length||(s.acc.inv||[]).length))})}
 function bbHsGet(){try{return JSON.parse(localStorage.getItem('bb-hs')||'{}')||{}}catch(e){return {}}}
 function bbHsSet(H){try{localStorage.setItem('bb-hs',JSON.stringify(H))}catch(e){}}
@@ -3533,7 +3536,7 @@ function bbSlim(d){var sz=function(x){return new Blob([JSON.stringify(x)]).size}
   var szAll;if(d.par&&Array.isArray(d.kids)){var K=d.kids.slice();K.forEach(function(k,i){szAll=function(o){K[i]=o;return sz(Object.assign({},d,{kids:K}))};if(n>M)K[i]=one(k)});d.kids=K;return d}
   szAll=sz;return one(d)}
 async function bbPutDoc(db,uidv,id,d){d=bbSlim(d);d.at=Date.now();await db.collection('portal').doc(id).set({owner:uidv,role:'b',d:JSON.stringify(d),at:Date.now()})}
-async function bbSync(force){if(!ptOn()||bbSimOn())return;if(bbBusy){bbAgain=true;return}bbBusy=true;var n=0,bad=0,b=bbS();
+async function bbSync(force){bbDue=0;if(!ptOn()||bbSimOn())return;if(bbBusy){bbAgain=true;return}bbBusy=true;var n=0,bad=0,b=bbS();
   try{var db=await claude.use('db'),user=await claude.use('user');if(!db||!user)throw 0;var uidv=await user.id();if(!uidv)throw 0;
     var D=bbDocs(),H=bbHsGet(),ids=Object.keys(D).sort(function(a,c){return (D[c].inv?1:0)-(D[a].inv?1:0)});
     for(var id of ids){await new Promise(function(r){setTimeout(r,0)});var d=D[id],h=ptHash(JSON.stringify(Object.assign({},d,{at:0})));if(!force&&H[id]===h)continue;
