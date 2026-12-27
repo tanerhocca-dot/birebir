@@ -3521,6 +3521,9 @@ function bbDemo(){var b=bbS();if(b.st.some(function(s){return s.demo}))return;va
 /* öğrenci sayfasına giden özel dersler: öğrencinin sınıfına tanımlı olanlar + sınıfı farklı olsa da tanımlı bütün özel dersler (görevde "c_xxx" yerine adı görünsün) */
 function bbPortalCu(st){if(!window.bbCustFor)return null;var c=bbCustFor(st.gr),have={};c.cu.forEach(function(d){have[d.k]=1});
   try{var A=bbCfg().ders;(Array.isArray(A)?A:[]).forEach(function(it){var k='c_'+it.id;if(!it||it.tur==='konu'||have[k]||!it.n)return;have[k]=1;c.cu.push({k:k,n:it.n,s:it.n.length>12?it.n.slice(0,11)+'…':it.n,q:0,c:0,col:it.col||'#7A869A',konu:(it.konu||[]).slice(),tur:it.tur,x:1})})}catch(e){}return c}
+/* özel dersin adı görevin içine de yazılır (t.dsn=[ad,renk]): öğrenci sayfasını özel ders listesi (cu) göndermeyen bir sürüm yayınlarsa ad yine görevle gider */
+function bbDsnStamp(){var A=[],M={},n=0;try{A=bbCfg().ders||[]}catch(e){}if(!Array.isArray(A))return 0;A.forEach(function(it){if(it&&it.n&&it.tur!=='konu')M['c_'+it.id]=[it.n,it.col||'#7A869A']});
+  var W=bbS().wk||{};Object.keys(W).forEach(function(sid){Object.keys(W[sid]||{}).forEach(function(w){(Array.isArray(W[sid][w])?W[sid][w]:[]).forEach(function(t){var m=t&&M[t.ds],o=t&&t.dsn;if(m){if(!Array.isArray(o)||o[0]!==m[0]||o[1]!==m[1]){t.dsn=m.slice();n++}}else if(o&&!/^c_/.test(t.ds||'')){delete t.dsn;n++}})})});return n}
 function bbPortalData(st){var b=bbS(),sid=st.id,w0=bbW0(st),W={};[-7,0,7].forEach(function(o){var w=bbAdd(w0,o),T=bbTasks(sid,w);if(T.length)W[w]=T});
   var hn=st.hn||{};return {v:1,bb:1,ws:+st.ws||0,name:st.name,gr:st.gr||'',al:st.al||'',cu:bbPortalCu(st),sc:st.sc||'',teacher:S.set.teacherFull||S.set.teacher||'',hl:st.hl||'',hp:st.hp||'',hn:hn,msg:st.msg||'',wk:W,log:(b.log[sid]||[]).slice(-600),dn:b.dn[sid]||[],kt:b.kt[sid]||{},bk:b.bk[sid]||[],rl:(b.rl[sid]||[]).slice(-1500),ku:((b.ku||{})[sid]||[]).slice(-300),kud:kutDays(sid),vw:(b.vw&&b.vw[sid])||{},ch:(b.ch[sid]||[]).slice(-300),mr:st.mr||0,lg:bbLegPortal(sid),np:npOff(),kl:(b.kroom&&st.kl&&st.klm===b.kroom)?{r:b.kroom,i:st.kl}:null,at:Date.now()}}
 var bbTm=null,bbBusy=false,bbAgain=false,bbQuiet=false;
@@ -3556,7 +3559,7 @@ function bbSlim(d){var sz=function(x){return new Blob([JSON.stringify(x)]).size}
 async function bbPutDoc(db,uidv,id,d){d=bbSlim(d);d.at=Date.now();await db.collection('portal').doc(id).set({owner:uidv,role:'b',d:JSON.stringify(d),at:Date.now()})}
 async function bbSync(force){bbDue=0;if(!ptOn()||bbSimOn())return;if(bbBusy){bbAgain=true;return}bbBusy=true;var n=0,bad=0,b=bbS();
   try{var db=await claude.use('db'),user=await claude.use('user');if(!db||!user)throw 0;var uidv=await user.id();if(!uidv)throw 0;
-    var D=bbDocs(),H=bbHsGet(),ids=Object.keys(D).sort(function(a,c){return (D[c].inv?1:0)-(D[a].inv?1:0)});
+    if(bbDsnStamp())n++;var D=bbDocs(),H=bbHsGet(),ids=Object.keys(D).sort(function(a,c){return (D[c].inv?1:0)-(D[a].inv?1:0)});
     for(var id of ids){await new Promise(function(r){setTimeout(r,0)});var d=D[id],h=ptHash(JSON.stringify(Object.assign({},d,{at:0})));if(!force&&H[id]===h)continue;
       try{await withTo(bbPutDoc(db,uidv,id,d),20000);H[id]=h;n++;delete BBPE[id];b.st.forEach(function(st){if(st.lg&&st.lg.id===id)st.at=Date.now()})}catch(er){bad++;BBPE[id]={e:bbErrTx(er,d),at:Date.now()};console.warn('birebir yazılamadı',id.slice(0,8),er)}}
     var G=(b.gone||[]).slice(),keep=[];for(var g of G){if(D[g])continue;try{await db.collection('portal').doc(g).delete();delete H[g];n++}catch(er){keep.push(g)}}
