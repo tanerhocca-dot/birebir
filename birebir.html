@@ -1485,7 +1485,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 window.addEventListener('online',function(){push()});
 setTimeout(function(){if(window.SPPush&&SES)SPPush.refresh({pid:SES.id,role:'b'})},5000);
 window.addEventListener('online',function(){if(SES&&DOC)refresh()});
-var TICK=0;setInterval(function(){TICK++;if(!SES||!DOC)return;if((TAB==='msg'||TAB==='vm')&&document.visibilityState==='visible'){refresh();return}if(TICK%3===0)refresh()},15000);
+var TICK=0;setInterval(function(){TICK++;if(!SES||!DOC)return;if(document.visibilityState==='visible'){refresh();return}if(TICK%4===0)refresh()},15000);
 /* ===== BireBir Kütüphanesi · öğrenci sayfası ===== */
 var KUS={on:0,scr:'set',P:[],rx:{},rxl:[],room:null,me:null,sel:null,err:'',cnt:null,peek:0,seen:0,done:0,tick:0,draft:null,pmr:{}};
 function kuKl(){var k=DOC&&DOC.kl;return k&&k.r&&k.i?k:null}
