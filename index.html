@@ -3528,7 +3528,7 @@ function bbErrTx(er,d){var c=String((er&&(er.code||er.message))||er||'');var kb=
   if(/too large|exceeds|maximum|1048576|size/i.test(c)||kb>1000)return 'sayfa çok büyük ('+kb+' KB, sınır 1024 KB)';if(/unavailable|offline|network/i.test(c))return 'internet bağlantısı yok';return c.slice(0,120)||'bilinmeyen hata'}
 function bbPeOf(st){return st&&st.lg&&st.lg.id&&BBPE[st.lg.id]||null}
 function bbPeNames(){var L=[];bbS().st.forEach(function(st){var e=bbPeOf(st);if(e)L.push({st:st,e:e})});return L}
-var bbPeSig='';function bbPeShow(force){var L=bbPeNames(),sg=L.map(function(x){return x.st.id+x.e.e}).join('|');if(sg!==bbPeSig){bbPeSig=sg;try{if(UI.tab==='bb'&&$('md').hidden&&BBU.tab==='prog')bbRender0()}catch(x){}}if(!L.length)return;if(!force&&Date.now()-bbPeLast<5*6e4)return;bbPeLast=Date.now();
+var bbPeSig='';function bbPeShow(force){try{Object.keys(BBPE).forEach(function(k){if(window.bbFsHit)bbFsHit(BBPE[k].e)})}catch(x){}var L=bbPeNames(),sg=L.map(function(x){return x.st.id+x.e.e}).join('|');if(sg!==bbPeSig){bbPeSig=sg;try{if(UI.tab==='bb'&&$('md').hidden&&BBU.tab==='prog')bbRender0()}catch(x){}}if(!L.length)return;if(!force&&Date.now()-bbPeLast<5*6e4)return;bbPeLast=Date.now();
   toast('⚠ '+L.map(function(x){return x.st.name}).slice(0,3).join(', ')+(L.length>3?' +'+(L.length-3):'')+' · sayfa güncellenemedi: '+L[0].e.e)}
 function bbPeBar(st){var e=bbPeOf(st);if(!e)return '';return '<div class="bbpe" role="alert"><span>⚠️ <b>'+esc(st.name.split(' ')[0])+'’in sayfası güncellenemiyor.</b> Program ve mesajlar öğrenciye ulaşmıyor.<small>Sebep: '+esc(e.e)+' · '+bbTime(e.at)+'</small></span><button class="btn s y" data-bbpe="retry">Tekrar dene</button></div>'}
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-bbpe]');if(!b)return;b.disabled=true;b.textContent='Gönderiliyor…';bbSync(true).then(function(){var st=BBU.sid&&bbStu(BBU.sid);if(st&&!bbPeOf(st))toast('✓ '+st.name.split(' ')[0]+'’in sayfası güncellendi');bbRender0()})});
@@ -7023,6 +7023,37 @@ document.addEventListener('keydown',function(ev){var t=ev.target;if(t&&t.id==='b
  '.bbpmc{max-height:38vh;min-height:90px;overflow:auto;margin:6px 0 8px;padding:8px;border:1px solid var(--bd);border-radius:12px;background:var(--bg,#F7F8FA)}'+
  '.bbpmq{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px}#bbPmT{width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;line-height:1.45;min-height:84px;resize:vertical}';document.head.appendChild(c)})();
 /* BB-PMSG-END */
+/* BB-REST: öğrenci sayfaları (portal) ve öğrenci istekleri (bbreq, avreq, bkreq) Firestore kitaplığı yerine doğrudan REST ile yazılır/okunur.
+   iPhone/iPad Safari'de kitaplık "INTERNAL ASSERTION FAILED (b815)" ile kendi içinde bozulabiliyor; o zaman sayfa yenilenene kadar hiçbir yazma gitmiyordu.
+   REST her istekte bağımsız olduğu için bu bozulmadan etkilenmez. Oturum anahtarı yoksa ya da ağ hatasında eski yola (kitaplık) düşülür. */
+(function(){if(!window.claude||claude.__rest)return;var C=window.SP_FIREBASE||{};if(!C.projectId||!C.apiKey)return;
+  var BASE='https://firestore.googleapis.com/v1/projects/'+C.projectId+'/databases/(default)/documents/',REST={portal:1,bbreq:1,avreq:1,bkreq:1},use0=claude.use;
+  function enc(v){if(v===null||v===undefined)return {nullValue:null};if(typeof v==='string')return {stringValue:v};if(typeof v==='boolean')return {booleanValue:v};
+    if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(Array.isArray(v))return {arrayValue:{values:v.map(enc)}};
+    var f={};Object.keys(v).forEach(function(k){if(v[k]!==undefined)f[k]=enc(v[k])});return {mapValue:{fields:f}}}
+  function dec(x){if(!x)return null;if('stringValue' in x)return x.stringValue;if('integerValue' in x)return +x.integerValue;if('doubleValue' in x)return +x.doubleValue;if('booleanValue' in x)return !!x.booleanValue;
+    if('timestampValue' in x)return x.timestampValue;if('arrayValue' in x)return ((x.arrayValue||{}).values||[]).map(dec);if('mapValue' in x){var o={},f=(x.mapValue||{}).fields||{};Object.keys(f).forEach(function(k){o[k]=dec(f[k])});return o}return null}
+  async function tok(){try{return window.SPCloud&&SPCloud.idToken?await SPCloud.idToken():null}catch(e){return null}}
+  async function call(m,c,id,body){var t=await tok();if(!t){var e0=new Error('no-token');e0.fb=1;throw e0}var r;
+    try{r=await withTo(fetch(BASE+c+'/'+encodeURIComponent(id)+'?key='+C.apiKey,{method:m,cache:'no-store',headers:Object.assign({Authorization:'Bearer '+t},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined}),20000)}
+    catch(e){var e1=new Error(e==='to'?'to':'network');e1.code=e==='to'?'to':'unavailable';e1.fb=1;throw e1}
+    if(m==='GET'&&r.status===404)return null;if(m==='DELETE'&&r.status===404)return {};
+    if(!r.ok){var msg='';try{var j=await r.json();msg=j&&j.error&&j.error.message||''}catch(x){}var e2=new Error(msg||('HTTP '+r.status));e2.code=r.status===403?'permission-denied':r.status===400&&/size|large|exceed/i.test(msg)?'too-large':'http-'+r.status;e2.fb=r.status>=500;throw e2}
+    return m==='DELETE'?{}:r.json()}
+  function wrapDb(db){return Object.assign(Object.create(db||null),{collection:function(c){if(!REST[c])return db.collection(c);var sdk=function(){return db.collection(c)};
+    return {doc:function(id){var sd=function(){return sdk().doc(id)};return {
+      get:async function(){try{var j=await call('GET',c,id);var d=j?dec({mapValue:{fields:j.fields||{}}}):null;return {id:id,exists:!!j,data:function(){return d}}}catch(e){if(e.fb&&db)return sd().get();throw e}},
+      set:async function(o){try{await call('PATCH',c,id,{fields:enc(o).mapValue.fields})}catch(e){if(e.fb&&db)return sd().set(o);throw e}},
+      delete:async function(){try{await call('DELETE',c,id)}catch(e){if(e.fb&&db)return sd().delete();throw e}}}}}}})}
+  claude.use=async function(k){var r=await use0.apply(this,arguments);return k==='db'&&r?wrapDb(r):r};claude.__rest=1;window.bbRestDb=wrapDb})();
+/* bulut kitaplığı kendi içinde bozulursa (INTERNAL ASSERTION FAILED) koça söyle: veriler cihazda kayıtlı, yenileyince eşitleme sürer */
+(function(){var shown=0;function hit(t){if(shown||!/INTERNAL ASSERTION FAILED/i.test(String(t||'')))return;shown=1;setTimeout(function(){var n=document.createElement('div');n.className='bbfsx';n.setAttribute('role','alert');
+    n.innerHTML='<span>⚠️ <b>Bulut bağlantısı takıldı.</b> Değişiklikleriniz bu cihazda kayıtlı; buluta gitmesi için sayfayı yenileyin.</span><button class="btn s y">Yenile</button>';
+    n.querySelector('button').onclick=function(){try{lsFlush()}catch(x){}location.reload()};document.body.appendChild(n)},0)}
+  var ce=console.error;console.error=function(){try{hit([].map.call(arguments,function(a){return a&&a.message||a}).join(' '))}catch(x){}return ce.apply(console,arguments)};
+  addEventListener('unhandledrejection',function(e){hit(e&&e.reason&&(e.reason.message||e.reason))});addEventListener('error',function(e){hit(e&&e.message)});window.bbFsHit=hit;
+  var c=document.createElement('style');c.textContent='.bbfsx{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9999;display:flex;gap:10px;align-items:center;max-width:min(640px,calc(100vw - 24px));background:#FDECEC;border:1.5px solid #E8A5A0;color:#8E2C1E;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}.bbfsx .btn{flex:none}';document.head.appendChild(c)})();
+/* BB-REST-END */
 /* BIREBIR-END */
 
 /* ---- Lig: silme / geri yükleme + lider kutlaması ---- */
