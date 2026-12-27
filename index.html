@@ -3518,8 +3518,11 @@ function bbDemo(){var b=bbS();if(b.st.some(function(s){return s.demo}))return;va
   save();BBU.sid=sid;BBU.tab='prog';BBU.wk=null;render();toast('Örnek öğrenci eklendi · istediğiniz zaman silebilirsiniz')}
 
 /* ---------- bulut: öğrenci sayfası özeti + öğrenci girişlerini alma ---------- */
+/* öğrenci sayfasına giden özel dersler: öğrencinin sınıfına tanımlı olanlar + sınıfı farklı olsa da tanımlı bütün özel dersler (görevde "c_xxx" yerine adı görünsün) */
+function bbPortalCu(st){if(!window.bbCustFor)return null;var c=bbCustFor(st.gr),have={};c.cu.forEach(function(d){have[d.k]=1});
+  try{var A=bbCfg().ders;(Array.isArray(A)?A:[]).forEach(function(it){var k='c_'+it.id;if(!it||it.tur==='konu'||have[k]||!it.n)return;have[k]=1;c.cu.push({k:k,n:it.n,s:it.n.length>12?it.n.slice(0,11)+'…':it.n,q:0,c:0,col:it.col||'#7A869A',konu:(it.konu||[]).slice(),tur:it.tur,x:1})})}catch(e){}return c}
 function bbPortalData(st){var b=bbS(),sid=st.id,w0=bbW0(st),W={};[-7,0,7].forEach(function(o){var w=bbAdd(w0,o),T=bbTasks(sid,w);if(T.length)W[w]=T});
-  var hn=st.hn||{};return {v:1,bb:1,ws:+st.ws||0,name:st.name,gr:st.gr||'',al:st.al||'',cu:window.bbCustFor?bbCustFor(st.gr):null,sc:st.sc||'',teacher:S.set.teacherFull||S.set.teacher||'',hl:st.hl||'',hp:st.hp||'',hn:hn,msg:st.msg||'',wk:W,log:(b.log[sid]||[]).slice(-600),dn:b.dn[sid]||[],kt:b.kt[sid]||{},bk:b.bk[sid]||[],rl:(b.rl[sid]||[]).slice(-1500),ku:((b.ku||{})[sid]||[]).slice(-300),kud:kutDays(sid),vw:(b.vw&&b.vw[sid])||{},ch:(b.ch[sid]||[]).slice(-300),mr:st.mr||0,lg:bbLegPortal(sid),np:npOff(),kl:(b.kroom&&st.kl&&st.klm===b.kroom)?{r:b.kroom,i:st.kl}:null,at:Date.now()}}
+  var hn=st.hn||{};return {v:1,bb:1,ws:+st.ws||0,name:st.name,gr:st.gr||'',al:st.al||'',cu:bbPortalCu(st),sc:st.sc||'',teacher:S.set.teacherFull||S.set.teacher||'',hl:st.hl||'',hp:st.hp||'',hn:hn,msg:st.msg||'',wk:W,log:(b.log[sid]||[]).slice(-600),dn:b.dn[sid]||[],kt:b.kt[sid]||{},bk:b.bk[sid]||[],rl:(b.rl[sid]||[]).slice(-1500),ku:((b.ku||{})[sid]||[]).slice(-300),kud:kutDays(sid),vw:(b.vw&&b.vw[sid])||{},ch:(b.ch[sid]||[]).slice(-300),mr:st.mr||0,lg:bbLegPortal(sid),np:npOff(),kl:(b.kroom&&st.kl&&st.klm===b.kroom)?{r:b.kroom,i:st.kl}:null,at:Date.now()}}
 var bbTm=null,bbBusy=false,bbAgain=false,bbQuiet=false;
 /* BB-YAYIN-HATA: öğrenci sayfası yayınlanamazsa koç sessizce kalmasın; sebep Program ekranında ve bildirimde görünür */
 var BBPE={},bbPeLast=0;
